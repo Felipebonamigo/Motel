@@ -9,6 +9,7 @@
   "dependencies": {
     "@gestor/contratos": "*",
     "@hono/node-server": "2.1.11",
+    "@supabase/supabase-js": "2.120.0",
     "hono": "4.13.23",
     "postgres": "4.2.0",
     "zod": "4.6.7"

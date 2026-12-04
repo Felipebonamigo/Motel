@@ -193,9 +193,9 @@ await expect(sqlAdmin`update eventos set tipo = 'x'`).rejects.toThrow(/somente-a
   - `executarComando(envelopeBruto: unknown, token: string | undefined, meta: { ip?: string; porta?: number }): Promise<{ status: 200|400|401|403|409|500; corpo: object }>` — segue o pipeline do §2 passo a passo.
   - `type Manipulador<D> = (ctx: Contexto, dados: D) => Promise<object>`; `manipuladores: Record<TipoComando, Manipulador<any>>`.
 
-- [ ] **Step 1: Teste de contrato que falha** (`envelope.test.ts`): envelope válido passa; `id` não-uuid falha; `tipo` desconhecido falha; `dados` de `motel.configurar` vazio `{}` falha; `fuso: 'Marte/Olimpo'` falha; `congelamentoMin: 1.5` falha.
-- [ ] **Step 2:** `npm run test:unidade` → FAIL. Implementar contratos. → PASS. Commit `feat: contratos do envelope e de motel.configurar`.
-- [ ] **Step 3: Teste de integração que falha** (`comandos-motel.test.ts`), usando `criarApp().request('/api/comandos', { method: 'POST', headers, body })` e tokens de `(await usuario.cliente.auth.getSession()).data.session!.access_token`:
+- [x] **Step 1: Teste de contrato que falha** (`envelope.test.ts`): envelope válido passa; `id` não-uuid falha; `tipo` desconhecido falha; `dados` de `motel.configurar` vazio `{}` falha; `fuso: 'Marte/Olimpo'` falha; `congelamentoMin: 1.5` falha.
+- [x] **Step 2:** `npm run test:unidade` → FAIL. Implementar contratos. → PASS. Commit `feat: contratos do envelope e de motel.configurar`.
+- [x] **Step 3: Teste de integração que falha** (`comandos-motel.test.ts`), usando `criarApp().request('/api/comandos', { method: 'POST', headers, body })` e tokens de `(await usuario.cliente.auth.getSession()).data.session!.access_token`:
 
 | Caso | Entrada | Esperado |
 |---|---|---|
@@ -207,10 +207,10 @@ await expect(sqlAdmin`update eventos set tipo = 'x'`).rejects.toThrow(/somente-a
 | dados inválidos | `{ congelamentoMin: -1 }` | 400 `ENTRADA_INVALIDA` |
 | registro de acesso | qualquer caso acima | linha em `acessos` com `rota = '/api/comandos'` e o `status` devolvido |
 
-- [ ] **Step 4:** `npm run test:integracao` → FAIL (rota não existe / 404).
-- [ ] **Step 5:** Implementar `autenticar`, `executarComando`, o manipulador `motel.configurar` (faz `select ... for update` do motel, `update` só dos campos enviados, `ctx.registrarEvento`), a chamada a `registrarAcesso` de `banco.ts` (aguardada antes de responder, em todo status) e a rota.
-- [ ] **Step 6:** `npm test` → PASS (todos). `npm run lint`, `npm run typecheck` limpos.
-- [ ] **Step 7: Commit** `feat: pipeline de comandos e motel.configurar`.
+- [x] **Step 4:** `npm run test:integracao` → FAIL (rota não existe / 404).
+- [x] **Step 5:** Implementar `autenticar`, `executarComando`, o manipulador `motel.configurar` (faz `select ... for update` do motel, `update` só dos campos enviados, `ctx.registrarEvento`), a chamada a `registrarAcesso` de `banco.ts` (aguardada antes de responder, em todo status) e a rota.
+- [x] **Step 6:** `npm test` → PASS (todos). `npm run lint`, `npm run typecheck` limpos.
+- [x] **Step 7: Commit** `feat: pipeline de comandos e motel.configurar`.
 
 ### Task 6: Web — shell PWA, login e sessão
 
