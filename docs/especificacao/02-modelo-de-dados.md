@@ -80,7 +80,7 @@ Toda tabela com dados de um motel tem `motel_id uuid not null`, `unique (motel_i
 ```sql
 alter table T enable row level security;
 alter table T force row level security;
-revoke all on T from anon, authenticated, app_servidor;
+revoke all on T from anon, authenticated, service_role, app_servidor;   -- service_role passa por cima da RLS: sem grant nenhum
 
 grant select on T to authenticated;
 create policy T_leitura on T for select to authenticated
@@ -94,10 +94,18 @@ create policy T_servidor on T for all to app_servidor
 create index on T (motel_id);
 ```
 
+Antes da primeira tabela, a migration 0002 desliga os padrões do Supabase que dariam grant automático em todo objeto novo do `public` (revisão de 2026-12-04, aprovada pelo dono do projeto):
+
+```sql
+alter default privileges for role postgres in schema public revoke all on tables from anon, authenticated, service_role;
+alter default privileges for role postgres in schema public revoke all on sequences from anon, authenticated, service_role;
+alter default privileges for role postgres in schema public revoke all on functions from anon, authenticated, service_role;
+```
+
 Variações (indicadas por tabela na seção 4):
 
 - **[financeiro]** leitura restrita: a política de leitura usa `app.moteis_com_papel(array['dono','gerente','recepcao'])`.
-- **[acrescimo]** somente-acréscimo: `grant select, insert` (sem `update`) e trigger `before update or delete on T for each row execute function app.proibir_alteracao()`. Por ser `for each row`, o trigger só dispara quando há linha atingida: teste de "não altera" precisa de pelo menos uma linha na tabela.
+- **[acrescimo]** somente-acréscimo: `grant select, insert` (sem `update`) e trigger `before update or delete on T for each row execute function app.proibir_alteracao()`. Por ser `for each row`, o trigger só dispara quando há linha atingida: teste de "não altera" precisa de pelo menos uma linha na tabela. Também trigger `before truncate on T for each statement execute function app.proibir_alteracao()` (sem ele, `truncate` apaga tudo sem disparar o trigger de linha) e, se a tabela tem `id` identity, `revoke all on sequence T_id_seq from anon, authenticated, service_role`.
 - **Chave estrangeira entre tabelas de motel é sempre composta**: `foreign key (motel_id, x_id) references x (motel_id, id)`. Assim o banco recusa referência cruzada entre motéis.
 - `delete` não é concedido a `app_servidor` em nenhuma tabela do MVP: nada é apagado, só desativado, cancelado ou estornado.
 

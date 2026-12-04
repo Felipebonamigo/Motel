@@ -161,3 +161,54 @@ describe('leitura de eventos, comandos e acessos pelo navegador', () => {
     }
   })
 })
+
+// Achados da revisao independente da Task 3 (2026-12-04), aprovados pelo dono do projeto.
+const TABELAS = ['moteis', 'perfis', 'membros', 'dispositivos', 'eventos', 'comandos', 'acessos'] as const
+
+// Roda `fn` numa transacao que sempre e desfeita: se a protecao falhar, nada e apagado de verdade.
+async function semEfeito(fn: (tx: typeof sqlAdmin) => Promise<unknown>) {
+  return sqlAdmin.begin(async (tx) => {
+    await fn(tx as unknown as typeof sqlAdmin)
+    throw new Error('sentinela: o comando passou sem ser recusado')
+  })
+}
+
+describe('revisao — truncate nao fura o somente-acrescimo', () => {
+  for (const tabela of ['eventos', 'comandos', 'acessos'] as const) {
+    test(`${tabela}: truncate recusado, ate para o postgres`, async () => {
+      await expect(semEfeito((tx) => tx`truncate ${tx(tabela)}`)).rejects.toThrow(/somente-acrescimo/)
+    })
+  }
+})
+
+describe('revisao — service_role nao tem privilegio nas tabelas', () => {
+  test('nenhum grant de tabela ou de coluna para service_role', async () => {
+    const tabelas = await sqlAdmin`select table_name, privilege_type from information_schema.role_table_grants
+      where grantee = 'service_role' and table_schema = 'public' and table_name in ${sqlAdmin(TABELAS)}`
+    expect(tabelas).toEqual([])
+    const colunas = await sqlAdmin`select table_name, column_name from information_schema.column_privileges
+      where grantee = 'service_role' and table_schema = 'public' and table_name in ${sqlAdmin(TABELAS)}`
+    expect(colunas).toEqual([])
+  })
+})
+
+describe('revisao — contadores e padroes do schema public', () => {
+  test('anon e authenticated nao usam os contadores de eventos e acessos', async () => {
+    for (const papel of ['anon', 'authenticated']) {
+      for (const seq of ['public.eventos_id_seq', 'public.acessos_id_seq']) {
+        const [r] = await sqlAdmin`select has_sequence_privilege(${papel}, ${seq}, 'USAGE, SELECT, UPDATE') as pode`
+        expect(r!.pode, `${papel} ${seq}`).toBe(false)
+      }
+    }
+  })
+  test('tabela nova no public nasce sem grant para anon, authenticated e service_role', async () => {
+    const r = await sqlAdmin.begin(async (tx) => {
+      await tx`create table zz_padrao_teste (id bigint generated always as identity primary key)`
+      const linhas = await tx`select grantee from information_schema.role_table_grants
+        where table_schema = 'public' and table_name = 'zz_padrao_teste'
+          and grantee in ('anon', 'authenticated', 'service_role')`
+      throw Object.assign(new Error('desfazer'), { linhas })
+    }).catch((e: { linhas?: unknown[] }) => e.linhas)
+    expect(r).toEqual([])
+  })
+})

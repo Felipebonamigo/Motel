@@ -2,6 +2,12 @@
 -- Molde de toda tabela de motel (§3): RLS forcada, nada para anon, authenticated so le,
 -- app_servidor le/escreve so no motel fixado por transacao (app.motel_atual()), nunca apaga.
 
+-- Padroes do Supabase: sem isto, toda tabela, sequencia e funcao nova no public nasce com grant
+-- para anon, authenticated e service_role. Desligado aqui; cada tabela concede so o que precisa.
+alter default privileges for role postgres in schema public revoke all on tables from anon, authenticated, service_role;
+alter default privileges for role postgres in schema public revoke all on sequences from anon, authenticated, service_role;
+alter default privileges for role postgres in schema public revoke all on functions from anon, authenticated, service_role;
+
 -- ---------------------------------------------------------------- moteis
 create table moteis (
   id uuid primary key default gen_random_uuid(),
@@ -55,7 +61,7 @@ grant execute on function app.moteis_do_usuario(), app.moteis_com_papel(text[]) 
 -- ---------------------------------------------------------------- RLS: moteis (coluna id, nao motel_id)
 alter table moteis enable row level security;
 alter table moteis force row level security;
-revoke all on moteis from anon, authenticated, app_servidor;
+revoke all on moteis from anon, authenticated, service_role, app_servidor;
 grant select on moteis to authenticated;
 create policy moteis_leitura on moteis for select to authenticated
   using (id in (select app.moteis_do_usuario()));
@@ -67,7 +73,7 @@ create policy moteis_servidor on moteis for all to app_servidor
 -- ---------------------------------------------------------------- RLS: perfis
 alter table perfis enable row level security;
 alter table perfis force row level security;
-revoke all on perfis from anon, authenticated, app_servidor;
+revoke all on perfis from anon, authenticated, service_role, app_servidor;
 grant select on perfis to authenticated;
 -- o proprio perfil OU perfis de quem divide um motel comigo
 create policy perfis_leitura on perfis for select to authenticated
@@ -87,7 +93,7 @@ create policy perfis_servidor on perfis for all to app_servidor
 -- ---------------------------------------------------------------- RLS: membros (grant por coluna)
 alter table membros enable row level security;
 alter table membros force row level security;
-revoke all on membros from anon, authenticated, app_servidor;
+revoke all on membros from anon, authenticated, service_role, app_servidor;
 grant select (id, motel_id, usuario_id, papel, ativo, tem_pin, criado_em) on membros to authenticated;
 create policy membros_leitura on membros for select to authenticated
   using (motel_id in (select app.moteis_do_usuario()));
@@ -108,7 +114,7 @@ create table dispositivos (
 );
 alter table dispositivos enable row level security;
 alter table dispositivos force row level security;
-revoke all on dispositivos from anon, authenticated, app_servidor;
+revoke all on dispositivos from anon, authenticated, service_role, app_servidor;
 grant select on dispositivos to authenticated;
 create policy dispositivos_leitura on dispositivos for select to authenticated
   using (motel_id in (select app.moteis_do_usuario()));
@@ -134,7 +140,7 @@ create index on eventos (motel_id, registrado_em desc);
 create index on eventos (motel_id, entidade_tipo, entidade_id);
 alter table eventos enable row level security;
 alter table eventos force row level security;
-revoke all on eventos from anon, authenticated, app_servidor;
+revoke all on eventos from anon, authenticated, service_role, app_servidor;
 grant select on eventos to authenticated;
 -- leitura so para dono e gerente
 create policy eventos_leitura on eventos for select to authenticated
@@ -145,6 +151,9 @@ create policy eventos_servidor on eventos for all to app_servidor
   with check (motel_id = (select app.motel_atual()));
 create trigger eventos_somente_acrescimo before update or delete on eventos
   for each row execute function app.proibir_alteracao();
+create trigger eventos_sem_truncate before truncate on eventos
+  for each statement execute function app.proibir_alteracao();
+revoke all on sequence eventos_id_seq from anon, authenticated, service_role;
 
 -- ---------------------------------------------------------------- comandos [acrescimo]
 create table comandos (
@@ -156,7 +165,7 @@ create table comandos (
 create index on comandos (motel_id);
 alter table comandos enable row level security;
 alter table comandos force row level security;
-revoke all on comandos from anon, authenticated, app_servidor;
+revoke all on comandos from anon, authenticated, service_role, app_servidor;
 -- sem leitura para authenticated
 grant select, insert on comandos to app_servidor;
 create policy comandos_servidor on comandos for all to app_servidor
@@ -164,6 +173,8 @@ create policy comandos_servidor on comandos for all to app_servidor
   with check (motel_id = (select app.motel_atual()));
 create trigger comandos_somente_acrescimo before update or delete on comandos
   for each row execute function app.proibir_alteracao();
+create trigger comandos_sem_truncate before truncate on comandos
+  for each statement execute function app.proibir_alteracao();
 
 -- ---------------------------------------------------------------- acessos [acrescimo]
 -- Unica tabela em que app_servidor escreve SEM motel fixado: requisicao recusada (401, 400) tambem e registrada.
@@ -176,10 +187,13 @@ create table acessos (
 create index on acessos (motel_id, em desc);
 alter table acessos enable row level security;
 alter table acessos force row level security;
-revoke all on acessos from anon, authenticated, app_servidor;
+revoke all on acessos from anon, authenticated, service_role, app_servidor;
 -- sem leitura para authenticated; app_servidor so insere
 grant insert on acessos to app_servidor;
 create policy acessos_servidor on acessos for insert to app_servidor
   with check (true);
 create trigger acessos_somente_acrescimo before update or delete on acessos
   for each row execute function app.proibir_alteracao();
+create trigger acessos_sem_truncate before truncate on acessos
+  for each statement execute function app.proibir_alteracao();
+revoke all on sequence acessos_id_seq from anon, authenticated, service_role;
