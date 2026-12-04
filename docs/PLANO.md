@@ -25,7 +25,7 @@ Hierarquia quando dois documentos discordam: **especificação > plano > pesquis
 ## 2. Ordem de execução
 
 ```
-[humano] aprovar o design  ─┐
+[feito 2026-12-04] design aprovado ─┐
 [humano] questionário (bloco A) ─┤
                                  ▼
 Fase 0  Fundação ──► Fase 1A  Motor + contratos ──► Fase 1B  Banco + API ──► Fase 1C  Telas ──► Piloto (30 dias em paralelo)
@@ -104,7 +104,7 @@ Perguntas fixas de cada portão:
 
 | Quando | O quê |
 |---|---|
-| **Antes de qualquer código** | Ler e aprovar o design (`docs/superpowers/specs/...-design.md`), em especial a seção 11 (decisões propostas que não foram combinadas). |
+| ~~Antes de qualquer código~~ | ~~Ler e aprovar o design.~~ **Feito: aprovado em 2026-12-04.** |
 | **Antes de qualquer código** | Levar o bloco A do questionário ao dono do motel. A pergunta A1 (automação presa ao sistema atual) pode mudar a ordem das fases. |
 | Fase 0, Task 1 | Instalar Docker Desktop, Node 24 e Git; escolher a pasta definitiva do repositório. |
 | Fase 0, Tasks 7–8 | Ligar *secret scanning* e *push protection* no repositório (que é **público**, por decisão de 2026-12-04); criar um repositório **privado** separado só para o backup; projeto Supabase (região São Paulo, plano grátis para começar); confirmar que o plano da Hostinger roda aplicativo Node.js e apontar o domínio; guardar as chaves num gerenciador de senhas; definir a senha do papel `app_servidor`; cadastrar os segredos do backup. |

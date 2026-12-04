@@ -1,7 +1,7 @@
 # Gestor de Motel — Design
 
 > Documento-mãe. Os detalhes vivem em `docs/especificacao/`. Os planos de execução em `docs/superpowers/plans/`.
-> Estado: **aguardando aprovação**. Nenhum código de produto existe.
+> Estado: **aprovado pelo dono do projeto em 2026-12-04**, incluindo as decisões propostas da seção 11. Nenhum código de produto existe. Mudança neste documento a partir de agora = decisão architectural (modelo forte + aprovação).
 > Nome comercial: a definir (codinome do repositório: `gestor-motel`). Não usar nenhuma marca de concorrente.
 
 ## 1. Intenção
