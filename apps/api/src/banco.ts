@@ -7,6 +7,7 @@ import { lerAmbiente } from './ambiente.js'
 export type Sql = postgres.Sql
 
 const Uuid = z.uuid()
+const Ip = z.union([z.ipv4(), z.ipv6()])
 
 let conexao: Sql | undefined
 
@@ -41,9 +42,18 @@ export async function registrarAcesso(a: {
 }): Promise<void> {
   const motelId = Uuid.safeParse(a.motelId).success ? a.motelId! : null
   const usuarioId = Uuid.safeParse(a.usuarioId).success ? a.usuarioId! : null
+  const ip = Ip.safeParse(a.ip).success ? a.ip! : null
+  const gravar = (motel: string | null) =>
+    sql()`insert into acessos (motel_id, usuario_id, ip, porta, metodo, rota, status)
+      values (${motel}, ${usuarioId}, ${ip}, ${a.porta ?? null}, ${a.metodo}, ${a.rota}, ${a.status})`
   try {
-    await sql()`insert into acessos (motel_id, usuario_id, ip, porta, metodo, rota, status)
-      values (${motelId}, ${usuarioId}, ${a.ip ?? null}, ${a.porta ?? null}, ${a.metodo}, ${a.rota}, ${a.status})`
+    try {
+      await gravar(motelId)
+    } catch (erro) {
+      // motelId e uuid valido, mas o motel nao existe (FK): grava o acesso mesmo assim, sem motel
+      if ((erro as { code?: string }).code !== '23503') throw erro
+      await gravar(null)
+    }
   } catch (erro) {
     console.error('registrarAcesso falhou', erro)
   }

@@ -20,20 +20,27 @@ function envelope(motelId: string, dados: unknown, id = randomUUID()) {
   return { id, tipo: 'motel.configurar', motelId, dispositivoId, dados }
 }
 
-async function enviar(corpo: unknown, tk?: string) {
-  const headers: Record<string, string> = { 'content-type': 'application/json' }
+// Cada requisicao sai de um IP unico (via proxy), que marca a linha dela em `acessos`.
+function ipNovo() {
+  const n = () => Math.floor(Math.random() * 250) + 1
+  return `10.${n()}.${n()}.${n()}`
+}
+
+async function enviar(corpo: unknown, tk?: string, extras: Record<string, string> = {}) {
+  const ip = ipNovo()
+  const headers: Record<string, string> = { 'content-type': 'application/json', 'x-forwarded-for': ip, ...extras }
   if (tk) headers.authorization = `Bearer ${tk}`
   const r = await app.request('/api/comandos', { method: 'POST', headers, body: JSON.stringify(corpo) })
-  return { status: r.status, corpo: (await r.json()) as Record<string, unknown> }
+  return { status: r.status, corpo: (await r.json()) as Record<string, unknown>, ip }
 }
 
 async function eventosDe(comandoId: string) {
   return sqlAdmin`select tipo, ator_id, payload from eventos where comando_id = ${comandoId}`
 }
 
-async function acessoDe(status: number, usuarioId: string | null) {
-  return sqlAdmin`select status from acessos where rota = '/api/comandos' and status = ${status}
-    and usuario_id is not distinct from ${usuarioId} order by id desc limit 1`
+async function acessoDe(ip: string) {
+  return sqlAdmin`select status, usuario_id, motel_id from acessos
+    where rota = '/api/comandos' and ip = ${ip}::inet`
 }
 
 beforeAll(async () => {
@@ -57,7 +64,7 @@ describe('POST /api/comandos — motel.configurar', () => {
     expect(ev[0]!.ator_id).toBe(donoA.id)
     expect(ev[0]!.payload).toEqual({ anterior: { nome: 'Motel A' }, novo: { nome: 'Novo Nome' } })
     expect(await sqlAdmin`select id from comandos where id = ${env.id}`).toHaveLength(1)
-    expect(await acessoDe(200, donoA.id)).toHaveLength(1)
+    expect(await acessoDe(r.ip)).toEqual([{ status: 200, usuario_id: donoA.id, motel_id: A.id }])
   })
 
   test('idempotencia: mesmo envelope devolve o mesmo corpo e nao repete o efeito', async () => {
@@ -87,7 +94,7 @@ describe('POST /api/comandos — motel.configurar', () => {
     expect(r.corpo).toEqual({ ok: false, erro: { codigo: 'SEM_PERMISSAO' } })
     expect((await sqlAdmin`select nome from moteis where id = ${A.id}`)[0]!.nome).toBe(antes)
     expect(await eventosDe(env.id)).toHaveLength(0)
-    expect(await acessoDe(403, recepcaoA.id)).toHaveLength(1)
+    expect(await acessoDe(r.ip)).toEqual([{ status: 403, usuario_id: recepcaoA.id, motel_id: A.id }])
   })
 
   test('outro motel: dono de A com motelId de B recebe 403 e B fica intacto', async () => {
@@ -104,15 +111,15 @@ describe('POST /api/comandos — motel.configurar', () => {
       const r = await enviar(envelope(A.id, { nome: 'x' }), tk)
       expect(r.status).toBe(401)
       expect(r.corpo).toEqual({ ok: false, erro: { codigo: 'NAO_AUTENTICADO' } })
+      expect(await acessoDe(r.ip)).toEqual([{ status: 401, usuario_id: null, motel_id: A.id }])
     }
-    expect(await acessoDe(401, null)).toHaveLength(1)
   })
 
   test('dados invalidos: 400 ENTRADA_INVALIDA', async () => {
     const r = await enviar(envelope(A.id, { congelamentoMin: -1 }), await token(donoA))
     expect(r.status).toBe(400)
     expect((r.corpo.erro as { codigo: string }).codigo).toBe('ENTRADA_INVALIDA')
-    expect(await acessoDe(400, null)).toHaveLength(1)
+    expect(await acessoDe(r.ip)).toEqual([{ status: 400, usuario_id: null, motel_id: null }])
   })
 
   test('corpo que nao e JSON: 400 ENTRADA_INVALIDA', async () => {
@@ -122,5 +129,56 @@ describe('POST /api/comandos — motel.configurar', () => {
       body: '{nao e json',
     })
     expect(r.status).toBe(400)
+  })
+
+  test('envelope com aprovacao e recusado enquanto nao ha verificacao de PIN (falha fechada)', async () => {
+    const env = { ...envelope(A.id, { nome: 'Com PIN' }), aprovacao: { aprovadorId: donoA.id, pin: '1234' } }
+    const r = await enviar(env, await token(donoA))
+    expect(r.status).toBe(403)
+    expect(r.corpo).toEqual({ ok: false, erro: { codigo: 'PIN_INVALIDO' } })
+    expect(await eventosDe(env.id)).toHaveLength(0)
+  })
+
+  test('membro desativado nao recebe nem o resultado antigo do proprio comando', async () => {
+    const gerente = await criarUsuario(A.id, 'gerente')
+    await sqlAdmin`update membros set papel = 'dono' where usuario_id = ${gerente.id}`
+    const env = envelope(A.id, { congelamentoMin: 40 })
+    expect((await enviar(env, await token(gerente))).status).toBe(200)
+    await sqlAdmin`update membros set ativo = false where usuario_id = ${gerente.id}`
+    const r = await enviar(env, await token(gerente))
+    expect(r.status).toBe(403)
+    expect(r.corpo).toEqual({ ok: false, erro: { codigo: 'SEM_PERMISSAO' } })
+  })
+})
+
+describe('revisao das Tasks 4 e 5', () => {
+  test('x-forwarded-for invalido nao apaga o registro de acesso', async () => {
+    const marca = randomUUID()
+    const r = await enviar(envelope(A.id, { nome: 'x' }), undefined, { 'x-forwarded-for': 'nao-e-ip', 'user-agent': marca })
+    expect(r.status).toBe(401)
+    expect(await sqlAdmin`select ip from acessos where id = (select max(id) from acessos)`).toEqual([{ ip: null }])
+  })
+
+  test('com proxy confiavel, o IP gravado e o ultimo de x-forwarded-for (o que o proxy acrescentou)', async () => {
+    const real = ipNovo()
+    const r = await enviar(envelope(A.id, { nome: 'x' }), undefined, { 'x-forwarded-for': `1.2.3.4, ${real}` })
+    expect(r.status).toBe(401)
+    expect(await acessoDe(real)).toHaveLength(1)
+  })
+
+  test('motelId uuid de motel inexistente ainda registra o acesso, sem motel', async () => {
+    const r = await enviar(envelope(randomUUID(), { nome: 'x' }), await token(donoA))
+    expect(r.status).toBe(403)
+    expect(await acessoDe(r.ip)).toEqual([{ status: 403, usuario_id: donoA.id, motel_id: null }])
+  })
+
+  test('mesmo id de comando usado em outro motel: 409 ID_REUTILIZADO, nao 500', async () => {
+    const donoB = await criarUsuario(B.id, 'dono')
+    const id = randomUUID()
+    expect((await enviar(envelope(A.id, { congelamentoMin: 10 }, id), await token(donoA))).status).toBe(200)
+    const r = await enviar(envelope(B.id, { congelamentoMin: 10 }, id), await token(donoB))
+    expect(r.status).toBe(409)
+    expect(r.corpo).toEqual({ ok: false, erro: { codigo: 'ID_REUTILIZADO' } })
+    expect((await sqlAdmin`select congelamento_min from moteis where id = ${B.id}`)[0]!.congelamento_min).toBe(15)
   })
 })

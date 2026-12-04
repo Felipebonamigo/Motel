@@ -30,8 +30,10 @@ function erro(status: Resposta['status'], codigo: string, extra: object = {}): R
 
 // Desvio controlado para sair de dentro da transacao com uma resposta pronta.
 class Resposta409ou403 extends Error {
-  constructor(readonly resposta: Resposta) {
+  readonly resposta: Resposta
+  constructor(resposta: Resposta) {
     super('resposta')
+    this.resposta = resposta
   }
 }
 
@@ -72,7 +74,8 @@ export async function executarComando(envelopeBruto: unknown, token: string | un
       // 3. Uma transacao com o motel fixado
       const resultado = await comTenant(envelope.motelId, ator, async (tx) => {
         // 3.1 Papel: quem nao e membro ativo nao recebe nem resultado antigo
-        const [membro] = await tx`select papel from membros where usuario_id = ${ator} and ativo`
+        const [membro] = await tx`select papel from membros
+          where usuario_id = ${ator} and motel_id = ${envelope.motelId} and ativo`
         if (!membro) throw new Resposta409ou403(erro(403, 'SEM_PERMISSAO'))
         const papel = membro.papel as Papel
 
@@ -110,6 +113,9 @@ export async function executarComando(envelopeBruto: unknown, token: string | un
       if (e instanceof Resposta409ou403) return e.resposta
       if (e instanceof ErroPermissao) return erro(403, e.codigo)
       if (e instanceof ErroNegocio) return erro(409, e.codigo)
+      // id de comando ja usado em outro motel (a RLS esconde a linha da busca de idempotencia) ou corrida
+      // entre dois envios iguais: a chave primaria de `comandos` recusa e tudo e desfeito.
+      if (violouUnico(e, 'comandos_pkey')) return erro(409, 'ID_REUTILIZADO')
       const id = randomUUID()
       console.error(`ERRO_INTERNO ${id}`, e)
       return erro(500, 'ERRO_INTERNO', { id })
@@ -136,4 +142,9 @@ function criarContexto(
       }
     },
   }
+}
+
+function violouUnico(e: unknown, restricao: string): boolean {
+  const pg = e as { code?: string; constraint_name?: string }
+  return pg?.code === '23505' && pg.constraint_name === restricao
 }
