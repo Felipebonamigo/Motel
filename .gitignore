@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+supabase/.temp/
+supabase/.branches/
+
+# segredos: so o exemplo entra no git
+.env
+.env.*
+!.env.example

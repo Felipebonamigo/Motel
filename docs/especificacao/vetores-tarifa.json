@@ -1,0 +1,1698 @@
+{
+  "versao": 1,
+  "descricao": "Vetores de teste do motor de tarifas v1. Dados ficticios. Valores em centavos; instantes em ISO UTC; minutos da semana contados a partir de domingo 00:00 local.",
+  "tabelaBase": {
+    "fuso": "America/Sao_Paulo",
+    "congelamentoMin": 15,
+    "datasEspeciais": [
+      {
+        "nome": "Feriado ficticio",
+        "inicio": "2026-12-08T03:00:00.000Z",
+        "fim": "2026-12-09T03:00:00.000Z",
+        "tratarComoDiaSemana": 6
+      }
+    ],
+    "categorias": [
+      {
+        "id": "std",
+        "nome": "Standard",
+        "pessoasIncluidas": 2,
+        "pessoaExtra": {
+          "tipo": "percentual",
+          "percentual": 50
+        }
+      },
+      {
+        "id": "lux",
+        "nome": "Luxo",
+        "pessoasIncluidas": 2,
+        "pessoaExtra": {
+          "tipo": "fixo",
+          "valorCentavos": 3000
+        }
+      },
+      {
+        "id": "sem",
+        "nome": "Sem tarifa",
+        "pessoasIncluidas": 2,
+        "pessoaExtra": {
+          "tipo": "fixo",
+          "valorCentavos": 0
+        }
+      }
+    ],
+    "linhas": [
+      {
+        "id": "std-2h-semana",
+        "categoriaId": "std",
+        "modalidade": "periodo",
+        "janelasEntrada": [
+          {
+            "inicio": 1080,
+            "fim": 8280
+          }
+        ],
+        "precoCentavos": 6000,
+        "termino": {
+          "tipo": "duracao",
+          "minutos": 120
+        },
+        "excedente": {
+          "tipo": "fixo",
+          "valorCentavos": 2000
+        },
+        "fracaoMin": 60,
+        "toleranciaMin": 10,
+        "conversao": {
+          "aposMin": 360,
+          "paraLinhaId": "std-12h-semana",
+          "teto": true
+        },
+        "baseAutomatica": true
+      },
+      {
+        "id": "std-2h-fds",
+        "categoriaId": "std",
+        "modalidade": "periodo",
+        "janelasEntrada": [
+          {
+            "inicio": 8280,
+            "fim": 1080
+          }
+        ],
+        "precoCentavos": 8000,
+        "termino": {
+          "tipo": "duracao",
+          "minutos": 120
+        },
+        "excedente": {
+          "tipo": "fixo",
+          "valorCentavos": 2500
+        },
+        "fracaoMin": 60,
+        "toleranciaMin": 10,
+        "baseAutomatica": true
+      },
+      {
+        "id": "std-12h-semana",
+        "categoriaId": "std",
+        "modalidade": "periodo",
+        "janelasEntrada": [
+          {
+            "inicio": 1080,
+            "fim": 8280
+          }
+        ],
+        "precoCentavos": 12000,
+        "termino": {
+          "tipo": "duracao",
+          "minutos": 720
+        },
+        "excedente": {
+          "tipo": "percentual",
+          "percentual": 10
+        },
+        "fracaoMin": 30,
+        "toleranciaMin": 15,
+        "baseAutomatica": false
+      },
+      {
+        "id": "std-pernoite",
+        "categoriaId": "std",
+        "modalidade": "pernoite",
+        "janelasEntrada": [
+          {
+            "inicio": 1320,
+            "fim": 1680
+          },
+          {
+            "inicio": 2760,
+            "fim": 3120
+          },
+          {
+            "inicio": 4200,
+            "fim": 4560
+          },
+          {
+            "inicio": 5640,
+            "fim": 6000
+          },
+          {
+            "inicio": 7080,
+            "fim": 7440
+          },
+          {
+            "inicio": 8520,
+            "fim": 8880
+          },
+          {
+            "inicio": 9960,
+            "fim": 240
+          }
+        ],
+        "precoCentavos": 15000,
+        "termino": {
+          "tipo": "hora_limite",
+          "minutoDoDia": 720
+        },
+        "excedente": {
+          "tipo": "fixo",
+          "valorCentavos": 3000
+        },
+        "fracaoMin": 60,
+        "toleranciaMin": 15,
+        "baseAutomatica": false
+      },
+      {
+        "id": "lux-3h",
+        "categoriaId": "lux",
+        "modalidade": "periodo",
+        "janelasEntrada": [
+          {
+            "inicio": 0,
+            "fim": 0
+          }
+        ],
+        "precoCentavos": 15000,
+        "termino": {
+          "tipo": "duracao",
+          "minutos": 180
+        },
+        "excedente": {
+          "tipo": "percentual",
+          "percentual": 25
+        },
+        "fracaoMin": 60,
+        "toleranciaMin": 0,
+        "baseAutomatica": true
+      },
+      {
+        "id": "lux-diaria",
+        "categoriaId": "lux",
+        "modalidade": "diaria",
+        "janelasEntrada": [
+          {
+            "inicio": 0,
+            "fim": 0
+          }
+        ],
+        "precoCentavos": 40000,
+        "termino": {
+          "tipo": "duracao",
+          "minutos": 1440
+        },
+        "excedente": {
+          "tipo": "fixo",
+          "valorCentavos": 5000
+        },
+        "fracaoMin": 60,
+        "toleranciaMin": 30,
+        "baseAutomatica": false
+      },
+      {
+        "id": "lux-1h-promo",
+        "categoriaId": "lux",
+        "modalidade": "periodo",
+        "janelasEntrada": [
+          {
+            "inicio": 0,
+            "fim": 0
+          }
+        ],
+        "precoCentavos": 9990,
+        "termino": {
+          "tipo": "duracao",
+          "minutos": 60
+        },
+        "excedente": {
+          "tipo": "percentual",
+          "percentual": 15
+        },
+        "fracaoMin": 15,
+        "toleranciaMin": 0,
+        "baseAutomatica": false
+      }
+    ]
+  },
+  "vetores": [
+    {
+      "id": "V01",
+      "nome": "dentro do periodo",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T18:30:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          }
+        ],
+        "totalCentavos": 6000,
+        "fimPrevisto": "2026-12-09T19:00:00.000Z",
+        "minutosDecorridos": 90
+      }
+    },
+    {
+      "id": "V02",
+      "nome": "exatamente no fim do periodo",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T19:00:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          }
+        ],
+        "totalCentavos": 6000,
+        "fimPrevisto": "2026-12-09T19:00:00.000Z",
+        "minutosDecorridos": 120
+      }
+    },
+    {
+      "id": "V03",
+      "nome": "excedente igual a tolerancia",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T19:10:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          }
+        ],
+        "totalCentavos": 6000,
+        "fimPrevisto": "2026-12-09T19:00:00.000Z",
+        "minutosDecorridos": 130
+      }
+    },
+    {
+      "id": "V04",
+      "nome": "um minuto alem da tolerancia",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T19:11:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          },
+          {
+            "tipo": "excedente",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 2000
+          }
+        ],
+        "totalCentavos": 8000,
+        "fimPrevisto": "2026-12-09T19:00:00.000Z",
+        "minutosDecorridos": 131
+      }
+    },
+    {
+      "id": "V05",
+      "nome": "excedente de 60 min = 1 fracao",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T20:00:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          },
+          {
+            "tipo": "excedente",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 2000
+          }
+        ],
+        "totalCentavos": 8000,
+        "fimPrevisto": "2026-12-09T19:00:00.000Z",
+        "minutosDecorridos": 180
+      }
+    },
+    {
+      "id": "V06",
+      "nome": "excedente de 61 min = 2 fracoes",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T20:01:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          },
+          {
+            "tipo": "excedente",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 2,
+            "valorCentavos": 4000
+          }
+        ],
+        "totalCentavos": 10000,
+        "fimPrevisto": "2026-12-09T19:00:00.000Z",
+        "minutosDecorridos": 181
+      }
+    },
+    {
+      "id": "V07",
+      "nome": "excedente de 120 min, abaixo do teto",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T21:00:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          },
+          {
+            "tipo": "excedente",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 2,
+            "valorCentavos": 4000
+          }
+        ],
+        "totalCentavos": 10000,
+        "fimPrevisto": "2026-12-09T19:00:00.000Z",
+        "minutosDecorridos": 240
+      }
+    },
+    {
+      "id": "V08",
+      "nome": "soma igual ao teto (nao troca de linha)",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T21:01:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          },
+          {
+            "tipo": "excedente",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 3,
+            "valorCentavos": 6000
+          }
+        ],
+        "totalCentavos": 12000,
+        "fimPrevisto": "2026-12-09T19:00:00.000Z",
+        "minutosDecorridos": 241
+      }
+    },
+    {
+      "id": "V09",
+      "nome": "um minuto antes da conversao: teto aplicado",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T22:59:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-12h-semana",
+        "regra": "teto",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-12h-semana",
+            "quantidade": 1,
+            "valorCentavos": 12000
+          }
+        ],
+        "totalCentavos": 12000,
+        "fimPrevisto": "2026-12-10T05:00:00.000Z",
+        "minutosDecorridos": 359
+      }
+    },
+    {
+      "id": "V10",
+      "nome": "no limiar: conversao para 12h",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T23:00:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-12h-semana",
+        "regra": "conversao",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-12h-semana",
+            "quantidade": 1,
+            "valorCentavos": 12000
+          }
+        ],
+        "totalCentavos": 12000,
+        "fimPrevisto": "2026-12-10T05:00:00.000Z",
+        "minutosDecorridos": 360
+      }
+    },
+    {
+      "id": "V11",
+      "nome": "convertida, tolerancia da linha de 12h",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-10T05:15:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-12h-semana",
+        "regra": "conversao",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-12h-semana",
+            "quantidade": 1,
+            "valorCentavos": 12000
+          }
+        ],
+        "totalCentavos": 12000,
+        "fimPrevisto": "2026-12-10T05:00:00.000Z",
+        "minutosDecorridos": 735
+      }
+    },
+    {
+      "id": "V12",
+      "nome": "convertida, excedente percentual da linha de 12h",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-10T05:16:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-12h-semana",
+        "regra": "conversao",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-12h-semana",
+            "quantidade": 1,
+            "valorCentavos": 12000
+          },
+          {
+            "tipo": "excedente",
+            "linhaTarifaId": "std-12h-semana",
+            "quantidade": 1,
+            "valorCentavos": 1200
+          }
+        ],
+        "totalCentavos": 13200,
+        "fimPrevisto": "2026-12-10T05:00:00.000Z",
+        "minutosDecorridos": 736
+      }
+    },
+    {
+      "id": "V13",
+      "nome": "sexta 17:59 ainda e tarifa de semana",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-11T20:59:00.000Z",
+        "agora": "2026-12-11T21:30:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          }
+        ],
+        "totalCentavos": 6000,
+        "fimPrevisto": "2026-12-11T22:59:00.000Z",
+        "minutosDecorridos": 31
+      }
+    },
+    {
+      "id": "V14",
+      "nome": "sexta 18:00 ja e fim de semana",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-11T21:00:00.000Z",
+        "agora": "2026-12-11T21:30:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-fds",
+        "linhaFinalId": "std-2h-fds",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-fds",
+            "quantidade": 1,
+            "valorCentavos": 8000
+          }
+        ],
+        "totalCentavos": 8000,
+        "fimPrevisto": "2026-12-11T23:00:00.000Z",
+        "minutosDecorridos": 30
+      }
+    },
+    {
+      "id": "V15",
+      "nome": "domingo 17:59 ainda e fim de semana (janela cruza a virada da semana)",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-13T20:59:00.000Z",
+        "agora": "2026-12-13T21:30:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-fds",
+        "linhaFinalId": "std-2h-fds",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-fds",
+            "quantidade": 1,
+            "valorCentavos": 8000
+          }
+        ],
+        "totalCentavos": 8000,
+        "fimPrevisto": "2026-12-13T22:59:00.000Z",
+        "minutosDecorridos": 31
+      }
+    },
+    {
+      "id": "V16",
+      "nome": "domingo 18:00 volta a tarifa de semana",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-13T21:00:00.000Z",
+        "agora": "2026-12-13T21:30:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          }
+        ],
+        "totalCentavos": 6000,
+        "fimPrevisto": "2026-12-13T23:00:00.000Z",
+        "minutosDecorridos": 30
+      }
+    },
+    {
+      "id": "V17",
+      "nome": "fim de semana sem conversao: 5 fracoes",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-12T23:00:00.000Z",
+        "agora": "2026-12-13T06:00:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-fds",
+        "linhaFinalId": "std-2h-fds",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-fds",
+            "quantidade": 1,
+            "valorCentavos": 8000
+          },
+          {
+            "tipo": "excedente",
+            "linhaTarifaId": "std-2h-fds",
+            "quantidade": 5,
+            "valorCentavos": 12500
+          }
+        ],
+        "totalCentavos": 20500,
+        "fimPrevisto": "2026-12-13T01:00:00.000Z",
+        "minutosDecorridos": 420
+      }
+    },
+    {
+      "id": "V18",
+      "nome": "estadia cruza a fronteira de janela: vale a tarifa da entrada",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-11T20:50:00.000Z",
+        "agora": "2026-12-11T23:10:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          },
+          {
+            "tipo": "excedente",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 2000
+          }
+        ],
+        "totalCentavos": 8000,
+        "fimPrevisto": "2026-12-11T22:50:00.000Z",
+        "minutosDecorridos": 140
+      }
+    },
+    {
+      "id": "V19",
+      "nome": "pernoite contratado, saida antes do limite",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": "std-pernoite",
+        "entrada": "2026-12-10T01:30:00.000Z",
+        "agora": "2026-12-10T14:00:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-pernoite",
+        "linhaFinalId": "std-pernoite",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-pernoite",
+            "quantidade": 1,
+            "valorCentavos": 15000
+          }
+        ],
+        "totalCentavos": 15000,
+        "fimPrevisto": "2026-12-10T15:00:00.000Z",
+        "minutosDecorridos": 750
+      }
+    },
+    {
+      "id": "V20",
+      "nome": "pernoite, saida no limite + tolerancia",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": "std-pernoite",
+        "entrada": "2026-12-10T01:30:00.000Z",
+        "agora": "2026-12-10T15:15:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-pernoite",
+        "linhaFinalId": "std-pernoite",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-pernoite",
+            "quantidade": 1,
+            "valorCentavos": 15000
+          }
+        ],
+        "totalCentavos": 15000,
+        "fimPrevisto": "2026-12-10T15:00:00.000Z",
+        "minutosDecorridos": 825
+      }
+    },
+    {
+      "id": "V21",
+      "nome": "pernoite, um minuto alem da tolerancia",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": "std-pernoite",
+        "entrada": "2026-12-10T01:30:00.000Z",
+        "agora": "2026-12-10T15:16:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-pernoite",
+        "linhaFinalId": "std-pernoite",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-pernoite",
+            "quantidade": 1,
+            "valorCentavos": 15000
+          },
+          {
+            "tipo": "excedente",
+            "linhaTarifaId": "std-pernoite",
+            "quantidade": 1,
+            "valorCentavos": 3000
+          }
+        ],
+        "totalCentavos": 18000,
+        "fimPrevisto": "2026-12-10T15:00:00.000Z",
+        "minutosDecorridos": 826
+      }
+    },
+    {
+      "id": "V22",
+      "nome": "pernoite com entrada apos a meia-noite: limite no mesmo dia",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": "std-pernoite",
+        "entrada": "2026-12-10T04:00:00.000Z",
+        "agora": "2026-12-10T16:00:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-pernoite",
+        "linhaFinalId": "std-pernoite",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-pernoite",
+            "quantidade": 1,
+            "valorCentavos": 15000
+          },
+          {
+            "tipo": "excedente",
+            "linhaTarifaId": "std-pernoite",
+            "quantidade": 1,
+            "valorCentavos": 3000
+          }
+        ],
+        "totalCentavos": 18000,
+        "fimPrevisto": "2026-12-10T15:00:00.000Z",
+        "minutosDecorridos": 720
+      }
+    },
+    {
+      "id": "V23",
+      "nome": "pernoite fora da janela de entrada",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": "std-pernoite",
+        "entrada": "2026-12-10T00:59:00.000Z",
+        "agora": "2026-12-10T11:00:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "erro": "LINHA_INDISPONIVEL"
+      }
+    },
+    {
+      "id": "V24",
+      "nome": "linha de outra categoria",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "lux",
+        "linhaId": "std-pernoite",
+        "entrada": "2026-12-10T01:30:00.000Z",
+        "agora": "2026-12-10T11:00:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "erro": "LINHA_INDISPONIVEL"
+      }
+    },
+    {
+      "id": "V25",
+      "nome": "pessoa extra percentual sobre o preco base",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T18:30:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 3
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          },
+          {
+            "tipo": "pessoa_extra",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 3000
+          }
+        ],
+        "totalCentavos": 9000,
+        "fimPrevisto": "2026-12-09T19:00:00.000Z",
+        "minutosDecorridos": 90
+      }
+    },
+    {
+      "id": "V26",
+      "nome": "duas pessoas extras",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T18:30:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 4
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          },
+          {
+            "tipo": "pessoa_extra",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 2,
+            "valorCentavos": 6000
+          }
+        ],
+        "totalCentavos": 12000,
+        "fimPrevisto": "2026-12-09T19:00:00.000Z",
+        "minutosDecorridos": 90
+      }
+    },
+    {
+      "id": "V27",
+      "nome": "pessoa extra apos conversao usa o preco base da linha final",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T23:00:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 3
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-12h-semana",
+        "regra": "conversao",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-12h-semana",
+            "quantidade": 1,
+            "valorCentavos": 12000
+          },
+          {
+            "tipo": "pessoa_extra",
+            "linhaTarifaId": "std-12h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          }
+        ],
+        "totalCentavos": 18000,
+        "fimPrevisto": "2026-12-10T05:00:00.000Z",
+        "minutosDecorridos": 360
+      }
+    },
+    {
+      "id": "V28",
+      "nome": "pessoa extra nao incide sobre excedente",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T20:00:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 3
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          },
+          {
+            "tipo": "excedente",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 2000
+          },
+          {
+            "tipo": "pessoa_extra",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 3000
+          }
+        ],
+        "totalCentavos": 11000,
+        "fimPrevisto": "2026-12-09T19:00:00.000Z",
+        "minutosDecorridos": 180
+      }
+    },
+    {
+      "id": "V29",
+      "nome": "pessoa extra de valor fixo",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "lux",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T19:00:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 3
+      },
+      "esperado": {
+        "linhaInicialId": "lux-3h",
+        "linhaFinalId": "lux-3h",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "lux-3h",
+            "quantidade": 1,
+            "valorCentavos": 15000
+          },
+          {
+            "tipo": "pessoa_extra",
+            "linhaTarifaId": "lux-3h",
+            "quantidade": 1,
+            "valorCentavos": 3000
+          }
+        ],
+        "totalCentavos": 18000,
+        "fimPrevisto": "2026-12-09T20:00:00.000Z",
+        "minutosDecorridos": 120
+      }
+    },
+    {
+      "id": "V30",
+      "nome": "menos pessoas que o incluido nao gera credito",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "lux",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T19:00:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 1
+      },
+      "esperado": {
+        "linhaInicialId": "lux-3h",
+        "linhaFinalId": "lux-3h",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "lux-3h",
+            "quantidade": 1,
+            "valorCentavos": 15000
+          }
+        ],
+        "totalCentavos": 15000,
+        "fimPrevisto": "2026-12-09T20:00:00.000Z",
+        "minutosDecorridos": 120
+      }
+    },
+    {
+      "id": "V31",
+      "nome": "tolerancia zero: 1 minuto ja cobra fracao percentual",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "lux",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T20:01:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "lux-3h",
+        "linhaFinalId": "lux-3h",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "lux-3h",
+            "quantidade": 1,
+            "valorCentavos": 15000
+          },
+          {
+            "tipo": "excedente",
+            "linhaTarifaId": "lux-3h",
+            "quantidade": 1,
+            "valorCentavos": 3750
+          }
+        ],
+        "totalCentavos": 18750,
+        "fimPrevisto": "2026-12-09T20:00:00.000Z",
+        "minutosDecorridos": 181
+      }
+    },
+    {
+      "id": "V32",
+      "nome": "arredondamento de meio centavo para cima (9990 x 15% = 1498,5)",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "lux",
+        "linhaId": "lux-1h-promo",
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T18:01:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "lux-1h-promo",
+        "linhaFinalId": "lux-1h-promo",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "lux-1h-promo",
+            "quantidade": 1,
+            "valorCentavos": 9990
+          },
+          {
+            "tipo": "excedente",
+            "linhaTarifaId": "lux-1h-promo",
+            "quantidade": 1,
+            "valorCentavos": 1499
+          }
+        ],
+        "totalCentavos": 11489,
+        "fimPrevisto": "2026-12-09T18:00:00.000Z",
+        "minutosDecorridos": 61
+      }
+    },
+    {
+      "id": "V33",
+      "nome": "fracao de 15 min: 16 min = 2 fracoes",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "lux",
+        "linhaId": "lux-1h-promo",
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T18:16:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "lux-1h-promo",
+        "linhaFinalId": "lux-1h-promo",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "lux-1h-promo",
+            "quantidade": 1,
+            "valorCentavos": 9990
+          },
+          {
+            "tipo": "excedente",
+            "linhaTarifaId": "lux-1h-promo",
+            "quantidade": 2,
+            "valorCentavos": 2998
+          }
+        ],
+        "totalCentavos": 12988,
+        "fimPrevisto": "2026-12-09T18:00:00.000Z",
+        "minutosDecorridos": 76
+      }
+    },
+    {
+      "id": "V34",
+      "nome": "diaria dentro da tolerancia",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "lux",
+        "linhaId": "lux-diaria",
+        "entrada": "2026-12-09T13:00:00.000Z",
+        "agora": "2026-12-10T13:30:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "lux-diaria",
+        "linhaFinalId": "lux-diaria",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "lux-diaria",
+            "quantidade": 1,
+            "valorCentavos": 40000
+          }
+        ],
+        "totalCentavos": 40000,
+        "fimPrevisto": "2026-12-10T13:00:00.000Z",
+        "minutosDecorridos": 1470
+      }
+    },
+    {
+      "id": "V35",
+      "nome": "diaria alem da tolerancia",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "lux",
+        "linhaId": "lux-diaria",
+        "entrada": "2026-12-09T13:00:00.000Z",
+        "agora": "2026-12-10T13:31:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "lux-diaria",
+        "linhaFinalId": "lux-diaria",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "lux-diaria",
+            "quantidade": 1,
+            "valorCentavos": 40000
+          },
+          {
+            "tipo": "excedente",
+            "linhaTarifaId": "lux-diaria",
+            "quantidade": 1,
+            "valorCentavos": 5000
+          }
+        ],
+        "totalCentavos": 45000,
+        "fimPrevisto": "2026-12-10T13:00:00.000Z",
+        "minutosDecorridos": 1471
+      }
+    },
+    {
+      "id": "V36",
+      "nome": "conta solicitada: dentro do congelamento usa o instante do pedido",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T19:08:00.000Z",
+        "contaSolicitadaEm": "2026-12-09T18:55:00.000Z",
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          }
+        ],
+        "totalCentavos": 6000,
+        "fimPrevisto": "2026-12-09T19:00:00.000Z",
+        "minutosDecorridos": 115
+      }
+    },
+    {
+      "id": "V37",
+      "nome": "conta solicitada: exatamente no fim do congelamento ainda congela",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T19:10:00.000Z",
+        "contaSolicitadaEm": "2026-12-09T18:55:00.000Z",
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          }
+        ],
+        "totalCentavos": 6000,
+        "fimPrevisto": "2026-12-09T19:00:00.000Z",
+        "minutosDecorridos": 115
+      }
+    },
+    {
+      "id": "V38",
+      "nome": "conta solicitada: congelamento estourou, volta a tarifar pelo relogio",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T19:11:00.000Z",
+        "contaSolicitadaEm": "2026-12-09T18:55:00.000Z",
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          },
+          {
+            "tipo": "excedente",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 2000
+          }
+        ],
+        "totalCentavos": 8000,
+        "fimPrevisto": "2026-12-09T19:00:00.000Z",
+        "minutosDecorridos": 131
+      }
+    },
+    {
+      "id": "V39",
+      "nome": "data especial tratada como sabado",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-08T17:00:00.000Z",
+        "agora": "2026-12-08T18:00:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-fds",
+        "linhaFinalId": "std-2h-fds",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-fds",
+            "quantidade": 1,
+            "valorCentavos": 8000
+          }
+        ],
+        "totalCentavos": 8000,
+        "fimPrevisto": "2026-12-08T19:00:00.000Z",
+        "minutosDecorridos": 60
+      }
+    },
+    {
+      "id": "V40",
+      "nome": "um minuto antes da data especial (segunda 23:59) segue semana",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-08T02:59:00.000Z",
+        "agora": "2026-12-08T03:30:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          }
+        ],
+        "totalCentavos": 6000,
+        "fimPrevisto": "2026-12-08T04:59:00.000Z",
+        "minutosDecorridos": 31
+      }
+    },
+    {
+      "id": "V41",
+      "nome": "segundos sao truncados na entrada",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:59.000Z",
+        "agora": "2026-12-09T19:11:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          },
+          {
+            "tipo": "excedente",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 2000
+          }
+        ],
+        "totalCentavos": 8000,
+        "fimPrevisto": "2026-12-09T19:00:00.000Z",
+        "minutosDecorridos": 131
+      }
+    },
+    {
+      "id": "V42",
+      "nome": "segundos sao truncados na saida",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T19:10:59.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          }
+        ],
+        "totalCentavos": 6000,
+        "fimPrevisto": "2026-12-09T19:00:00.000Z",
+        "minutosDecorridos": 130
+      }
+    },
+    {
+      "id": "V43",
+      "nome": "saida igual a entrada cobra o periodo cheio",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T17:00:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          }
+        ],
+        "totalCentavos": 6000,
+        "fimPrevisto": "2026-12-09T19:00:00.000Z",
+        "minutosDecorridos": 0
+      }
+    },
+    {
+      "id": "V44",
+      "nome": "saida antes da entrada",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T16:59:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "erro": "INTERVALO_INVALIDO"
+      }
+    },
+    {
+      "id": "V45",
+      "nome": "categoria sem linha de tarifa",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "sem",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T18:00:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "erro": "SEM_TARIFA"
+      }
+    },
+    {
+      "id": "V46",
+      "nome": "categoria inexistente",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "nao-existe",
+        "linhaId": null,
+        "entrada": "2026-12-09T17:00:00.000Z",
+        "agora": "2026-12-09T18:00:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "erro": "CATEGORIA_DESCONHECIDA"
+      }
+    },
+    {
+      "id": "V47",
+      "nome": "fuso de Manaus: 21:30Z de sexta e 17:30 local, tarifa de semana",
+      "fuso": "America/Manaus",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-11T21:30:00.000Z",
+        "agora": "2026-12-11T22:30:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-semana",
+        "linhaFinalId": "std-2h-semana",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-semana",
+            "quantidade": 1,
+            "valorCentavos": 6000
+          }
+        ],
+        "totalCentavos": 6000,
+        "fimPrevisto": "2026-12-11T23:30:00.000Z",
+        "minutosDecorridos": 60
+      }
+    },
+    {
+      "id": "V48",
+      "nome": "mesmo instante em Sao Paulo e 18:30, tarifa de fim de semana",
+      "fuso": "America/Sao_Paulo",
+      "entrada": {
+        "categoriaId": "std",
+        "linhaId": null,
+        "entrada": "2026-12-11T21:30:00.000Z",
+        "agora": "2026-12-11T22:30:00.000Z",
+        "contaSolicitadaEm": null,
+        "pessoas": 2
+      },
+      "esperado": {
+        "linhaInicialId": "std-2h-fds",
+        "linhaFinalId": "std-2h-fds",
+        "regra": "normal",
+        "itens": [
+          {
+            "tipo": "base",
+            "linhaTarifaId": "std-2h-fds",
+            "quantidade": 1,
+            "valorCentavos": 8000
+          }
+        ],
+        "totalCentavos": 8000,
+        "fimPrevisto": "2026-12-11T23:30:00.000Z",
+        "minutosDecorridos": 60
+      }
+    }
+  ]
+}
