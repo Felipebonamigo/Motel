@@ -17,7 +17,9 @@
     "typecheck": "tsc -b",
     "format": "prettier --write .",
     "dev": "node scripts/dev.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "build": "npm run build -w apps/web",
+    "start": "node --env-file-if-exists=.env.local --import ./scripts/ts-node-hook.mjs apps/api/src/servidor.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",

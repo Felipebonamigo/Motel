@@ -1,0 +1,71 @@
+# FONTE do workflow de backup. NAO roda neste repositorio (publico).
+# Copiar para .github/workflows/backup.yml do repositorio PRIVADO de backup (ex.: motel-backup).
+# Segredos (so no repositorio privado): BACKUP_DATABASE_URL (usuario postgres, conexao de SESSAO do pooler, porta 5432)
+# e BACKUP_PASSPHRASE (frase longa; guardar tambem no gerenciador de senhas: sem ela o backup nao abre).
+# atalho: backup por dump diario em artefato; sair para o backup nativo do Supabase Pro quando o motel desligar
+# o sistema antigo ou no segundo cliente (design §7).
+name: backup
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # 03:00 em Sao Paulo
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PG_MAJOR: '17' # mesma versao principal do Postgres do projeto (select version())
+    steps:
+      - name: Instalar cliente Postgres ${{ env.PG_MAJOR }}
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y "postgresql-client-${PG_MAJOR}"
+
+      - name: Conferir versao do servidor
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          versao=$("/usr/lib/postgresql/${PG_MAJOR}/bin/psql" "$BACKUP_DATABASE_URL" -tAc 'show server_version_num')
+          if [ "${versao:0:2}" != "$PG_MAJOR" ]; then
+            echo "::error::servidor Postgres ${versao}, cliente ${PG_MAJOR}: atualizar PG_MAJOR"
+            exit 1
+          fi
+
+      # So dados (o esquema vem das migrations). Auth sem sessoes, tokens e log: ninguem fica logado no backup.
+      - name: Dump e cifra
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          arquivo="backup-$(date -u +%Y-%m-%dT%H%M)"
+          "/usr/lib/postgresql/${PG_MAJOR}/bin/pg_dump" "$BACKUP_DATABASE_URL" \
+            --data-only --no-owner --no-privileges \
+            --schema=auth --schema=public --schema=app \
+            --exclude-table-data=auth.schema_migrations \
+            --exclude-table-data=auth.refresh_tokens \
+            --exclude-table-data=auth.sessions \
+            --exclude-table-data=auth.mfa_amr_claims \
+            --exclude-table-data=auth.mfa_challenges \
+            --exclude-table-data=auth.flow_state \
+            --exclude-table-data=auth.one_time_tokens \
+            --exclude-table-data=auth.audit_log_entries \
+            | gzip > "$RUNNER_TEMP/$arquivo.sql.gz"
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 -o "$arquivo.sql.gz.gpg" "$RUNNER_TEMP/$arquivo.sql.gz"
+          rm "$RUNNER_TEMP/$arquivo.sql.gz"
+          echo "ARQUIVO=$arquivo" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARQUIVO }}
+          path: ${{ env.ARQUIVO }}.sql.gz.gpg
+          retention-days: 30
+          if-no-files-found: error
