@@ -12,3 +12,6 @@ Uma linha por decisão pequena tomada na execução: `AAAA-MM-DD | fase/tarefa |
 2026-12-04 | fase 0/task 3 | `@supabase/supabase-js` 2.120.0 entrou como devDependency da raiz | `testes/apoio/fabrica.ts` cria usuários no Auth e clientes autenticados; versão da pesquisa
 2026-12-04 | fase 0/task 3 | Teste de `acessos` espera `permission denied` na leitura pelo `app_servidor`, não lista vazia | a especificação não dá `select` ao `app_servidor` em `acessos`; recusa é o comportamento certo
 2026-12-04 | fase 0/task 3 | Prova de mutação: afrouxar `moteis_leitura` e `membros_servidor` para `true` derrubou 3 testes; banco recriado depois | mostrar que os testes de isolamento pegam política frouxa
+2026-12-04 | fase 0/task 4 | `@hono/node-server` fixado em 2.1.11 (a pesquisa não listava versão) | `servidor-local.ts` pede o pacote; peer `hono ^4` atende 4.13.23
+2026-12-04 | fase 0/task 4 | Conexão de `banco.ts` criada no primeiro uso, não ao importar o módulo | evita ler variável de ambiente antes de ela ser carregada (testes e scripts); continua `max: 1, prepare: false`
+2026-12-04 | fase 0/task 4 | `testes/tsconfig.json` novo: checagem de tipos de `testes/**` e `apps/*/test/**`; `apps/api` checa só `src` | resolve a pendência da Task 2; `rootDir` da API não aceita arquivos de `testes/`

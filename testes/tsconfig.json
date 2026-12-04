@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "outDir": "../dist/testes",
+    "emitDeclarationOnly": true,
+    "types": ["node"]
+  },
+  "include": ["**/*.ts", "../apps/*/test/**/*.ts", "../apps/*/test/**/*.tsx"],
+  "references": [{ "path": "../packages/contratos" }, { "path": "../apps/api" }]
+}

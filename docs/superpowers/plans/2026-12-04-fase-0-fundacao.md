@@ -161,15 +161,15 @@ await expect(sqlAdmin`update eventos set tipo = 'x'`).rejects.toThrow(/somente-a
   - `app.ts`: `criarApp(opcoes?: { relogio?: () => Date }): Hono` com `GET /api/saude` → 200 `{ ok: true }`. `relogio` (padrão `() => new Date()`) é a única fonte de "agora" da API; os testes injetam um relógio falso. A resposta de `/api/saude` é `{ ok: true, agora: relogio().toISOString() }`.
   - `servidor-local.ts`: sobe `criarApp()` na porta 8787 (`@hono/node-server`).
 
-- [ ] **Step 1: Testes que falham.**
+- [x] **Step 1: Testes que falham.**
   - `saude.test.ts`: `const r = await criarApp({ relogio: () => new Date('2026-12-01T17:00:00.000Z') }).request('/api/saude'); expect(r.status).toBe(200); expect(await r.json()).toEqual({ ok: true, agora: '2026-12-01T17:00:00.000Z' })`.
   - `banco.test.ts`: (a) `comTenant(A.id, donoA.id, tx => tx\`select id from moteis\`)` devolve só A; (b) duas chamadas concorrentes `Promise.all` para A e B devolvem cada uma o seu motel (prova que o `set_config` é por transação); (c) exceção dentro de `fn` faz rollback (inserir um evento, lançar, conferir com `sqlAdmin` que não existe); (d) `registrarAcesso({ metodo: 'POST', rota: '/x', status: 401 })` grava linha com `motel_id` e `usuario_id` nulos; `registrarAcesso({ motelId: 'lixo', ... })` grava com `motel_id` nulo e não lança.
-- [ ] **Step 2:** `npm test`. Expected: FAIL (módulos não existem).
-- [ ] **Step 3:** Implementar. `banco.ts` cria `postgres(DATABASE_URL, { prepare: false, max: 1 })` no escopo do módulo; `comTenant` = `sql.begin(async (tx) => { await tx\`select set_config('app.motel_id', ${motelId}, true), set_config('app.usuario_id', ${usuarioId}, true)\`; return fn(tx) })`. Validar com Zod que os dois ids são uuid antes de abrir a transação.
-- [ ] **Step 4:** `npm test` → PASS.
-- [ ] **Step 5: Regra de lint.** Em `eslint.config.js`, `no-restricted-imports` proibindo `postgres` em `apps/**` exceto `apps/api/src/banco.ts`. Provar: criar temporariamente `apps/api/src/x.ts` com `import postgres from 'postgres'`, rodar `npm run lint` (Expected: erro), apagar o arquivo.
-- [ ] **Step 6:** `scripts/testar-pooler.mjs`: recebe `DATABASE_URL` por variável de ambiente; abre duas transações em sequência; na primeira fixa `app.motel_id` e lê `app.motel_atual()` (espera o uuid); na segunda lê sem fixar (espera `null`); imprime `POOLER OK` ou sai com código 1. Rodar contra o banco local: Expected `POOLER OK`. (O teste contra o pooler real é na Task 8.)
-- [ ] **Step 7: Commit** `feat: api com comTenant e rota de saude`.
+- [x] **Step 2:** `npm test`. Expected: FAIL (módulos não existem).
+- [x] **Step 3:** Implementar. `banco.ts` cria `postgres(DATABASE_URL, { prepare: false, max: 1 })` no escopo do módulo; `comTenant` = `sql.begin(async (tx) => { await tx\`select set_config('app.motel_id', ${motelId}, true), set_config('app.usuario_id', ${usuarioId}, true)\`; return fn(tx) })`. Validar com Zod que os dois ids são uuid antes de abrir a transação.
+- [x] **Step 4:** `npm test` → PASS.
+- [x] **Step 5: Regra de lint.** Em `eslint.config.js`, `no-restricted-imports` proibindo `postgres` em `apps/**` exceto `apps/api/src/banco.ts`. Provar: criar temporariamente `apps/api/src/x.ts` com `import postgres from 'postgres'`, rodar `npm run lint` (Expected: erro), apagar o arquivo.
+- [x] **Step 6:** `scripts/testar-pooler.mjs`: recebe `DATABASE_URL` por variável de ambiente; abre duas transações em sequência; na primeira fixa `app.motel_id` e lê `app.motel_atual()` (espera o uuid); na segunda lê sem fixar (espera `null`); imprime `POOLER OK` ou sai com código 1. Rodar contra o banco local: Expected `POOLER OK`. (O teste contra o pooler real é na Task 8.)
+- [x] **Step 7: Commit** `feat: api com comTenant e rota de saude`.
 
 ### Task 5: Pipeline de comandos com o primeiro comando (`motel.configurar`)
 
