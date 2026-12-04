@@ -74,8 +74,8 @@ test('papeis do sistema', () => { expect(PAPEIS).toEqual(['dono', 'gerente', 're
   - `comoServidor<T>(motelId: string | null, usuarioId: string | null, fn: (tx: Sql) => Promise<T>): Promise<T>` — abre transação em `sqlServidor`; se os ids não forem nulos faz os dois `set_config(..., true)`.
 - Produces: `scripts/env-local.mjs` roda `npx supabase status -o env` e grava `.env.local` com `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` (do `app_servidor`), `DATABASE_URL_ADMIN`, `DOMINIO_APP=exemplo.test`.
 
-- [ ] **Step 1:** `npx supabase init` (aceitar padrões). `npx supabase start`. Expected: imprime `API URL: http://127.0.0.1:54321` e `DB URL: ...54322...`.
-- [ ] **Step 2: Teste que falha.** `testes/banco/base.test.ts`:
+- [x] **Step 1:** `npx supabase init` (aceitar padrões). `npx supabase start`. Expected: imprime `API URL: http://127.0.0.1:54321` e `DB URL: ...54322...`.
+- [x] **Step 2: Teste que falha.** `testes/banco/base.test.ts`:
 
 ```ts
 import { expect, test } from 'vitest'
@@ -97,12 +97,12 @@ test('set_config nao vaza para a transacao seguinte', async () => {
 })
 ```
 
-- [ ] **Step 3:** `npm run test:integracao`. Expected: FAIL (`testes/apoio/banco.js` não existe).
-- [ ] **Step 4:** Criar `testes/apoio/banco.ts` (interfaces acima; dependência `postgres` na raiz como devDependency). Rodar de novo. Expected: FAIL com `role "app_servidor" does not exist` ou senha recusada.
-- [ ] **Step 5:** Escrever `supabase/migrations/0001_base.sql` copiando o SQL de `02-modelo-de-dados.md` §2 (menos as duas funções que citam `membros` e o `revoke`/`grant` delas), precedido de `create extension if not exists pgcrypto with schema extensions;`. Em `supabase/seed.sql`: `alter role app_servidor with password 'dev-local-apenas';`.
-- [ ] **Step 6:** `npx supabase db reset` e `npm run test:integracao`. Expected: PASS (3 testes).
-- [ ] **Step 7:** Criar `scripts/env-local.mjs`; rodar `node scripts/env-local.mjs`; conferir que `.env.local` existe e está no `.gitignore`. Preencher `.env.example` com os mesmos nomes e valores vazios.
-- [ ] **Step 8: Commit** `feat: banco local, papel app_servidor e funcoes auxiliares`.
+- [x] **Step 3:** `npm run test:integracao`. Expected: FAIL (`testes/apoio/banco.js` não existe).
+- [x] **Step 4:** Criar `testes/apoio/banco.ts` (interfaces acima; dependência `postgres` na raiz como devDependency). Rodar de novo. Expected: FAIL com `role "app_servidor" does not exist` ou senha recusada.
+- [x] **Step 5:** Escrever `supabase/migrations/0001_base.sql` copiando o SQL de `02-modelo-de-dados.md` §2 (menos as duas funções que citam `membros` e o `revoke`/`grant` delas), precedido de `create extension if not exists pgcrypto with schema extensions;`. Em `supabase/seed.sql`: `alter role app_servidor with password 'dev-local-apenas';`.
+- [x] **Step 6:** `npx supabase db reset` e `npm run test:integracao`. Expected: PASS (3 testes).
+- [x] **Step 7:** Criar `scripts/env-local.mjs`; rodar `node scripts/env-local.mjs`; conferir que `.env.local` existe e está no `.gitignore`. Preencher `.env.example` com os mesmos nomes e valores vazios.
+- [x] **Step 8: Commit** `feat: banco local, papel app_servidor e funcoes auxiliares`.
 
 ### Task 3: Tabelas de tenância e auditoria, com isolamento provado
 

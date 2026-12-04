@@ -6,3 +6,6 @@ Uma linha por decisão pequena tomada na execução: `AAAA-MM-DD | fase/tarefa |
 2026-12-04 | fase 0/task 1 | `vitest.workspace.ts` virou `vitest.config.ts` com `test.projects` | Vitest 5 não lê mais arquivo de workspace; só a forma mudou, os dois projetos são os do plano
 2026-12-04 | fase 0/task 1 | `@types/node` 24.19.4 acrescentado às devDependencies e `tsconfig.json` raiz com `references` | `tsc -b` precisa de um tsconfig raiz; tipos do Node serão usados pela API
 2026-12-04 | fase 0/task 1 | Task 1 executada sem Docker instalado (Step 1 pedia BLOCKED) | decisão do dono do projeto de seguir; nada nesta tarefa usa Docker. A Task 2 continua bloqueada até o Docker Desktop estar instalado
+2026-12-04 | fase 0/task 2 | `supabase init` gera `supabase/config.jsonc` (não `config.toml`) | CLI 3.5.0; só a forma mudou. Não ativei a "pilha experimental" que a CLI oferece: mudaria portas fixas do plano
+2026-12-04 | fase 0/task 2 | `supabase status -o env` devolve `API_URL`, `ANON_KEY`, `SERVICE_ROLE_KEY`, `DB_URL`; `scripts/env-local.mjs` mapeia esses nomes para os do plano | nomes da CLI v3
+2026-12-04 | fase 0/task 2 | `testes/` ainda fora do `tsc -b` (nenhum tsconfig o inclui); Vitest roda, mas não checa tipos ali | o plano não define tsconfig para `testes/`; revisar na Task 3 ou 4
