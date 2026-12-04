@@ -21,6 +21,10 @@ const variaveis = {
   DATABASE_URL: 'postgres://app_servidor:dev-local-apenas@127.0.0.1:54322/postgres',
   DATABASE_URL_ADMIN: status.DB_URL,
   DOMINIO_APP: 'exemplo.test',
+  // lidas pelo Vite (apps/web): entram no bundle do navegador, so valores publicos
+  VITE_SUPABASE_URL: status.API_URL,
+  VITE_SUPABASE_ANON_KEY: status.ANON_KEY,
+  VITE_DOMINIO_APP: 'exemplo.test',
 }
 
 writeFileSync(

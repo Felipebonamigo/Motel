@@ -15,9 +15,12 @@
     "test:integracao": "vitest run --project integracao",
     "lint": "eslint .",
     "typecheck": "tsc -b",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "dev": "node scripts/dev.mjs",
+    "e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@supabase/supabase-js": "2.120.0",
     "@types/node": "24.19.4",
     "eslint": "10.16.0",

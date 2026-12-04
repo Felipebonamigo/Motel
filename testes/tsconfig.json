@@ -4,8 +4,27 @@
     "rootDir": "..",
     "outDir": "../dist/testes",
     "emitDeclarationOnly": true,
-    "types": ["node"]
+    "types": [
+      "node",
+      "vite/client"
+    ]
   },
-  "include": ["**/*.ts", "../apps/*/test/**/*.ts", "../apps/*/test/**/*.tsx"],
-  "references": [{ "path": "../packages/contratos" }, { "path": "../apps/api" }]
+  "include": [
+    "**/*.ts",
+    "../apps/*/test/**/*.ts",
+    "../apps/*/test/**/*.tsx",
+    "../e2e/**/*.ts",
+    "../playwright.config.ts"
+  ],
+  "references": [
+    {
+      "path": "../packages/contratos"
+    },
+    {
+      "path": "../apps/api"
+    },
+    {
+      "path": "../apps/web"
+    }
+  ]
 }

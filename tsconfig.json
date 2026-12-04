@@ -1,4 +1,17 @@
 {
   "files": [],
-  "references": [{ "path": "packages/contratos" }, { "path": "apps/api" }, { "path": "testes" }]
+  "references": [
+    {
+      "path": "packages/contratos"
+    },
+    {
+      "path": "apps/api"
+    },
+    {
+      "path": "apps/web"
+    },
+    {
+      "path": "testes"
+    }
+  ]
 }

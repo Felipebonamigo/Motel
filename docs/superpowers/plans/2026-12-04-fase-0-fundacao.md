@@ -231,12 +231,12 @@ await expect(sqlAdmin`update eventos set tipo = 'x'`).rejects.toThrow(/somente-a
   - `scripts/semear.mjs`: cria (idempotente) o motel `demo` ("Motel Demonstração") e os usuários `dono.demo@exemplo.test`, `gerente.demo@exemplo.test`, `recepcao.demo@exemplo.test`, `camareira.demo@exemplo.test` (padrão `<papel>.<slug>@exemplo.test`, mantido na Fase 1C), senha `senha-de-teste-123`, no banco **local**. Recusa rodar se `SUPABASE_URL` não for `127.0.0.1`/`localhost`.
 - Tela `/entrar`: campos "Código do motel", "Usuário ou e-mail", "Senha". Tela `/`: "Olá, {nome}" + nome do motel + papel + botão Sair. Proxy do Vite: `/api` → `http://127.0.0.1:8787`.
 
-- [ ] **Step 1: Testes de unidade que falham.** `login.test.ts`: `normalizarLogin(' Maria ', 'demo', 'exemplo.test')` → `'maria.demo@login.exemplo.test'`; `normalizarLogin('Dono@Exemplo.test', 'demo', 'exemplo.test')` → `'dono@exemplo.test'`. `enviar.test.ts` (com `fetch` simulado): envia `Authorization: Bearer <token>`, corpo com `id` uuid, `motelId`, `dispositivoId`; resposta 409 `{ ok:false, erro:{ codigo:'X' } }` vira `ErroComando` com `codigo === 'X'`; duas chamadas geram `id` diferentes.
-- [ ] **Step 2:** `npm run test:unidade` → FAIL. Scaffold do app (`npm create vite@latest apps/web -- --template react-ts`, depois ajustar ao workspace), Tailwind 4 pelo plugin do Vite, implementar as duas funções. → PASS.
-- [ ] **Step 3:** Implementar sessão, guarda, telas e `vite-plugin-pwa` (`registerType: 'prompt'`, manifest conforme `05-telas-e-fluxos.md` §8; **sem** cache de `/api` nem do Supabase).
-- [ ] **Step 4: E2E que falha → passa.** `e2e/login.spec.ts` (Playwright, sobe `npm run dev`): login com código `demo` + `recepcao.demo@exemplo.test` mostra "Motel Demonstração" e "recepcao"; senha errada mostra "Usuário ou senha incorretos"; acessar `/` sem sessão redireciona para `/entrar`. Rodar `node scripts/semear.mjs` antes. `npx playwright test` → PASS (3).
-- [ ] **Step 5:** `npm run build -w apps/web` → gera `dist/` com `manifest.webmanifest` e `sw.js`.
-- [ ] **Step 6: Commit** `feat: shell pwa, login e sessao`.
+- [x] **Step 1: Testes de unidade que falham.** `login.test.ts`: `normalizarLogin(' Maria ', 'demo', 'exemplo.test')` → `'maria.demo@login.exemplo.test'`; `normalizarLogin('Dono@Exemplo.test', 'demo', 'exemplo.test')` → `'dono@exemplo.test'`. `enviar.test.ts` (com `fetch` simulado): envia `Authorization: Bearer <token>`, corpo com `id` uuid, `motelId`, `dispositivoId`; resposta 409 `{ ok:false, erro:{ codigo:'X' } }` vira `ErroComando` com `codigo === 'X'`; duas chamadas geram `id` diferentes.
+- [x] **Step 2:** `npm run test:unidade` → FAIL. Scaffold do app (`npm create vite@latest apps/web -- --template react-ts`, depois ajustar ao workspace), Tailwind 4 pelo plugin do Vite, implementar as duas funções. → PASS.
+- [x] **Step 3:** Implementar sessão, guarda, telas e `vite-plugin-pwa` (`registerType: 'prompt'`, manifest conforme `05-telas-e-fluxos.md` §8; **sem** cache de `/api` nem do Supabase).
+- [x] **Step 4: E2E que falha → passa.** `e2e/login.spec.ts` (Playwright, sobe `npm run dev`): login com código `demo` + `recepcao.demo@exemplo.test` mostra "Motel Demonstração" e "recepcao"; senha errada mostra "Usuário ou senha incorretos"; acessar `/` sem sessão redireciona para `/entrar`. Rodar `node scripts/semear.mjs` antes. `npx playwright test` → PASS (3).
+- [x] **Step 5:** `npm run build -w apps/web` → gera `dist/` com `manifest.webmanifest` e `sw.js`.
+- [x] **Step 6: Commit** `feat: shell pwa, login e sessao`.
 
 ### Task 7: Integração contínua
 
