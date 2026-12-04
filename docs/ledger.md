@@ -9,3 +9,6 @@ Uma linha por decisão pequena tomada na execução: `AAAA-MM-DD | fase/tarefa |
 2026-12-04 | fase 0/task 2 | `supabase init` gera `supabase/config.jsonc` (não `config.toml`) | CLI 3.5.0; só a forma mudou. Não ativei a "pilha experimental" que a CLI oferece: mudaria portas fixas do plano
 2026-12-04 | fase 0/task 2 | `supabase status -o env` devolve `API_URL`, `ANON_KEY`, `SERVICE_ROLE_KEY`, `DB_URL`; `scripts/env-local.mjs` mapeia esses nomes para os do plano | nomes da CLI v3
 2026-12-04 | fase 0/task 2 | `testes/` ainda fora do `tsc -b` (nenhum tsconfig o inclui); Vitest roda, mas não checa tipos ali | o plano não define tsconfig para `testes/`; revisar na Task 3 ou 4
+2026-12-04 | fase 0/task 3 | `@supabase/supabase-js` 2.120.0 entrou como devDependency da raiz | `testes/apoio/fabrica.ts` cria usuários no Auth e clientes autenticados; versão da pesquisa
+2026-12-04 | fase 0/task 3 | Teste de `acessos` espera `permission denied` na leitura pelo `app_servidor`, não lista vazia | a especificação não dá `select` ao `app_servidor` em `acessos`; recusa é o comportamento certo
+2026-12-04 | fase 0/task 3 | Prova de mutação: afrouxar `moteis_leitura` e `membros_servidor` para `true` derrubou 3 testes; banco recriado depois | mostrar que os testes de isolamento pegam política frouxa

@@ -118,7 +118,7 @@ test('set_config nao vaza para a transacao seguinte', async () => {
   - `criarUsuario(motelId: string, papel: Papel): Promise<{ id: string; email: string; senha: string; cliente: SupabaseClient }>` — cria no Auth com `auth.admin.createUser({ email_confirm: true })` (chave de serviço), insere `perfis` e `membros` via `sqlAdmin`, e devolve um cliente supabase-js **já autenticado** com a chave anônima.
   - e-mails gerados: `` `${papel}.${crypto.randomUUID().slice(0, 8)}@exemplo.test` ``
 
-- [ ] **Step 1: Teste que falha.** `testes/banco/isolamento.test.ts` — criar em `beforeAll` dois motéis A e B, com `donoA`, `recepcaoA`, `camareiraA`, `donoB`, e **uma linha em `eventos`, `comandos` e `acessos`** de cada motel, inserida com `sqlAdmin` (o trigger de somente-acréscimo é `for each row`: sem linha, o teste I7 não prova nada). Casos (cada um um `test`):
+- [x] **Step 1: Teste que falha.** `testes/banco/isolamento.test.ts` — criar em `beforeAll` dois motéis A e B, com `donoA`, `recepcaoA`, `camareiraA`, `donoB`, e **uma linha em `eventos`, `comandos` e `acessos`** de cada motel, inserida com `sqlAdmin` (o trigger de somente-acréscimo é `for each row`: sem linha, o teste I7 não prova nada). Casos (cada um um `test`):
 
 ```ts
 // I9 — leitura não cruza motéis
@@ -141,10 +141,10 @@ await expect(sqlAdmin`update eventos set tipo = 'x'`).rejects.toThrow(/somente-a
 // eventos: recepção não lê, dono lê; anon não lê nada
 ```
 
-- [ ] **Step 2:** `npm run test:integracao`. Expected: FAIL (`relation "moteis" does not exist` / `fabrica.js` não existe).
-- [ ] **Step 3:** Escrever `testes/apoio/fabrica.ts` e `0002_tenancia_e_auditoria.sql`. Para o teste I7 passar com `sqlAdmin`, o trigger `app.proibir_alteracao` é `before update or delete ... for each row` em `eventos`, `comandos`, `acessos`. Repetir o caso I7 para `delete` e para as três tabelas.
-- [ ] **Step 4:** `npx supabase db reset; npm run test:integracao`. Expected: PASS (todos). Se um caso de I11 passar "por acaso" antes de existir a tabela, o teste está errado: revisar.
-- [ ] **Step 5: Commit** `feat: tenancia, auditoria e isolamento entre moteis`.
+- [x] **Step 2:** `npm run test:integracao`. Expected: FAIL (`relation "moteis" does not exist` / `fabrica.js` não existe).
+- [x] **Step 3:** Escrever `testes/apoio/fabrica.ts` e `0002_tenancia_e_auditoria.sql`. Para o teste I7 passar com `sqlAdmin`, o trigger `app.proibir_alteracao` é `before update or delete ... for each row` em `eventos`, `comandos`, `acessos`. Repetir o caso I7 para `delete` e para as três tabelas.
+- [x] **Step 4:** `npx supabase db reset; npm run test:integracao`. Expected: PASS (todos). Se um caso de I11 passar "por acaso" antes de existir a tabela, o teste está errado: revisar.
+- [x] **Step 5: Commit** `feat: tenancia, auditoria e isolamento entre moteis`.
 
 ### Task 4: API — conexão com motel fixado (`comTenant`) e saúde
 
