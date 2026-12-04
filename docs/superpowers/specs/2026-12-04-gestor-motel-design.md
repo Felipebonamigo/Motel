@@ -147,7 +147,7 @@ Gatilho para o Pro (backup diário nativo, sem pausa, suporte): **o dia em que o
 
 1. Aprovar este design.
 2. Levar [`docs/descoberta/questionario-do-motel.md`](../../descoberta/questionario-do-motel.md) ao amigo. As respostas marcadas **bloqueante** travam o início da Fase 1C.
-3. Instalar Docker Desktop; criar o projeto Supabase; confirmar que o plano da Hostinger roda aplicativo Node.js; repositório no GitHub (**privado**: guarda desenho de segurança, estratégia de preço e pesquisa de concorrente).
+3. Instalar Docker Desktop; criar o projeto Supabase; confirmar que o plano da Hostinger roda aplicativo Node.js; repositório no GitHub **público** (decisão do dono do projeto em 2026-12-04). Consequências aceitas e regras que decorrem dela: o desenho de segurança e a estratégia de preço ficam legíveis por qualquer um, então a segurança não pode depender de segredo de desenho, só de chaves; a pesquisa (`docs/pesquisa/`) e as respostas do motel piloto ficam **fora do git**; o backup do banco roda num repositório privado separado; *secret scanning* e *push protection* ligados; sem arquivo de licença, o código continua com todos os direitos reservados.
 4. Advogado e contador nos pontos listados em `docs/pesquisa/05-lgpd-e-juridico.md` e `04-08-fiscal-e-pagamentos.md` antes de cobrar o primeiro cliente.
 5. Combinar por escrito a comissão do amigo (sugestão da pesquisa: crédito na mensalidade dele + pagamento a pessoa jurídica contra nota; contrato de indicação não exclusivo).
 

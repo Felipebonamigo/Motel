@@ -244,13 +244,14 @@ await expect(sqlAdmin`update eventos set tipo = 'x'`).rejects.toThrow(/somente-a
 - Create: `.github/workflows/ci.yml`
 
 - [ ] **Step 1:** Workflow em `push` e `pull_request`: `actions/checkout`, `actions/setup-node` (24, cache npm), `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test:unidade`; depois `npx supabase start`, `node scripts/env-local.mjs`, `npm run test:integracao`; depois `node scripts/semear.mjs`, `npx playwright install --with-deps chromium`, `npx playwright test`.
-- [ ] **Step 2:** Criar o repositório remoto **[HUMANO: confirmar nome e visibilidade privada]**, `git push`. Expected: workflow verde no GitHub (`gh run watch`).
+  O repositório é **público** (decisão do dono do projeto, 2026-12-04): o workflow de CI **não usa segredo nenhum** (só o banco local) e **nunca** usa o gatilho `pull_request_target`.
+- [ ] **Step 2:** `git push` para o repositório remoto, que já existe. **[HUMANO]:** em Settings → Code security, ligar *Secret scanning* e *Push protection* (grátis em repositório público). Expected: workflow verde no GitHub (`gh run watch`).
 - [ ] **Step 3: Commit** `ci: lint, tipos, testes e e2e`.
 
 ### Task 8: Ambiente remoto e deploy
 
 **Files:**
-- Create: `apps/api/src/servidor.ts`, `apps/api/test/unidade/servidor.test.ts`, `.github/workflows/backup.yml`, `docs/operacao/deploy.md`
+- Create: `apps/api/src/servidor.ts`, `apps/api/test/unidade/servidor.test.ts`, `docs/operacao/backup/backup.yml`, `docs/operacao/deploy.md`
 - Modify: `package.json` (scripts `build` e `start`)
 
 **Interfaces:**
@@ -265,7 +266,7 @@ await expect(sqlAdmin`update eventos set tipo = 'x'`).rejects.toThrow(/somente-a
 - [ ] **Step 6 [HUMANO]:** Na Hostinger: confirmar que o plano contratado roda **aplicativo Node.js** (ou é VPS) e, havendo escolha, em datacenter no Brasil; apontar o domínio/subdomínio com HTTPS; autorizar o conector da Hostinger na sessão do executor. Cadastrar as variáveis de `04-comandos-e-api.md` §7 e as `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` (estas duas entram no **build** da SPA).
   O executor publica com a skill `hostinger:hosting-deploy-nodejs-app`. Se o plano não roda Node.js: parar com `NEEDS_CONTEXT` (alternativas no design, D14); **não** trocar de hospedagem por conta própria.
 - [ ] **Step 7:** Após o deploy: `curl https://<dominio>/api/saude` → `{"ok":true,"agora":"..."}`. Criar o motel piloto e o dono com um script de plataforma (`scripts/criar-motel.mjs <slug> <nome> <email-do-dono>`, usando `DATABASE_URL_ADMIN` e a chave de serviço remotas, passadas por variável de ambiente). Login pelo navegador no domínio publicado.
-- [ ] **Step 8 — backup diário (obrigatório enquanto o banco estiver no plano grátis; design §7).** `.github/workflows/backup.yml`: agendado uma vez por dia e também manual (`workflow_dispatch`); instala o `pg_dump` da **mesma versão principal** do Postgres do projeto (`select version()`), faz dump dos schemas `public` e `app` pela conexão de sessão do pooler, cifra com `gpg --symmetric` e guarda como artefato com retenção de 30 dias. Segredos **[HUMANO]**: `BACKUP_DATABASE_URL` (usuário `postgres`) e `BACKUP_PASSPHRASE`, cadastrados só nos segredos do GitHub. Pré-condição: repositório **privado** (artefato de repositório público é baixável por terceiros); se estiver público, parar com `NEEDS_CONTEXT`.
+- [ ] **Step 8 — backup diário (obrigatório enquanto o banco estiver no plano grátis; design §7).** O repositório do código é **público**, e artefato de repositório público é baixável por terceiros: por isso o backup roda num **repositório privado separado**, só para isso. **[HUMANO]:** criar esse repositório privado (sugestão de nome: `motel-backup`) e cadastrar nele os segredos `BACKUP_DATABASE_URL` (usuário `postgres`) e `BACKUP_PASSPHRASE`. O executor escreve o workflow em `docs/operacao/backup/backup.yml` (fonte, sem segredo nenhum) e o copia para `.github/workflows/backup.yml` do repositório privado. O workflow: agendado uma vez por dia e também manual (`workflow_dispatch`); instala o `pg_dump` da **mesma versão principal** do Postgres do projeto (`select version()`), faz dump dos schemas `public` e `app` pela conexão de sessão do pooler, cifra com `gpg --symmetric` e guarda como artefato com retenção de 30 dias. Se o repositório de backup não existir ou estiver público: parar com `NEEDS_CONTEXT`. **Nunca** colocar esse workflow no repositório do código.
   `// atalho: backup por dump diário em artefato; sair para o backup nativo do Supabase Pro quando o motel desligar o sistema antigo ou no segundo cliente`
   Prova: rodar o workflow à mão, baixar o artefato, decifrar e restaurar no banco **local** (`psql` no `127.0.0.1:54322`, depois de `npx supabase db reset`); conferir que o motel piloto aparece. Registrar o passo a passo da restauração em `docs/operacao/deploy.md`. Backup nunca restaurado não conta como backup.
 - [ ] **Step 9: Commit** `chore: deploy, backup diario e guia de operacao`.

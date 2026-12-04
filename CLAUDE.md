@@ -38,6 +38,7 @@ Todo o resto (telas, componentes, textos, relatórios que só leem) é **bounded
 - **`vetores-tarifa.json` não é editado** para fazer teste passar.
 - Segredos só em variável de ambiente; `.env*` fora do git (exceto `.env.example`).
 - Nenhum material de concorrente entra no repositório (tela, texto, nome, código).
+- **O repositório é público.** Nada de segredo, nada de dado real do motel piloto (contrato, faturamento, respostas do questionário), nada de dump de banco. `docs/pesquisa/` e `docs/descoberta/respostas/` ficam fora do git. Workflow do GitHub Actions neste repositório não usa segredo e nunca usa `pull_request_target`.
 
 ## Vocabulário
 

@@ -6,6 +6,10 @@ test-results/
 supabase/.temp/
 supabase/.branches/
 
+# repositorio publico: pesquisa (cita concorrentes) e respostas do motel piloto nao entram
+docs/pesquisa/
+docs/descoberta/respostas/
+
 # segredos: so o exemplo entra no git
 .env
 .env.*

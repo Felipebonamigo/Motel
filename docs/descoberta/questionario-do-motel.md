@@ -2,7 +2,8 @@
 
 > Para levar à conversa com o dono. Não precisa ser de uma vez: o bloco A é o que trava decisões; o resto pode vir por mensagem, foto e áudio.
 > **Não anote aqui nome de cliente, placa, CPF nem nada que identifique hóspede.** Foto de relatório do sistema atual: cobrir ou cortar qualquer dado de pessoa antes de guardar.
-> As respostas entram neste arquivo (campo "Resposta") e viram parâmetro, vetor de teste ou decisão de fase.
+> **O repositório é público.** As respostas **não** entram neste arquivo: vão para uma cópia em `docs/descoberta/respostas/` (pasta fora do git). Contrato, faturamento, perdas e cidade do motel são dados comerciais dele, não nossos para publicar.
+> As respostas viram parâmetro, vetor de teste ou decisão de fase.
 
 ## A. Bloqueantes — responder antes de começar a escrever código
 
@@ -91,6 +92,6 @@ Pedir **foto da tabela afixada** e, se possível, um relatório de preços do si
 
 ## Depois da conversa
 
-1. Preencher as respostas neste arquivo e fazer commit (`docs: respostas do questionario do motel`).
+1. Copiar este arquivo para `docs/descoberta/respostas/` e preencher lá. **Sem commit**: a pasta está no `.gitignore`. Guardar uma cópia fora da máquina (o git não protege esse arquivo).
 2. Se A1 = "depende", ou A6 = "emite nota todo dia e não pode parar": abrir uma sessão com o modelo forte **antes** de seguir, para rever a ordem das fases (`docs/PLANO.md`, seção "Portões").
 3. As respostas de B viram: a tabela real do piloto (cadastrada pela tela de tarifas) e, se alguma regra não couber no motor v1, um pedido de mudança de motor (architectural: modelo forte, novos vetores).

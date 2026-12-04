@@ -17,7 +17,8 @@
 | `docs/superpowers/plans/*.md` | Passo a passo executável, tarefa por tarefa | executor |
 | `docs/roteiro/fases-2-a-6.md` | O que vem depois do MVP (ainda sem plano detalhado) | modelo forte, na hora certa |
 | `docs/descoberta/questionario-do-motel.md` | Perguntas para o dono do motel piloto | humano |
-| `docs/pesquisa/*.md` | Base das decisões (operação, LGPD, hardware, stack, fiscal) | consulta |
+| `docs/pesquisa/*.md` | Base das decisões (operação, LGPD, hardware, stack, fiscal). **Fora do git** (o repositório é público e a pesquisa cita concorrentes): existe só na máquina do dono do projeto | consulta |
+| `docs/descoberta/respostas/` | Respostas do motel piloto ao questionário. **Fora do git**: são dados comerciais de um terceiro | humano e modelo forte |
 
 Hierarquia quando dois documentos discordam: **especificação > plano > pesquisa**. Discordância encontrada = parar com `NEEDS_CONTEXT`, não escolher.
 
@@ -106,7 +107,7 @@ Perguntas fixas de cada portão:
 | **Antes de qualquer código** | Ler e aprovar o design (`docs/superpowers/specs/...-design.md`), em especial a seção 11 (decisões propostas que não foram combinadas). |
 | **Antes de qualquer código** | Levar o bloco A do questionário ao dono do motel. A pergunta A1 (automação presa ao sistema atual) pode mudar a ordem das fases. |
 | Fase 0, Task 1 | Instalar Docker Desktop, Node 24 e Git; escolher a pasta definitiva do repositório. |
-| Fase 0, Tasks 7–8 | Repositório **privado** no GitHub; projeto Supabase (região São Paulo, plano grátis para começar); confirmar que o plano da Hostinger roda aplicativo Node.js e apontar o domínio; guardar as chaves num gerenciador de senhas; definir a senha do papel `app_servidor`; cadastrar os segredos do backup. |
+| Fase 0, Tasks 7–8 | Ligar *secret scanning* e *push protection* no repositório (que é **público**, por decisão de 2026-12-04); criar um repositório **privado** separado só para o backup; projeto Supabase (região São Paulo, plano grátis para começar); confirmar que o plano da Hostinger roda aplicativo Node.js e apontar o domínio; guardar as chaves num gerenciador de senhas; definir a senha do papel `app_servidor`; cadastrar os segredos do backup. |
 | Antes da Fase 1C / piloto | Bloco B do questionário (tabela de preços real e cinco casos conferidos). |
 | Durante o piloto | 30 dias em paralelo com o sistema atual; comparar o fechamento de caixa dos dois todo dia; roteador com chip 4G instalado. |
 | Antes de vender ao segundo motel | Advogado (termos, privacidade, acordo de tratamento de dados), contador, CNPJ, acordo de indicação por escrito, nome e marca. |
