@@ -1,0 +1,49 @@
+# Repositorio publico: este workflow NAO usa segredo nenhum (so o banco local do runner)
+# e NUNCA deve usar o gatilho `pull_request_target`.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:unidade
+
+      - name: Banco local (Supabase)
+        run: npx supabase start
+      - run: node scripts/env-local.mjs
+      - run: npm run test:integracao
+
+      - run: node scripts/semear.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: test-results/
+          retention-days: 7
