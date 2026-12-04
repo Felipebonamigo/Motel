@@ -6,6 +6,12 @@ export default tseslint.config(
   },
   ...tseslint.configs.recommended,
   {
+    rules: {
+      // parametro exigido pela assinatura, mas ainda sem uso: prefixo `_`
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
+  },
+  {
     // A API so toca o banco dentro de comTenant: o cliente postgres mora so em apps/api/src/banco.ts.
     files: ['apps/**/*.{ts,tsx,js,mjs}'],
     ignores: ['apps/api/src/banco.ts'],
