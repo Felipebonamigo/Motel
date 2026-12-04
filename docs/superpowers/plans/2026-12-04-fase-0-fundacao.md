@@ -43,10 +43,10 @@
 - Produces: `@gestor/contratos` exporta `PAPEIS = ['dono','gerente','recepcao','camareira'] as const` e `type Papel = (typeof PAPEIS)[number]`. Scripts raiz: `test`, `test:unidade`, `test:integracao`, `lint`, `typecheck`, `format`.
 
 - [ ] **Step 1: Pré-requisitos.** Rodar `node -v` (esperado `v24.*`), `git --version`, `docker --version`. Se `docker` falhar: parar com `BLOCKED: instalar Docker Desktop` (ação humana).
-- [ ] **Step 2: `git init`** (se ainda não for repositório) e primeiro commit só com o que já existe (`docs/`, `CLAUDE.md`): `git add -A; git commit -m "docs: design, especificacao e planos"`.
-- [ ] **Step 3: `package.json` raiz** com `"private": true`, `"workspaces": ["apps/*", "packages/*"]`, `"engines": { "node": ">=24" }` e os scripts: `"test": "vitest run"`, `"test:unidade": "vitest run --project unidade"`, `"test:integracao": "vitest run --project integracao"`, `"lint": "eslint ."`, `"typecheck": "tsc -b"`, `"format": "prettier --write ."`. DevDependencies (versões exatas da pesquisa): `typescript`, `vitest`, `eslint`, `typescript-eslint`, `prettier`, `supabase`.
-- [ ] **Step 4: `vitest.workspace.ts`** com dois projetos: `unidade` (inclui `packages/*/test/**/*.test.ts`, `apps/*/test/unidade/**/*.test.{ts,tsx}`) e `integracao` (inclui `apps/api/test/integracao/**/*.test.ts`, `testes/banco/**/*.test.ts`; `fileParallelism: false`; `testTimeout: 20000`).
-- [ ] **Step 5: Teste que falha.** `packages/contratos/test/papeis.test.ts`:
+- [x] **Step 2: `git init`** (se ainda não for repositório) e primeiro commit só com o que já existe (`docs/`, `CLAUDE.md`): `git add -A; git commit -m "docs: design, especificacao e planos"`.
+- [x] **Step 3: `package.json` raiz** com `"private": true`, `"workspaces": ["apps/*", "packages/*"]`, `"engines": { "node": ">=24" }` e os scripts: `"test": "vitest run"`, `"test:unidade": "vitest run --project unidade"`, `"test:integracao": "vitest run --project integracao"`, `"lint": "eslint ."`, `"typecheck": "tsc -b"`, `"format": "prettier --write ."`. DevDependencies (versões exatas da pesquisa): `typescript`, `vitest`, `eslint`, `typescript-eslint`, `prettier`, `supabase`.
+- [x] **Step 4: `vitest.workspace.ts`** com dois projetos: `unidade` (inclui `packages/*/test/**/*.test.ts`, `apps/*/test/unidade/**/*.test.{ts,tsx}`) e `integracao` (inclui `apps/api/test/integracao/**/*.test.ts`, `testes/banco/**/*.test.ts`; `fileParallelism: false`; `testTimeout: 20000`).
+- [x] **Step 5: Teste que falha.** `packages/contratos/test/papeis.test.ts`:
 
 ```ts
 import { expect, test } from 'vitest'
@@ -54,11 +54,11 @@ import { PAPEIS } from '../src/index.js'
 test('papeis do sistema', () => { expect(PAPEIS).toEqual(['dono', 'gerente', 'recepcao', 'camareira']) })
 ```
 
-- [ ] **Step 6:** `npm install` e depois `npm run test:unidade`. Expected: FAIL (módulo `../src/index.js` não existe).
+- [x] **Step 6:** `npm install` e depois `npm run test:unidade`. Expected: FAIL (módulo `../src/index.js` não existe).
   Se `npm install` falhar por conflito de peer entre majors novas (TypeScript 7, ESLint 10, Vitest 5): recuar **uma** major só no pacote conflitante, registrar no ledger `Ruling: <pacote> fixado em <versão> — conflito de peer com <outro>`, e seguir.
-- [ ] **Step 7:** Implementar `packages/contratos/src/index.ts` com `PAPEIS` e `Papel`.
-- [ ] **Step 8:** `npm run test:unidade` → PASS (1 teste). `npm run lint` → sem erros. `npm run typecheck` → sem erros.
-- [ ] **Step 9: Commit** `chore: esqueleto do monorepo e ferramentas`.
+- [x] **Step 7:** Implementar `packages/contratos/src/index.ts` com `PAPEIS` e `Papel`.
+- [x] **Step 8:** `npm run test:unidade` → PASS (1 teste). `npm run lint` → sem erros. `npm run typecheck` → sem erros.
+- [x] **Step 9: Commit** `chore: esqueleto do monorepo e ferramentas`.
 
 ### Task 2: Banco local, papéis e funções auxiliares
 
