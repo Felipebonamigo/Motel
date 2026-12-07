@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { serve } from '@hono/node-server'
 import { serveStatic } from '@hono/node-server/serve-static'
-import type { Hono } from 'hono'
+import { Hono } from 'hono'
+import { secureHeaders } from 'hono/secure-headers'
 import { criarApp, type OpcoesApp } from './app.js'
 
 export interface OpcoesServidor extends OpcoesApp {
@@ -16,7 +17,11 @@ const IMUTAVEL = 'public, max-age=31536000, immutable'
 
 export function criarServidor(opcoes: OpcoesServidor): Hono {
   const { pastaWeb } = opcoes
-  const app = criarApp(opcoes)
+  const app = new Hono()
+  // antes de tudo, para valer tambem nas rotas da API: sem iframe de outro site (clickjacking do login),
+  // sem adivinhar tipo de arquivo, sem vazar a URL em Referer
+  app.use('*', secureHeaders({ xFrameOptions: 'DENY', referrerPolicy: 'no-referrer' }))
+  app.route('/', criarApp(opcoes))
 
   // rota de API desconhecida: 404 JSON, nunca o index.html
   app.all('/api/*', (c) => c.json({ ok: false, erro: { codigo: 'NAO_ENCONTRADO' } }, 404))

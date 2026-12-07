@@ -13,6 +13,10 @@ neste arquivo: aqui só ficam os nomes das variáveis e os comandos.
 1. Criar o projeto na região **South America (São Paulo)**, plano Free.
 2. Guardar no gerenciador de senhas: *project ref*, URL, chave anônima, chave de serviço e a senha do
    banco (usuário `postgres`).
+3. Em *Authentication → Sign In / Providers*, **desligar** "Allow new users to sign up" (equivale a
+   `enable_signup: false` do `supabase/config.jsonc`). A chave anônima é pública: com o cadastro aberto,
+   qualquer um ocuparia o login de um funcionário antes de o dono criá-lo. Usuários só nascem pela chave
+   de serviço (`membro.criar`, `scripts/criar-motel.mjs`), que não depende dessa opção.
 
 ## 2. Migrations no projeto remoto
 
@@ -62,6 +66,9 @@ Um aplicativo Node só (design D14): `apps/api/src/servidor.ts` serve `/api/*` e
 | `/assets/*` | arquivo com hash no nome, `Cache-Control: public, max-age=31536000, immutable`; inexistente = 404 |
 | `/sw.js`, `/manifest.webmanifest`, ícones, `index.html` | `Cache-Control: no-cache` |
 | qualquer outra (`/entrar`, `/mapa`...) | `index.html`, `no-cache` |
+
+Toda resposta sai com `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` e
+`Referrer-Policy: no-referrer` (`secureHeaders` do Hono).
 
 Scripts da raiz:
 

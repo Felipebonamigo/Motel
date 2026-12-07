@@ -44,6 +44,13 @@ describe('criarServidor', () => {
     expect(r.headers.get('cache-control')).toBe('no-cache')
   })
 
+  test.each(['/entrar', '/assets/a.js', '/api/saude'])('%s sai com cabecalhos de seguranca', async (rota) => {
+    const r = await criarServidor({ pastaWeb: pasta }).request(rota)
+    expect(r.headers.get('x-frame-options')).toBe('DENY')
+    expect(r.headers.get('x-content-type-options')).toBe('nosniff')
+    expect(r.headers.get('referrer-policy')).toBe('no-referrer')
+  })
+
   test('/api/saude continua JSON', async () => {
     const r = await criarServidor({ pastaWeb: pasta }).request('/api/saude')
     expect(r.status).toBe(200)

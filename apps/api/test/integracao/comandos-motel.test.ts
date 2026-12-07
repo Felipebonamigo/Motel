@@ -152,6 +152,30 @@ describe('POST /api/comandos — motel.configurar', () => {
 })
 
 describe('revisao das Tasks 4 e 5', () => {
+  test('token adulterado (sub trocado, assinatura original): 401 sem tocar o banco', async () => {
+    const [cab, corpo, assinatura] = (await token(recepcaoA)).split('.')
+    const claims = JSON.parse(Buffer.from(corpo!, 'base64url').toString())
+    claims.sub = donoA.id
+    const falso = [cab, Buffer.from(JSON.stringify(claims)).toString('base64url'), assinatura].join('.')
+    const env = envelope(A.id, { nome: 'Adulterado' })
+    const r = await enviar(env, falso)
+    expect(r.status).toBe(401)
+    expect(r.corpo).toEqual({ ok: false, erro: { codigo: 'NAO_AUTENTICADO' } })
+    expect((await sqlAdmin`select nome from moteis where id = ${A.id}`)[0]!.nome).not.toBe('Adulterado')
+    expect(await eventosDe(env.id)).toHaveLength(0)
+  })
+
+  test('token de sessao encerrada (sair): 401 sem tocar o banco', async () => {
+    const saiu = await criarUsuario(A.id, 'dono')
+    const antigo = await token(saiu)
+    await saiu.cliente.auth.signOut()
+    const env = envelope(A.id, { nome: 'Depois de sair' })
+    const r = await enviar(env, antigo)
+    expect(r.status).toBe(401)
+    expect((await sqlAdmin`select nome from moteis where id = ${A.id}`)[0]!.nome).not.toBe('Depois de sair')
+    expect(await eventosDe(env.id)).toHaveLength(0)
+  })
+
   test('x-forwarded-for invalido nao apaga o registro de acesso', async () => {
     const marca = randomUUID()
     const r = await enviar(envelope(A.id, { nome: 'x' }), undefined, { 'x-forwarded-for': 'nao-e-ip', 'user-agent': marca })

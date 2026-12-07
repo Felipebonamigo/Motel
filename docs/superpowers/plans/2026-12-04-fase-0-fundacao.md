@@ -42,7 +42,7 @@
 **Interfaces:**
 - Produces: `@gestor/contratos` exporta `PAPEIS = ['dono','gerente','recepcao','camareira'] as const` e `type Papel = (typeof PAPEIS)[number]`. Scripts raiz: `test`, `test:unidade`, `test:integracao`, `lint`, `typecheck`, `format`.
 
-- [ ] **Step 1: Pré-requisitos.** Rodar `node -v` (esperado `v24.*`), `git --version`, `docker --version`. Se `docker` falhar: parar com `BLOCKED: instalar Docker Desktop` (ação humana).
+- [x] **Step 1: Pré-requisitos.** Rodar `node -v` (esperado `v24.*`), `git --version`, `docker --version`. Se `docker` falhar: parar com `BLOCKED: instalar Docker Desktop` (ação humana).
 - [x] **Step 2: `git init`** (se ainda não for repositório) e primeiro commit só com o que já existe (`docs/`, `CLAUDE.md`): `git add -A; git commit -m "docs: design, especificacao e planos"`.
 - [x] **Step 3: `package.json` raiz** com `"private": true`, `"workspaces": ["apps/*", "packages/*"]`, `"engines": { "node": ">=24" }` e os scripts: `"test": "vitest run"`, `"test:unidade": "vitest run --project unidade"`, `"test:integracao": "vitest run --project integracao"`, `"lint": "eslint ."`, `"typecheck": "tsc -b"`, `"format": "prettier --write ."`. DevDependencies (versões exatas da pesquisa): `typescript`, `vitest`, `eslint`, `typescript-eslint`, `prettier`, `supabase`.
 - [x] **Step 4: `vitest.workspace.ts`** com dois projetos: `unidade` (inclui `packages/*/test/**/*.test.ts`, `apps/*/test/unidade/**/*.test.{ts,tsx}`) e `integracao` (inclui `apps/api/test/integracao/**/*.test.ts`, `testes/banco/**/*.test.ts`; `fileParallelism: false`; `testTimeout: 20000`).
