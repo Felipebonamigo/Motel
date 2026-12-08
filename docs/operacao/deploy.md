@@ -13,10 +13,18 @@ neste arquivo: aqui só ficam os nomes das variáveis e os comandos.
 1. Criar o projeto na região **South America (São Paulo)**, plano Free.
 2. Guardar no gerenciador de senhas: *project ref*, URL, chave anônima, chave de serviço e a senha do
    banco (usuário `postgres`).
-3. Em *Authentication → Sign In / Providers*, **desligar** "Allow new users to sign up" (equivale a
-   `enable_signup: false` do `supabase/config.jsonc`). A chave anônima é pública: com o cadastro aberto,
-   qualquer um ocuparia o login de um funcionário antes de o dono criá-lo. Usuários só nascem pela chave
-   de serviço (`membro.criar`, `scripts/criar-motel.mjs`), que não depende dessa opção.
+3. Desligar o cadastro aberto (a chave anônima é pública: com o cadastro aberto, qualquer um ocuparia o
+   login de um funcionário antes de o dono criá-lo). Pela CLI, empurrando **só** essa chave, a partir de
+   uma pasta temporária com `supabase/config.jsonc` = `{ "project_id": "x", "auth": { "enable_signup": false } }`:
+
+   ```powershell
+   npx supabase config diff --remote=<ref> --workdir <pasta-temporaria>   # só auth.enable_signup como "update"
+   npx supabase config push --remote=<ref> --workdir <pasta-temporaria> --yes
+   ```
+
+   **Nunca** `config push` com o `config.jsonc` do repositório: ele é do ambiente local e trocaria
+   `site_url`, confirmação de e-mail e MFA do projeto remoto. Usuários só nascem pela chave de serviço
+   (`membro.criar`, `scripts/criar-motel.mjs`), que não depende dessa opção.
 
 ## 2. Migrations no projeto remoto
 
@@ -34,28 +42,24 @@ banco. Sem `--yes`, recusa aplicar em projeto de produção quando roda sem term
 O `seed.sql` **não** vai para o remoto (sem `--include-seed`): ele só define a senha de
 desenvolvimento do `app_servidor`.
 
-## 3. Senha do `app_servidor` [HUMANO]
-
-No SQL Editor do projeto:
-
-```sql
-alter role app_servidor with password '<senha longa gerada pelo gerenciador de senhas>';
-```
-
-## 4. Prova do pooler (decisão D6)
+## 3. Senha do `app_servidor` e prova do pooler (decisão D6)
 
 A API conecta como `app_servidor` pelo pooler em **modo transação** (porta 6543), com
 `prepare: false` e `max: 1`. Antes de publicar, provar que `set_config(..., true)` fica preso à
-transação:
+transação. Um script faz as duas coisas sem que a senha passe pelo chat ou pelo git:
 
 ```powershell
-$env:DATABASE_URL = 'postgres://app_servidor.<ref>:<senha>@<host-do-pooler>:6543/postgres?sslmode=require'
-node scripts/testar-pooler.mjs     # esperado: POOLER OK
-Remove-Item Env:DATABASE_URL
+node scripts/preparar-remoto.mjs <ref>      # padrão de saída: C:\segredos\motel-remoto.env
 ```
 
-Se falhar: **parar** com `BLOCKED` e o erro exato. Não contornar (a hipótese sustenta o isolamento
-entre motéis).
+Ele gera a senha do `app_servidor` e a aplica com `supabase db query --remote` (sessão da CLI), acha o
+host do pooler, roda `scripts/testar-pooler.mjs` (esperado: `POOLER OK`) e grava `DATABASE_URL`,
+`SUPABASE_URL`, as chaves e as `VITE_*` no arquivo de saída, fora do repositório. Rodar de novo troca a
+senha (o script recusa sobrescrever o arquivo). Depois de copiar os valores para a hospedagem e para o
+gerenciador de senhas, apagar o arquivo.
+
+Se a prova falhar: **parar** com `BLOCKED` e o erro exato. Não contornar (a hipótese sustenta o
+isolamento entre motéis).
 
 ## 5. Servidor de produção
 
