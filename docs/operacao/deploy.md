@@ -151,7 +151,16 @@ privado separado**.
 
 1. **[HUMANO]** Criar o repositório privado (sugestão: `motel-backup`). Cadastrar os segredos:
    - `BACKUP_DATABASE_URL`: usuário `postgres`, conexão de **sessão** do pooler (porta 5432),
-     `?sslmode=require`.
+     `?sslmode=require`. A senha do `postgres` só se troca pelo painel (*Settings → Database → Reset
+     database password*; por SQL dá `Only superusers can alter privileged roles`). Quem tem a senha
+     roda, no PowerShell (a senha é digitada escondida):
+
+     ```powershell
+     $env:SENHA_POSTGRES = [Net.NetworkCredential]::new('', (Read-Host 'senha postgres' -AsSecureString)).Password; node scripts/cadastrar-admin-remoto.mjs <ref> <dono>/motel-backup; Remove-Item Env:SENHA_POSTGRES
+     ```
+
+     O script testa a conexão, grava o segredo do backup e acrescenta `DATABASE_URL_ADMIN` ao
+     arquivo de segredos (usado por `criar-motel.mjs`).
    - `BACKUP_PASSPHRASE`: frase longa. Guardar também no gerenciador de senhas: sem ela, o backup
      não abre.
 2. Copiar `docs/operacao/backup/backup.yml` para `.github/workflows/backup.yml` do repositório
