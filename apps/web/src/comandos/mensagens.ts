@@ -8,6 +8,7 @@ const MENSAGENS: Record<string, string> = {
   PIN_BLOQUEADO: 'PIN bloqueado por excesso de tentativas. Aguarde alguns minutos.',
   ID_REUTILIZADO: 'Este envio já foi usado. Tente de novo.',
   FALHA_DE_REDE: 'Sem conexão com o servidor. Verifique a internet.',
+  MUITAS_TENTATIVAS: 'Muitas tentativas com erro. Aguarde alguns minutos.',
   ERRO_INTERNO: 'Erro no servidor. Tente de novo em instantes.',
 }
 

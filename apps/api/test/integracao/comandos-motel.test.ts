@@ -206,3 +206,36 @@ describe('revisao das Tasks 4 e 5', () => {
     expect((await sqlAdmin`select congelamento_min from moteis where id = ${B.id}`)[0]!.congelamento_min).toBe(15)
   })
 })
+
+describe('POST /api/comandos — limite de falhas por IP', () => {
+  const limitado = criarApp({
+    relogio: () => new Date('2026-12-01T17:00:00.000Z'),
+    limiteFalhas: { maximo: 2, janelaMs: 600_000 },
+  })
+
+  async function enviarLimitado(corpo: unknown, ip: string, tk?: string) {
+    const headers: Record<string, string> = { 'content-type': 'application/json', 'x-forwarded-for': ip }
+    if (tk) headers.authorization = `Bearer ${tk}`
+    const r = await limitado.request('/api/comandos', { method: 'POST', headers, body: JSON.stringify(corpo) })
+    return { status: r.status, corpo: (await r.json()) as Record<string, unknown> }
+  }
+
+  test('passado o maximo de 400/401, o IP recebe 429 sem gravar acesso; outro IP segue normal', async () => {
+    const ip = ipNovo()
+    expect((await enviarLimitado({}, ip)).status).toBe(400)
+    expect((await enviarLimitado(envelope(A.id, { nome: 'x' }), ip)).status).toBe(401)
+    const r = await enviarLimitado(envelope(A.id, { nome: 'x' }), ip)
+    expect(r.status).toBe(429)
+    expect(r.corpo).toEqual({ ok: false, erro: { codigo: 'MUITAS_TENTATIVAS' } })
+    expect(await acessoDe(ip)).toHaveLength(2)
+    expect((await enviarLimitado({}, ipNovo())).status).toBe(400)
+  })
+
+  test('comando autenticado e valido nao conta como falha', async () => {
+    const ip = ipNovo()
+    const tk = await token(donoA)
+    for (let i = 0; i < 4; i++) {
+      expect((await enviarLimitado(envelope(A.id, { congelamentoMin: 10 }), ip, tk)).status).toBe(200)
+    }
+  })
+})

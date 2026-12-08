@@ -35,6 +35,7 @@ Respostas:
 | 401 | `{ ok: false, erro: { codigo: 'NAO_AUTENTICADO' } }` | token ausente/inválido |
 | 403 | `{ ok: false, erro: { codigo: 'SEM_PERMISSAO' \| 'APROVACAO_NECESSARIA' \| 'PIN_INVALIDO' \| 'PIN_BLOQUEADO' } }` | papel não permite; falta ou falha de aprovação |
 | 409 | `{ ok: false, erro: { codigo } }` | regra de negócio (códigos na seção 5) |
+| 429 | `{ ok: false, erro: { codigo: 'MUITAS_TENTATIVAS' } }` | o IP acumulou 30 respostas 400/401 em 10 minutos; responde sem chamar o Auth e sem gravar em `acessos`. Comando autenticado e válido não conta |
 | 500 | `{ ok: false, erro: { codigo: 'ERRO_INTERNO', id } }` | inesperado; `id` aparece no log do servidor, nunca o stack |
 
 Outras rotas: `GET /api/saude` → `{ ok: true, agora: "<ISO UTC do relógio do servidor>" }` (sem banco). O navegador usa `agora` para calcular a diferença entre o relógio dele e o do servidor (ver `05-telas-e-fluxos.md` §2, Relógio); sem isso, um computador de recepção com a hora errada mostraria uma prévia diferente do valor oficial. Não há rotas de leitura de negócio no MVP.

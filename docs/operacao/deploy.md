@@ -106,7 +106,9 @@ Conferência local: `npm run build; npm start` e abrir `http://localhost:3000/en
 
 O IP gravado em `acessos` é o **último** valor de `x-forwarded-for` (o que o proxy da hospedagem
 acrescenta; os anteriores vêm do cliente e podem ser inventados). Depois do primeiro deploy, conferir
-numa linha de `acessos` que o IP é o do aparelho de teste e não o do proxy. A porta de origem fica
+numa linha de `acessos` que o IP é o do aparelho de teste e não o do proxy. O limite de falhas (30 respostas
+400/401 por IP em 10 minutos, depois 429) conta por esse mesmo IP: se ele sair igual para todo mundo, o
+limite vira global e um intruso bloqueia o motel inteiro. A porta de origem fica
 nula atrás do proxy, a menos que a Hostinger repasse um cabeçalho com ela (verificar).
 
 ## 7. Depois do deploy
