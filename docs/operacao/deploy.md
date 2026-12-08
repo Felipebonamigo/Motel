@@ -25,8 +25,11 @@ CLI v3 (3.5.0). O alvo remoto é `--remote=<ref>`; `--linked`/`--project-id` est
 ```powershell
 npx supabase login                                    # [HUMANO] abre o navegador para autorizar a CLI
 npx supabase db push --remote=<ref> --dry-run          # confere: deve listar 0001_base.sql e 0002_tenancia_e_auditoria.sql
-npx supabase db push --remote=<ref>                    # aplica; a senha do banco é pedida pela CLI (ou -p)
+npx supabase db push --remote=<ref> --yes              # aplica
 ```
+
+A CLI v3 entra por um papel de login temporário criado pela API de gerenciamento: não pede a senha do
+banco. Sem `--yes`, recusa aplicar em projeto de produção quando roda sem terminal interativo.
 
 O `seed.sql` **não** vai para o remoto (sem `--include-seed`): ele só define a senha de
 desenvolvimento do `app_servidor`.

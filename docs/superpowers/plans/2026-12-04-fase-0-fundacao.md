@@ -245,7 +245,7 @@ await expect(sqlAdmin`update eventos set tipo = 'x'`).rejects.toThrow(/somente-a
 
 - [x] **Step 1:** Workflow em `push` e `pull_request`: `actions/checkout`, `actions/setup-node` (24, cache npm), `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test:unidade`; depois `npx supabase start`, `node scripts/env-local.mjs`, `npm run test:integracao`; depois `node scripts/semear.mjs`, `npx playwright install --with-deps chromium`, `npx playwright test`.
   O repositório é **público** (decisão do dono do projeto, 2026-12-04): o workflow de CI **não usa segredo nenhum** (só o banco local) e **nunca** usa o gatilho `pull_request_target`.
-- [ ] **Step 2:** `git push` para o repositório remoto, que já existe. **[HUMANO]:** em Settings → Code security, ligar *Secret scanning* e *Push protection* (grátis em repositório público). Expected: workflow verde no GitHub (`gh run watch`).
+- [x] **Step 2:** `git push` para o repositório remoto, que já existe. **[HUMANO]:** em Settings → Code security, ligar *Secret scanning* e *Push protection* (grátis em repositório público). Expected: workflow verde no GitHub (`gh run watch`).
 - [x] **Step 3: Commit** `ci: lint, tipos, testes e e2e`.
 
 ### Task 8: Ambiente remoto e deploy
@@ -257,8 +257,8 @@ await expect(sqlAdmin`update eventos set tipo = 'x'`).rejects.toThrow(/somente-a
 **Interfaces:**
 - Produces: `docs/operacao/deploy.md` com o passo a passo abaixo, para repetir em produção.
 
-- [ ] **Step 1 [HUMANO]:** Criar projeto Supabase na região **South America (São Paulo)**; copiar *project ref*, URL, chave anônima e chave de serviço para um gerenciador de senhas (não para o chat).
-- [ ] **Step 2:** Aplicar as migrations no projeto remoto. A forma de apontar o projeto mudou na CLI v3: rodar `npx supabase db push --help` e usar a forma atual (alvo `--remote`; se a ajuda ainda exigir `supabase link --project-ref <ref>` antes, fazer). Sempre com `--yes`. Expected: lista `0001_base.sql` e `0002_tenancia_e_auditoria.sql` aplicadas. Registrar o comando exato em `docs/operacao/deploy.md`.
+- [x] **Step 1 [HUMANO]:** Criar projeto Supabase na região **South America (São Paulo)**; copiar *project ref*, URL, chave anônima e chave de serviço para um gerenciador de senhas (não para o chat).
+- [x] **Step 2:** Aplicar as migrations no projeto remoto. A forma de apontar o projeto mudou na CLI v3: rodar `npx supabase db push --help` e usar a forma atual (alvo `--remote`; se a ajuda ainda exigir `supabase link --project-ref <ref>` antes, fazer). Sempre com `--yes`. Expected: lista `0001_base.sql` e `0002_tenancia_e_auditoria.sql` aplicadas. Registrar o comando exato em `docs/operacao/deploy.md`.
 - [ ] **Step 3 [HUMANO]:** No SQL Editor: `alter role app_servidor with password '<senha longa gerada>';`.
 - [ ] **Step 4 — prova do pooler real.** Com `DATABASE_URL=postgres://app_servidor.<ref>:<senha>@<host-do-pooler>:6543/postgres?sslmode=require`: `node scripts/testar-pooler.mjs`. Expected: `POOLER OK`.
   Se falhar: **parar** com `BLOCKED` e o erro exato. É a hipótese que sustenta a decisão D6 do design; não contornar.
