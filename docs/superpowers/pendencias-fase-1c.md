@@ -2,14 +2,14 @@
 
 Registro do que ficou de fora ao fechar a Fase 1C (telas). Extraído do ledger de execução.
 
-## Primeira tarefa pós-1C (bounded)
+## Pós-1C — resolvido
 
-- N1: `apps/web/src/comandos/enviar.ts` chama `fetch` sem timeout. Se a requisição pendurar, o painel modal da suíte não fecha (bloqueio de I2). Sugestão: `AbortSignal.timeout(~20 s)` tratado como `FALHA_DE_REDE` (seguro: retentativa reaproveita o id).
-- N2: em `LancarConsumo.tsx`, o aviso de "pode já ter entrado" some depois de Remover; `FALHA_DE_REDE` não invalida as consultas.
-- N3: `e2e/reenvio.spec.ts` não confere que a primeira gravação respondeu 200.
-- N4: `useHaComandoEmCurso` conta qualquer comando do aparelho (escolha deliberada, só registro).
-- Termo "Total da conta" entra no glossário (`docs/especificacao/01-glossario-e-estados.md`).
-- `e2e/pwa.spec.ts:54` falhou uma vez por timeout do service worker sob carga (instável).
+- N1: envio de comando com tempo limite de 20 s (vira `FALHA_DE_REDE`).
+- N2: falha de rede relê a conta; o aviso de item incerto fica depois de Remover.
+- N3: E2E de reenvio confere que a primeira gravação deu 200.
+- "Total da conta" no glossário.
+- N4 (bloqueio global de fechar o painel) fica como está: escolha deliberada.
+- `e2e/pwa.spec.ts:54` instável sob carga: observar.
 
 ## Minors adiados (por tarefa)
 

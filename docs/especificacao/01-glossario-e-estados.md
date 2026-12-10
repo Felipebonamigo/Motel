@@ -29,6 +29,7 @@
 | Consumo | Item de frigobar ou cardápio lançado na estadia | `consumos` |
 | Estorno | Anulação de um consumo, com motivo | `estornado_em` |
 | Ajuste | Desconto ou acréscimo manual na conta, com motivo | `ajustes` |
+| Total da conta | Hospedagem + consumos + ajustes, calculado pelo servidor; o que o cliente paga (sem o troco) | `totalCentavos` |
 | Turno | Período de trabalho de um operador no caixa | `turnos` |
 | Fundo de troco | Dinheiro com que o turno começa | `fundo_troco_centavos` |
 | Sangria / Suprimento / Despesa | Retirada / reforço / pagamento em dinheiro pelo caixa | `movimentos_caixa` |
