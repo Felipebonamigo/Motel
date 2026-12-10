@@ -118,11 +118,11 @@ test.each([
 - Test: `packages/motor-tarifas/test/propriedades.test.ts`
 - Modify: `eslint.config.js`, `.github/workflows/ci.yml`
 
-- [ ] **Step 1: Propriedades** (`fast-check`, 200 execuções cada) do §5.2, itens 1, 2, 3 e 5. Gerador: uma categoria; 1 a 3 linhas com janela `{ inicio: 0, fim: 0 }`, só a primeira com `baseAutomatica`; `precoCentavos` 0..100000; `termino` duração 1..1440; `fracaoMin` 1..120; `toleranciaMin` 0..60; excedente fixo 0..20000 ou percentual 0..100; **sem** conversão; `entrada` = instante aleatório em 2026; `agora` = entrada + 0..4320 minutos; `pessoas` 1..6; modo automático.
-- [ ] **Step 2:** `npm run test:unidade` → PASS. (Estas propriedades são rede de segurança escrita depois do código; se alguma falhar, é defeito do motor **ou** do gerador: usar o contraexemplo que o fast-check imprime, calcular à mão, e só então decidir.)
-- [ ] **Step 3: Fuso do processo.** No CI, acrescentar dois passos: `TZ=UTC npm run test:unidade` e `TZ=Asia/Tokyo npm run test:unidade`. Local (PowerShell): `$env:TZ='Asia/Tokyo'; npm run test:unidade; Remove-Item Env:TZ`. Expected: PASS nos dois.
-- [ ] **Step 4: Regra de pureza.** Em `eslint.config.js`, só para `packages/motor-tarifas/src/**`: `no-restricted-syntax` proibindo `CallExpression[callee.object.name='Date'][callee.property.name='now']` e `NewExpression[callee.name='Date'][arguments.length=0]`; `no-restricted-globals` para `fetch` e `process`. Provar: inserir `Date.now()` temporariamente em `calcular.ts`, `npm run lint` (Expected: erro), remover.
-- [ ] **Step 5: Commit** `test(motor): propriedades, fuso do processo e regra de pureza`.
+- [x] **Step 1: Propriedades** (`fast-check`, 200 execuções cada) do §5.2, itens 1, 2, 3 e 5. Gerador: uma categoria; 1 a 3 linhas com janela `{ inicio: 0, fim: 0 }`, só a primeira com `baseAutomatica`; `precoCentavos` 0..100000; `termino` duração 1..1440; `fracaoMin` 1..120; `toleranciaMin` 0..60; excedente fixo 0..20000 ou percentual 0..100; **sem** conversão; `entrada` = instante aleatório em 2026; `agora` = entrada + 0..4320 minutos; `pessoas` 1..6; modo automático.
+- [x] **Step 2:** `npm run test:unidade` → PASS. (Estas propriedades são rede de segurança escrita depois do código; se alguma falhar, é defeito do motor **ou** do gerador: usar o contraexemplo que o fast-check imprime, calcular à mão, e só então decidir.)
+- [x] **Step 3: Fuso do processo.** No CI, acrescentar dois passos: `TZ=UTC npm run test:unidade` e `TZ=Asia/Tokyo npm run test:unidade`. Local (PowerShell): `$env:TZ='Asia/Tokyo'; npm run test:unidade; Remove-Item Env:TZ`. Expected: PASS nos dois.
+- [x] **Step 4: Regra de pureza.** Em `eslint.config.js`, só para `packages/motor-tarifas/src/**`: `no-restricted-syntax` proibindo `CallExpression[callee.object.name='Date'][callee.property.name='now']` e `NewExpression[callee.name='Date'][arguments.length=0]`; `no-restricted-globals` para `fetch` e `process`. Provar: inserir `Date.now()` temporariamente em `calcular.ts`, `npm run lint` (Expected: erro), remover.
+- [x] **Step 5: Commit** `test(motor): propriedades, fuso do processo e regra de pureza`.
 
 ### Task 5: `validarTabela`
 

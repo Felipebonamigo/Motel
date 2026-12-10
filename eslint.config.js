@@ -29,4 +29,26 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // O motor de tarifas e puro (03-motor-de-tarifas.md §1): "agora" e sempre parametro.
+    files: ['packages/motor-tarifas/src/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']",
+          message: 'Motor puro: receba o instante por parametro.',
+        },
+        {
+          selector: "NewExpression[callee.name='Date'][arguments.length=0]",
+          message: 'Motor puro: new Date() sem argumento le o relogio.',
+        },
+        {
+          selector: "CallExpression[callee.object.name='Math'][callee.property.name='random']",
+          message: 'Motor puro: sem aleatoriedade.',
+        },
+      ],
+      'no-restricted-globals': ['error', 'fetch', 'process', 'window'],
+    },
+  },
 )

@@ -30,7 +30,15 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm run test:unidade
+      # o resultado nao pode depender do fuso do processo (03-motor-de-tarifas.md §5.2, item 4)
+      - name: Testes de unidade (TZ=UTC)
+        run: npm run test:unidade
+        env:
+          TZ: UTC
+      - name: Testes de unidade (TZ=Asia/Tokyo)
+        run: npm run test:unidade
+        env:
+          TZ: Asia/Tokyo
 
       - name: Banco local (Supabase)
         run: npx supabase start
