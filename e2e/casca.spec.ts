@@ -32,7 +32,7 @@ test('recepcao cai em /mapa e nao ve cadastros nem relatorios', async ({ page, m
 
 test('rota ainda nao construida mostra "Em construção"', async ({ page, motelNovo }) => {
   await entrarComo(page, motelNovo, 'dono')
-  await page.goto('/configuracoes')
+  await page.goto('/auditoria')
   await expect(page.getByText('Em construção')).toBeVisible()
 })
 

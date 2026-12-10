@@ -7,10 +7,13 @@ import { Vazio } from './componentes/EstadosDeTela.js'
 import { ExigePapel } from './sessao/ExigePapel.js'
 import { Entrar } from './telas/Entrar.js'
 import { Inicio } from './telas/Inicio.js'
+import { Equipe } from './telas/cadastros/Equipe.js'
 import { Motivos } from './telas/cadastros/Motivos.js'
 import { Produtos } from './telas/cadastros/Produtos.js'
 import { Suites } from './telas/cadastros/Suites.js'
+import { Configuracoes } from './telas/Configuracoes.js'
 import { MapaProvisorio } from './telas/MapaProvisorio.js'
+import { MeuPin } from './telas/MeuPin.js'
 
 // Telas ja construidas, por rota. As demais mostram "Em construcao" ate a sua tarefa.
 const TELAS: Record<string, ReactNode> = {
@@ -18,6 +21,9 @@ const TELAS: Record<string, ReactNode> = {
   '/cadastros/suites': <Suites />,
   '/cadastros/produtos': <Produtos />,
   '/cadastros/motivos': <Motivos />,
+  '/cadastros/equipe': <Equipe />,
+  '/meu-pin': <MeuPin />,
+  '/configuracoes': <Configuracoes />,
 }
 
 export function Rotas() {

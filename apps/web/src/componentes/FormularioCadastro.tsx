@@ -19,6 +19,7 @@ import { useComando } from '../comandos/useComando.js'
 export type Campo =
   | { nome: string; rotulo: string; tipo: 'texto' }
   | { nome: string; rotulo: string; tipo: 'inteiro' }
+  | { nome: string; rotulo: string; tipo: 'senha' }
   | { nome: string; rotulo: string; tipo: 'dinheiro' }
   | { nome: string; rotulo: string; tipo: 'caixa'; avisoAoDesmarcar?: string }
   | {
@@ -69,6 +70,8 @@ function paraDados(campos: readonly Campo[], v: Valores): Record<string, unknown
           c.nome,
           typeof x === 'string' && /^\d+$/.test(x.trim()) ? Number(x.trim()) : Number.NaN,
         ]
+      // senha vai como digitada (espaco conta); o resto perde espaco nas pontas
+      if (c.tipo === 'senha') return [c.nome, x]
       return [c.nome, typeof x === 'string' ? x.trim() : x]
     }),
   )
@@ -181,6 +184,7 @@ export function FormularioCadastro({ titulo, comando, campos, inicial, fixos, ao
                     aria-invalid={invalido}
                     className="h-11"
                     inputMode={c.tipo === 'inteiro' ? 'numeric' : undefined}
+                    {...(c.tipo === 'senha' ? { type: 'password', autoComplete: 'new-password' } : {})}
                     value={String(valores[c.nome])}
                     onChange={(e) => mudar(c.nome, e.target.value)}
                   />
