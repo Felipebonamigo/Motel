@@ -2,6 +2,7 @@ import type { TipoComando } from '@gestor/contratos'
 import type { Manipulador } from './contexto.js'
 import { salvarCategoria, salvarMotivo, salvarProduto, salvarSuite } from './cadastro.js'
 import { alterarMembro, criarMembro, definirPin } from './membro.js'
+import { abrirEstadia } from './estadia-abrir.js'
 import { configurarMotel } from './motel.js'
 import { publicarTabela, salvarRascunho } from './tabela.js'
 import { abrirTurno, movimentarCaixa } from './turno.js'
@@ -23,4 +24,5 @@ export const manipuladores: Partial<Record<TipoComando, Manipulador<any>>> = {
   'tabela.publicar': publicarTabela,
   'turno.abrir': abrirTurno,
   'caixa.movimentar': movimentarCaixa,
+  'estadia.abrir': abrirEstadia,
 }
