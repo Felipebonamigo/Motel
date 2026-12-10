@@ -14,9 +14,13 @@
     "../apps/*/test/**/*.ts",
     "../apps/*/test/**/*.tsx",
     "../e2e/**/*.ts",
-    "../playwright.config.ts"
+    "../playwright.config.ts",
+    "../packages/motor-tarifas/test/**/*.ts"
   ],
   "references": [
+    {
+      "path": "../packages/motor-tarifas"
+    },
     {
       "path": "../packages/contratos"
     },
