@@ -85,6 +85,32 @@ describe('membro.criar', () => {
     expect(membrosDepois).toBe(membrosAntes)
     expect(perfisDepois).toBe(perfisAntes)
   })
+
+  test('compensacao que tambem falha: 500, erro original relancado, usuario orfao registrado', async () => {
+    const erroAuth = new Error('auth fora do ar')
+    const apagar = vi.fn(async () => {
+      throw erroAuth
+    })
+    const criar = vi.fn(async () => c.recepcao.id)
+    const apiFalha = criarApi({
+      manipuladores: { 'membro.criar': criarManipuladorMembroCriar({ criarUsuarioAuth: criar, apagarUsuarioAuth: apagar }) },
+    })
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const [{ n: antes }] = (await sqlAdmin`select count(*)::int as n from membros where motel_id = ${c.motel.id}`) as [{ n: number }]
+      const r = await apiFalha.enviar(c.dono, 'membro.criar', { nome: 'Yan Teste', login: 'yan', senhaInicial: 'senha-inicial-1', papel: 'recepcao' })
+      expect(r.status).toBe(500)
+      expect(r.corpo.erro.codigo).toBe('ERRO_INTERNO')
+      expect(log).toHaveBeenCalledWith('COMPENSACAO_AUTH_FALHOU', c.recepcao.id, erroAuth)
+      // o erro relancado e o do banco (unique de membros), nao o do Auth
+      const relancado = log.mock.calls.find((a) => String(a[0]).startsWith('ERRO_INTERNO'))![1] as { message?: string }
+      expect(relancado).not.toBe(erroAuth)
+      const [{ n: depois }] = (await sqlAdmin`select count(*)::int as n from membros where motel_id = ${c.motel.id}`) as [{ n: number }]
+      expect(depois).toBe(antes)
+    } finally {
+      log.mockRestore()
+    }
+  })
 })
 
 describe('membro.alterar', () => {

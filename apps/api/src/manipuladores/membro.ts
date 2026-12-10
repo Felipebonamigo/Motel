@@ -37,7 +37,12 @@ export function criarManipuladorMembroCriar(deps: DepsAuth = PADRAO): Manipulado
       return { membroId: membro!.id as string, usuarioId, email }
     } catch (e) {
       // compensacao: o usuario do Auth nao pode ficar orfao; a transacao do banco desfaz o resto
-      await deps.apagarUsuarioAuth(usuarioId)
+      try {
+        await deps.apagarUsuarioAuth(usuarioId)
+      } catch (e2) {
+        // o erro original nao pode ser mascarado; o id orfao fica no log para limpeza manual
+        console.error('COMPENSACAO_AUTH_FALHOU', usuarioId, e2)
+      }
       throw e
     }
   }
