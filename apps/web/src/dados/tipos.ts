@@ -1,4 +1,4 @@
-import type { ConteudoTabela, Papel } from '@gestor/contratos'
+import type { ConteudoTabela, Papel, TipoEvento } from '@gestor/contratos'
 
 export type StatusSuite = 'livre' | 'ocupada' | 'conta_solicitada' | 'suja' | 'em_limpeza' | 'manutencao'
 export type ModoCobranca = 'contratado' | 'automatico' | 'ambos'
@@ -60,6 +60,12 @@ export interface Estadia {
   tipoChegada: 'carro' | 'moto' | 'pedestre' | 'app'
   maioridadeConferida: boolean
   abertaPor: string
+  encerradaPor: string | null
+  // preenchidos so ao encerrar (centavos inteiros)
+  totalHospedagemCentavos: number | null
+  totalConsumoCentavos: number | null
+  totalAjustesCentavos: number | null
+  totalCentavos: number | null
 }
 
 export interface Consumo {
@@ -164,6 +170,22 @@ export interface Limpeza {
   camareiraId: string
   iniciadaEm: string
   concluidaEm: string | null
+}
+
+/** Linha de `eventos` (somente acrescimo). `payload` nunca guarda dado de hospede (migration 0002). */
+export interface Evento {
+  id: number
+  motelId: string
+  tipo: TipoEvento
+  entidadeTipo: string
+  entidadeId: string
+  suiteId: string | null
+  atorId: string
+  aprovadorId: string | null
+  origem: 'manual' | 'automatico' | 'hardware'
+  payload: Record<string, unknown>
+  ocorridoEm: string
+  registradoEm: string
 }
 
 export interface Membro {

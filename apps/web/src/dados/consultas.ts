@@ -9,6 +9,7 @@ import {
   type Categoria,
   type Consumo,
   type Estadia,
+  type Evento,
   type Limpeza,
   type Membro,
   type Motel,
@@ -212,3 +213,53 @@ export async function lerContaDaEstadia(
     return null
   }
 }
+
+/** Teto de linhas por consulta de relatorio: o PostgREST corta em 1000 sem avisar, entao pedimos 1000 e avisamos. */
+export const LIMITE_RELATORIO = 1000
+
+// atalho: relatorio le ate 1000 linhas e avisa se estourar; acima disso, agregar no banco (view)
+export const useTurnosFechados = () =>
+  useLista<Turno>('turnos', ['fechados'], (q) => q.eq('status', 'fechado').order('fechado_em', { ascending: false }).limit(50))
+
+/** Estadias encerradas ou canceladas com saida em [inicio, fim) (instantes ISO). */
+export const useEstadiasDoPeriodo = (inicio: string, fim: string) =>
+  useLista<Estadia>('estadias', ['periodo', inicio, fim], (q) =>
+    q.neq('status', 'aberta').gte('saida_em', inicio).lt('saida_em', fim).order('saida_em').limit(LIMITE_RELATORIO),
+  )
+
+export const usePagamentosDoPeriodo = (inicio: string, fim: string) =>
+  useLista<Pagamento>('pagamentos', ['periodo', inicio, fim], (q) =>
+    q.gte('recebido_em', inicio).lt('recebido_em', fim).order('recebido_em').limit(LIMITE_RELATORIO),
+  )
+
+export const TAMANHO_PAGINA_AUDITORIA = 50
+
+export interface FiltroDeEventos {
+  /** instantes ISO: [de, ate) */
+  de: string | null
+  ate: string | null
+  tipo: string
+  atorId: string
+  suiteId: string
+}
+
+/**
+ * Pagina `pagina` (0, 1...) de eventos, do mais novo ao mais antigo. Le uma linha a mais que a pagina
+ * para saber se existe a proxima (quem chama corta).
+ */
+export const useEventos = (filtro: FiltroDeEventos, pagina: number) =>
+  useLista<Evento>(
+    'eventos',
+    [filtro, pagina],
+    (q) => {
+      let c = q
+      if (filtro.de) c = c.gte('ocorrido_em', filtro.de)
+      if (filtro.ate) c = c.lt('ocorrido_em', filtro.ate)
+      if (filtro.tipo) c = c.eq('tipo', filtro.tipo)
+      if (filtro.atorId) c = c.eq('ator_id', filtro.atorId)
+      if (filtro.suiteId) c = c.eq('suite_id', filtro.suiteId)
+      const inicio = pagina * TAMANHO_PAGINA_AUDITORIA
+      return c.order('id', { ascending: false }).range(inicio, inicio + TAMANHO_PAGINA_AUDITORIA)
+    },
+    { releitura: false },
+  )

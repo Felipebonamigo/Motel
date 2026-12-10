@@ -30,12 +30,6 @@ test('recepcao cai em /mapa e nao ve cadastros nem relatorios', async ({ page, m
   await expect(page).toHaveURL('/mapa')
 })
 
-test('rota ainda nao construida mostra "Em construção"', async ({ page, motelNovo }) => {
-  await entrarComo(page, motelNovo, 'dono')
-  await page.goto('/auditoria')
-  await expect(page.getByText('Em construção')).toBeVisible()
-})
-
 test('com a rede cortada aparece a faixa "Sem conexão"', async ({ page, context, motelNovo }) => {
   await entrarComo(page, motelNovo, 'recepcao')
   await expect(page.getByRole('status', { name: 'Conexão' })).toHaveText(/Conectado/)

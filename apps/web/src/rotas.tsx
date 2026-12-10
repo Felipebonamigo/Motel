@@ -17,6 +17,9 @@ import { Configuracoes } from './telas/Configuracoes.js'
 import { Limpeza } from './telas/Limpeza.js'
 import { Mapa } from './telas/Mapa.js'
 import { MeuPin } from './telas/MeuPin.js'
+import { Auditoria } from './telas/Auditoria.js'
+import { Dia } from './telas/relatorios/Dia.js'
+import { Turnos } from './telas/relatorios/Turnos.js'
 
 // Telas ja construidas, por rota. As demais mostram "Em construcao" ate a sua tarefa.
 const TELAS: Record<string, ReactNode> = {
@@ -29,6 +32,9 @@ const TELAS: Record<string, ReactNode> = {
   '/cadastros/motivos': <Motivos />,
   '/cadastros/equipe': <Equipe />,
   '/meu-pin': <MeuPin />,
+  '/relatorios/turnos': <Turnos />,
+  '/relatorios/dia': <Dia />,
+  '/auditoria': <Auditoria />,
   '/configuracoes': <Configuracoes />,
 }
 
