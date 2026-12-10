@@ -243,9 +243,9 @@ Regras por comando (campos = coluna `dados` de `04-comandos-e-api.md` §3; todos
 | `estadia.encerrar` | `totalEsperadoCentavos` centavos; `pagamentos` lista de 0..10 itens `{ id, forma ∈ dinheiro\|pix\|debito\|credito, valorCentavos centavosPositivos, recebidoCentavos centavosPositivos }`; em cada item `recebidoCentavos >= valorCentavos`, e `recebidoCentavos === valorCentavos` quando `forma !== 'dinheiro'`; `id` dos pagamentos distintos entre si |
 | `suite.bloquear` | `observacao` texto(200) |
 
-- [ ] **Step 1: Teste que falha.** Para **cada** tipo de comando: um exemplo válido (`safeParse(...).success === true`) e pelo menos dois inválidos tirados da tabela (um deles sempre "campo a mais"). Casos obrigatórios: `estadia.encerrar` com cartão e troco → inválido; com dinheiro e `recebido < valor` → inválido; com `pagamentos: []` → válido; `turno.abrir` com `fundoTrocoCentavos: 10.5` → inválido; `membro.definir_pin` com `'12a4'` → inválido; `tabela.salvar_rascunho` com `conteudo` = `tabelaBase` dos vetores sem `fuso`/`congelamentoMin` → válido; `montarTabela(conteudo, { fuso, congelamentoMin })` devolve objeto `toEqual` à `tabelaBase`.
-- [ ] **Step 2:** `npm run test:unidade` → FAIL. Implementar (conferir a API do Zod instalado na documentação via context7 antes de escrever: objetos estritos, uuid e data ISO mudaram entre majors). → PASS.
-- [ ] **Step 3: Commit** `feat(contratos): schemas de dados de todos os comandos`.
+- [x] **Step 1: Teste que falha.** Para **cada** tipo de comando: um exemplo válido (`safeParse(...).success === true`) e pelo menos dois inválidos tirados da tabela (um deles sempre "campo a mais"). Casos obrigatórios: `estadia.encerrar` com cartão e troco → inválido; com dinheiro e `recebido < valor` → inválido; com `pagamentos: []` → válido; `turno.abrir` com `fundoTrocoCentavos: 10.5` → inválido; `membro.definir_pin` com `'12a4'` → inválido; `tabela.salvar_rascunho` com `conteudo` = `tabelaBase` dos vetores sem `fuso`/`congelamentoMin` → válido; `montarTabela(conteudo, { fuso, congelamentoMin })` devolve objeto `toEqual` à `tabelaBase`.
+- [x] **Step 2:** `npm run test:unidade` → FAIL. Implementar (conferir a API do Zod instalado na documentação via context7 antes de escrever: objetos estritos, uuid e data ISO mudaram entre majors). → PASS.
+- [x] **Step 3: Commit** `feat(contratos): schemas de dados de todos os comandos`.
 
 ### Task 8: Contratos — composição do total da conta
 

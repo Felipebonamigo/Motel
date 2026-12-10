@@ -9,4 +9,6 @@ export {
   type TipoComando,
 } from './permissoes.js'
 export { EnvelopeComando, type Envelope } from './envelope.js'
-export { ESQUEMAS_DADOS, DadosMotelConfigurar } from './comandos/index.js'
+export { ESQUEMAS_DADOS, DadosMotelConfigurar, TIPOS_MOTIVO, type DadosDe } from './comandos/index.js'
+export { EsquemaConteudoTabela, montarTabela, type ConteudoTabela } from './tabela-precos.js'
+export { uuid, centavos, centavosPositivos, texto, instanteIso } from './primitivos.js'
