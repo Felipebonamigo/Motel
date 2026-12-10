@@ -28,11 +28,13 @@ export function criarEnviarComando(deps: DependenciasEnvio) {
     tipo: TipoComando,
     dados: unknown,
     aprovacao?: Aprovacao,
+    /** Retentativa de um envio que terminou em FALHA_DE_REDE reusa o id; sem ele, um novo e gerado. */
+    id: string = crypto.randomUUID(),
   ): Promise<T> {
     const token = await deps.obterToken()
     if (!token) throw new ErroComando('NAO_AUTENTICADO')
     const envelope = {
-      id: crypto.randomUUID(),
+      id,
       tipo,
       motelId: deps.obterMotelId(),
       dispositivoId: deps.obterDispositivoId(),

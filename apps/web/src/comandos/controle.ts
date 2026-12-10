@@ -4,14 +4,19 @@ import { ErroComando, type Aprovacao } from './enviar.js'
 import { mensagemDeErro } from './mensagens.js'
 
 /** O dialogo de aprovacao visto pelo controle: `pedir` resolve com o par escolhido ou null se cancelou. */
-export interface PontoDeAprovacao {
-  /** `erro` e a mensagem da tentativa anterior (PIN errado/bloqueado) ou null na primeira vez. */
-  pedir(erro: string | null): Promise<Aprovacao | null>
+export interface SolicitacaoAprovacao {
+  resposta: Promise<Aprovacao | null>
+  /** Fecha o dialogo SO se esta solicitacao ainda e a dona dele (o ponto e compartilhado entre comandos). */
   fechar(): void
 }
 
+export interface PontoDeAprovacao {
+  /** `erro` e a mensagem da tentativa anterior (PIN errado/bloqueado) ou null na primeira vez. */
+  pedir(erro: string | null): SolicitacaoAprovacao
+}
+
 export interface DependenciasControle<T> {
-  enviar(tipo: TipoComando, dados: unknown, aprovacao?: Aprovacao): Promise<T>
+  enviar(tipo: TipoComando, dados: unknown, aprovacao?: Aprovacao, id?: string): Promise<T>
   aprovacao: PontoDeAprovacao
   conexao(): EstadoConexao
   aoSucesso(): void
@@ -28,6 +33,9 @@ export function criarControleComando<T>(tipo: TipoComando, deps: DependenciasCon
   const ouvintes = new Set<() => void>()
   // A trava e uma variavel sincrona: `estado` so chega ao React depois do proximo render.
   let emCurso = false
+  let solicitacao: SolicitacaoAprovacao | null = null
+  // Envelope que terminou em FALHA_DE_REDE: a retentativa com os mesmos dados reusa o id (a API e idempotente por id).
+  let falhaDeRede: { dados: string; id: string } | null = null
 
   function mudar(proximo: EstadoControle) {
     estado = proximo
@@ -37,21 +45,25 @@ export function criarControleComando<T>(tipo: TipoComando, deps: DependenciasCon
   const paraErro = (e: unknown) => (e instanceof ErroComando ? e : new ErroComando('ERRO_INTERNO'))
 
   async function tentar(dados: unknown): Promise<T | undefined> {
+    const json = JSON.stringify(dados)
     let aprovacao: Aprovacao | undefined
-    let mensagemAnterior: string | null = null
+    let id = falhaDeRede?.dados === json ? falhaDeRede.id : crypto.randomUUID()
+    falhaDeRede = null
+    solicitacao = null
     for (;;) {
       try {
-        return await deps.enviar(tipo, dados, aprovacao)
+        return await deps.enviar(tipo, dados, aprovacao, id)
       } catch (e) {
         const erro = paraErro(e)
+        if (erro.codigo === 'FALHA_DE_REDE') falhaDeRede = { dados: json, id }
         const precisaAprovar = erro.codigo === 'APROVACAO_NECESSARIA'
         const pinRecusado = erro.codigo === 'PIN_INVALIDO' || erro.codigo === 'PIN_BLOQUEADO'
         if (!(precisaAprovar || (pinRecusado && aprovacao))) throw erro
-        mensagemAnterior = pinRecusado ? mensagemDeErro(erro.codigo) : null
-        const escolhida = await deps.aprovacao.pedir(mensagemAnterior)
+        solicitacao = deps.aprovacao.pedir(pinRecusado ? mensagemDeErro(erro.codigo) : null)
+        const escolhida = await solicitacao.resposta
         if (!escolhida) throw new ErroComando('APROVACAO_NECESSARIA')
-        // novo envio = novo `id` de comando (enviarComando o gera a cada chamada)
         aprovacao = escolhida
+        id = crypto.randomUUID() // reenvio apos aprovacao e um comando novo
       }
     }
   }
@@ -83,7 +95,7 @@ export function criarControleComando<T>(tipo: TipoComando, deps: DependenciasCon
         return undefined
       } finally {
         emCurso = false
-        deps.aprovacao.fechar()
+        solicitacao?.fechar()
       }
     },
   }

@@ -1,5 +1,26 @@
 import tseslint from 'typescript-eslint'
 
+// Seletores compartilhados entre os blocos (o flat config substitui no-restricted-syntax por bloco).
+const MSG_CHAVE = 'A chave de servico so e lida em apps/api/src/auth-admin.ts.'
+const SELETORES_CHAVE = [
+  { selector: "MemberExpression[property.name='SUPABASE_SERVICE_ROLE_KEY']", message: MSG_CHAVE },
+  // desestruturacao: const { SUPABASE_SERVICE_ROLE_KEY } = process.env
+  { selector: "ObjectPattern > Property[key.name='SUPABASE_SERVICE_ROLE_KEY']", message: MSG_CHAVE },
+  { selector: "ObjectPattern > Property[key.value='SUPABASE_SERVICE_ROLE_KEY']", message: MSG_CHAVE },
+  { selector: "MemberExpression[property.value='SUPABASE_SERVICE_ROLE_KEY']", message: MSG_CHAVE },
+]
+
+// Limite conhecido: pega `x.from('t').insert()` e `x.rpc()`; `const q = sb.from('t'); q.insert()` escapa.
+// O resto da defesa e a RLS (o navegador nao tem politica de escrita) e a revisao.
+const MSG_ESCRITA = 'A tela nao escreve no banco: use useComando/enviarComando.'
+const SELETORES_ESCRITA = [
+  ...['insert', 'update', 'delete', 'upsert'].map((metodo) => ({
+    selector: `CallExpression[callee.property.name='${metodo}']:has(CallExpression[callee.property.name='from'])`,
+    message: MSG_ESCRITA,
+  })),
+  { selector: "CallExpression[callee.property.name='rpc']", message: MSG_ESCRITA },
+]
+
 export default tseslint.config(
   {
     ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**', 'docs/**'],
@@ -34,26 +55,7 @@ export default tseslint.config(
     files: ['apps/**/*.{ts,tsx,js,mjs}'],
     ignores: ['apps/api/src/auth-admin.ts'],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: "MemberExpression[property.name='SUPABASE_SERVICE_ROLE_KEY']",
-          message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
-        },
-        {
-          // desestruturacao: const { SUPABASE_SERVICE_ROLE_KEY } = process.env
-          selector: "ObjectPattern > Property[key.name='SUPABASE_SERVICE_ROLE_KEY']",
-          message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
-        },
-        {
-          selector: "ObjectPattern > Property[key.value='SUPABASE_SERVICE_ROLE_KEY']",
-          message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
-        },
-        {
-          selector: "MemberExpression[property.value='SUPABASE_SERVICE_ROLE_KEY']",
-          message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
-        },
-      ],
+      'no-restricted-syntax': ['error', ...SELETORES_CHAVE],
     },
   },
   {
@@ -65,43 +67,8 @@ export default tseslint.config(
     rules: {
       'no-restricted-syntax': [
         'error',
-        {
-          selector: "MemberExpression[property.name='SUPABASE_SERVICE_ROLE_KEY']",
-          message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
-        },
-        {
-          // desestruturacao: const { SUPABASE_SERVICE_ROLE_KEY } = process.env
-          selector: "ObjectPattern > Property[key.name='SUPABASE_SERVICE_ROLE_KEY']",
-          message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
-        },
-        {
-          selector: "ObjectPattern > Property[key.value='SUPABASE_SERVICE_ROLE_KEY']",
-          message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
-        },
-        {
-          selector: "MemberExpression[property.value='SUPABASE_SERVICE_ROLE_KEY']",
-          message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
-        },
-        {
-          selector: "CallExpression[callee.property.name='insert']:has(CallExpression[callee.property.name='from'])",
-          message: 'A tela nao escreve no banco: use useComando/enviarComando.',
-        },
-        {
-          selector: "CallExpression[callee.property.name='update']:has(CallExpression[callee.property.name='from'])",
-          message: 'A tela nao escreve no banco: use useComando/enviarComando.',
-        },
-        {
-          selector: "CallExpression[callee.property.name='delete']:has(CallExpression[callee.property.name='from'])",
-          message: 'A tela nao escreve no banco: use useComando/enviarComando.',
-        },
-        {
-          selector: "CallExpression[callee.property.name='upsert']:has(CallExpression[callee.property.name='from'])",
-          message: 'A tela nao escreve no banco: use useComando/enviarComando.',
-        },
-        {
-          selector: "CallExpression[callee.property.name='rpc']",
-          message: 'A tela nao escreve no banco: use useComando/enviarComando.',
-        },
+        ...SELETORES_CHAVE,
+        ...SELETORES_ESCRITA,
         {
           selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']",
           message: 'Use useAgora()/agoraSincronizado(); a tela nao le o relogio do aparelho.',
@@ -117,46 +84,7 @@ export default tseslint.config(
     // Mesma regra de escrita e chave de servico nas duas excecoes de relogio (la `new Date()` e permitido).
     files: ['apps/web/src/dados/relogio.ts', 'apps/web/src/sessao/dispositivo.ts'],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: "MemberExpression[property.name='SUPABASE_SERVICE_ROLE_KEY']",
-          message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
-        },
-        {
-          // desestruturacao: const { SUPABASE_SERVICE_ROLE_KEY } = process.env
-          selector: "ObjectPattern > Property[key.name='SUPABASE_SERVICE_ROLE_KEY']",
-          message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
-        },
-        {
-          selector: "ObjectPattern > Property[key.value='SUPABASE_SERVICE_ROLE_KEY']",
-          message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
-        },
-        {
-          selector: "MemberExpression[property.value='SUPABASE_SERVICE_ROLE_KEY']",
-          message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
-        },
-        {
-          selector: "CallExpression[callee.property.name='insert']:has(CallExpression[callee.property.name='from'])",
-          message: 'A tela nao escreve no banco: use useComando/enviarComando.',
-        },
-        {
-          selector: "CallExpression[callee.property.name='update']:has(CallExpression[callee.property.name='from'])",
-          message: 'A tela nao escreve no banco: use useComando/enviarComando.',
-        },
-        {
-          selector: "CallExpression[callee.property.name='delete']:has(CallExpression[callee.property.name='from'])",
-          message: 'A tela nao escreve no banco: use useComando/enviarComando.',
-        },
-        {
-          selector: "CallExpression[callee.property.name='upsert']:has(CallExpression[callee.property.name='from'])",
-          message: 'A tela nao escreve no banco: use useComando/enviarComando.',
-        },
-        {
-          selector: "CallExpression[callee.property.name='rpc']",
-          message: 'A tela nao escreve no banco: use useComando/enviarComando.',
-        },
-      ],
+      'no-restricted-syntax': ['error', ...SELETORES_CHAVE, ...SELETORES_ESCRITA],
     },
   },
   {
