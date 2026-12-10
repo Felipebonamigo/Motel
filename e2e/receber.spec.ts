@@ -117,6 +117,8 @@ test('recebe em Pix e dinheiro com troco e encerra a estadia', async ({ page, mo
   const recibo = painel.getByRole('status').filter({ hasText: 'Estadia encerrada' })
   await expect(recibo).toBeVisible({ timeout: 5000 })
   await expect(recibo.getByTestId('troco-recibo')).toHaveText('R$ 40,00')
+  await expect(recibo).toContainText('Total da conta')
+  await expect(recibo).not.toContainText('Total recebido')
   await expect(recibo).toContainText('R$ 160,00')
   expect(encerramentos).toBe(1)
 
@@ -205,4 +207,42 @@ test('total divergente: adota o novo valor, zera a confirmação e reenvia com e
   })
   expect(chamadas).toBe(2)
   expect(segundo).toEqual(expect.objectContaining({ totalEsperadoCentavos: 19750 }))
+})
+
+test('Esc e toque fora não fecham o painel enquanto o encerramento está em andamento', async ({
+  page,
+  motelNovo,
+}) => {
+  const { painel } = await prepararContaPedida(page, motelNovo)
+  await painel.getByRole('button', { name: 'Pedir conta' }).click()
+  await painel.getByRole('button', { name: 'Receber e encerrar' }).click()
+  const receber = painel.getByRole('region', { name: 'Receber pagamento' })
+  await expect(receber.getByTestId('total-a-receber')).toHaveText('R$ 150,00')
+  await receber.getByRole('button', { name: 'Adicionar Pix' }).click()
+  await receber.getByRole('group', { name: 'Pagamento 1 (Pix)' }).getByRole('button', { name: 'Restante' }).click()
+  await receber.getByRole('checkbox', { name: /Conferi/ }).check()
+
+  // o servidor grava, mas a resposta chega devagar
+  let respondeu = false
+  await page.route('**/api/comandos', async (rota) => {
+    if (!(rota.request().postData() ?? '').includes('estadia.encerrar')) return rota.continue()
+    const resposta = await rota.fetch()
+    await new Promise((r) => setTimeout(r, 1500))
+    respondeu = true
+    return rota.fulfill({ response: resposta })
+  })
+  await receber.getByRole('button', { name: 'Encerrar estadia' }).click()
+
+  await page.keyboard.press('Escape')
+  await page.mouse.click(5, 5)
+  await expect(painel).toBeVisible()
+  expect(respondeu).toBe(false)
+
+  const recibo = painel.getByRole('status').filter({ hasText: 'Estadia encerrada' })
+  await expect(recibo).toBeVisible({ timeout: 8000 })
+  await expect(recibo.getByTestId('troco-recibo')).toHaveText('R$ 0,00')
+
+  // com o recibo na tela e nada em andamento, Esc fecha como sempre
+  await page.keyboard.press('Escape')
+  await expect(painel).toHaveCount(0)
 })

@@ -2,6 +2,7 @@ import { resolverPermissao } from '@gestor/contratos'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { useHaComandoEmCurso } from '../../comandos/em-curso.js'
 import { StatusSuite } from '../../componentes/StatusSuite.js'
 import type { Estadia, Motel, Suite } from '../../dados/tipos.js'
 import { agoraSincronizado } from '../../dados/relogio.js'
@@ -34,13 +35,15 @@ export function PainelDaSuite({
   aoFechar: () => void
 }) {
   const papel = useSessao().papel
+  // Esc, toque fora ou X com envio em voo desmontaria o painel e perderia o resultado (troco do encerramento).
+  const enviando = useHaComandoEmCurso()
   // A estadia some da lista ao encerrar: o recibo (troco em destaque) vive aqui, não no painel dela.
   const [recibo, setRecibo] = useState<{ encerramento: Encerramento; linhas: LinhaDaConta[] } | null>(null)
   const encerramento = recibo?.encerramento ?? null
   const podeBloquear = papel !== null && resolverPermissao('suite.bloquear', papel, {}) === 'direto'
   const podeAbrir = papel !== null && resolverPermissao('estadia.abrir', papel, {}) === 'direto'
   return (
-    <Dialog open onOpenChange={(aberto) => !aberto && aoFechar()}>
+    <Dialog open onOpenChange={(aberto) => !aberto && !enviando && aoFechar()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Suíte {suite.nome}</DialogTitle>
@@ -53,7 +56,7 @@ export function PainelDaSuite({
           <div role="status" className="flex flex-col gap-3">
             <p className="text-lg font-semibold">Estadia encerrada</p>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-              <dt>Total recebido</dt>
+              <dt>Total da conta</dt>
               <dd className="text-right tabular-nums">{formatarCentavos(encerramento.totalCentavos)}</dd>
               <dt>Troco</dt>
               <dd data-testid="troco-recibo" className="text-right text-2xl font-bold tabular-nums">

@@ -5,6 +5,7 @@ import { useConexao } from '../dados/conexao.js'
 import { useSessao } from '../sessao/SessaoProvider.js'
 import { useAprovacao } from './aprovacao.js'
 import { criarControleComando } from './controle.js'
+import { marcarEmCurso } from './em-curso.js'
 import { enviarComando, type ErroComando } from './enviar.js'
 
 /** Invólucro fino de `criarControleComando`: a lógica (trava, aprovação, conexão) é testada em controle.ts. */
@@ -34,5 +35,13 @@ export function useComando<T = unknown>(tipo: TipoComando): {
     }),
   )
   const { enviando, erro } = useSyncExternalStore(controle.assinar, controle.estado)
-  return { enviar: controle.enviar, enviando, erro, limpar: controle.limpar }
+  async function enviar(dados: unknown): Promise<T | undefined> {
+    const desmarcar = marcarEmCurso()
+    try {
+      return await controle.enviar(dados)
+    } finally {
+      desmarcar()
+    }
+  }
+  return { enviar, enviando, erro, limpar: controle.limpar }
 }
