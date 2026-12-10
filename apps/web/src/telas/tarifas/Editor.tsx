@@ -33,6 +33,7 @@ import {
   type LinhaDaTabela,
 } from './rascunho.js'
 import { rotuloDaLinha, rotulosDasLinhas } from './rotulo.js'
+import { avisosDoConteudo } from './validacao.js'
 
 type Categoria = ConteudoTabela['categorias'][number]
 const AVISO_SAIR = 'Há alterações não salvas. Sair mesmo assim?'
@@ -47,6 +48,7 @@ export function Editor() {
   const motel = useMotel()
   const categorias = useCategorias()
   const criar = useComando('tabela.salvar_rascunho')
+  const [avisosCriar, setAvisosCriar] = useState<string[]>([])
 
   const consultas = [rascunho, publicada, motel, categorias]
   if (consultas.some((c) => c.isPending)) return <Carregando />
@@ -99,10 +101,15 @@ export function Editor() {
             type="button"
             className="min-h-11"
             enviando={criar.enviando}
-            onClick={() => void criar.enviar({ conteudo: conteudoInicial })}
+            onClick={() => {
+              const avisos = avisosDoConteudo(conteudoInicial)
+              setAvisosCriar(avisos)
+              if (avisos.length === 0) void criar.enviar({ conteudo: conteudoInicial })
+            }}
           >
             {vigente ? 'Editar tabela' : 'Criar tabela'}
           </BotaoComando>
+          <Avisos avisos={avisosCriar} />
           {criar.erro && (
             <p role="alert" className="text-sm text-vermelho">
               {mensagemDeErro(criar.erro.codigo)}
@@ -141,6 +148,7 @@ function TabelaSomenteLeitura({ tabela }: { tabela: TabelaPreco }) {
 function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: string }) {
   const [conteudo, setConteudo] = useState<ConteudoTabela>(() => novoRascunhoDe(rascunho.conteudo))
   const [salvo, setSalvo] = useState(() => JSON.stringify(rascunho.conteudo))
+  const [avisos, setAvisos] = useState<string[]>([])
   const sujo = JSON.stringify(conteudo) !== salvo
   const gravar = useComando('tabela.salvar_rascunho')
   const [linhaAberta, setLinhaAberta] = useState<{ linha: LinhaDaTabela; nova: boolean; chave: string } | null>(null)
@@ -169,6 +177,9 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
   const rotulos = rotulosDasLinhas(conteudo.linhas, conteudo.categorias)
 
   async function salvar() {
+    const avisos = avisosDoConteudo(conteudo)
+    setAvisos(avisos)
+    if (avisos.length > 0) return
     const r = await gravar.enviar({ id: rascunho.id, conteudo })
     if (r !== undefined) setSalvo(JSON.stringify(conteudo))
   }
@@ -216,6 +227,7 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
               Alterações não salvas
             </p>
           )}
+          <Avisos avisos={avisos} />
           {gravar.erro && (
             <p role="alert" className="text-sm text-vermelho">
               {mensagemDeErro(gravar.erro.codigo)}
@@ -325,6 +337,42 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
   )
 }
 
+function Avisos({ avisos }: { avisos: string[] }) {
+  if (avisos.length === 0) return null
+  return (
+    <div role="alert" className="text-sm text-vermelho">
+      <p>Não foi possível salvar. Corrija:</p>
+      <ul className="list-disc pl-5">
+        {avisos.map((a) => (
+          <li key={a}>{a}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** Inteiro digitado: guarda o texto; so propaga quando e numero (vazio nao vira 0 durante a digitacao). */
+function CampoInteiro({ id, valor, max, aoMudar }: { id: string; valor: number; max: number; aoMudar: (n: number) => void }) {
+  const [texto, setTexto] = useState(String(valor))
+  const valido = /^d+$/.test(texto) && Number(texto) <= max
+  return (
+    <>
+      <Input
+        id={id}
+        className="h-11"
+        inputMode="numeric"
+        aria-invalid={!valido}
+        value={texto}
+        onChange={(e) => {
+          setTexto(e.target.value)
+          if (/^d+$/.test(e.target.value) && Number(e.target.value) <= max) aoMudar(Number(e.target.value))
+        }}
+      />
+      {!valido && <p className="text-sm text-vermelho">Confira este campo.</p>}
+    </>
+  )
+}
+
 function CategoriaBloco({
   categoria,
   linhas,
@@ -353,13 +401,7 @@ function CategoriaBloco({
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="grid gap-1.5">
           <Label htmlFor={`${base}-inclu`}>Pessoas incluídas</Label>
-          <Input
-            id={`${base}-inclu`}
-            className="h-11"
-            inputMode="numeric"
-            value={String(categoria.pessoasIncluidas)}
-            onChange={(e) => /^\d{0,2}$/.test(e.target.value) && aoMudar({ pessoasIncluidas: Number(e.target.value) })}
-          />
+          <CampoInteiro id={`${base}-inclu`} valor={categoria.pessoasIncluidas} max={99} aoMudar={(n) => aoMudar({ pessoasIncluidas: n })} />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor={`${base}-tipo`}>Pessoa extra cobra</Label>
@@ -388,15 +430,11 @@ function CategoriaBloco({
         ) : (
           <div className="grid gap-1.5">
             <Label htmlFor={`${base}-pct`}>Pessoa extra (%)</Label>
-            <Input
+            <CampoInteiro
               id={`${base}-pct`}
-              className="h-11"
-              inputMode="numeric"
-              value={String(extra.percentual)}
-              onChange={(e) =>
-                /^\d{0,4}$/.test(e.target.value) &&
-                aoMudar({ pessoaExtra: { tipo: 'percentual', percentual: Number(e.target.value) } })
-              }
+              valor={extra.percentual}
+              max={9999}
+              aoMudar={(n) => aoMudar({ pessoaExtra: { tipo: 'percentual', percentual: n } })}
             />
           </div>
         )}

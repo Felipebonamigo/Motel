@@ -69,3 +69,17 @@ describe('rotuloDaLinha', () => {
     expect(rotulosDasLinhas(linhas, categorias)).toEqual(rotulosDasLinhas(structuredClone(linhas), categorias))
   })
 })
+
+describe('rotuloDaLinha: casos extras', () => {
+  it('período com hora limite usa "até HH:MM"', () => {
+    const x = l('h', 'lux', { termino: { tipo: 'hora_limite', minutoDoDia: 810 } })
+    expect(rotuloDaLinha(x, categorias)).toBe('Luxo até 13:30')
+  })
+  it('duas pernoites que colidem ganham sufixo da janela', () => {
+    const p1 = l('p1', 'std', { modalidade: 'pernoite', janelasEntrada: semana, termino: { tipo: 'hora_limite', minutoDoDia: 720 } })
+    const p2 = l('p2', 'std', { modalidade: 'pernoite', janelasEntrada: fds, termino: { tipo: 'hora_limite', minutoDoDia: 720 } })
+    const m = rotulosDasLinhas([p1, p2], categorias)
+    expect(m.get('p1')).toBe('Standard Pernoite semana')
+    expect(m.get('p2')).toBe('Standard Pernoite fim de semana')
+  })
+})
