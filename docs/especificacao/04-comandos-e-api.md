@@ -160,6 +160,7 @@ Códigos de erro 409 entre parênteses.
 - `estadia.estornar_consumo` em consumo já estornado (`CONSUMO_JA_ESTORNADO`).
 - Todo comando `estadia.*` diferente de `abrir` exige estadia `aberta` (`ESTADIA_NAO_ABERTA`).
 - `id` de envelope já usado por outro ator ou por outro tipo de comando (`ID_REUTILIZADO`; ver §2).
+- `id` de entidade gerado pelo cliente (estadia, consumo, pagamento, ajuste, movimento, limpeza, cadastro) que já existe, no mesmo motel por outro comando ou em outro motel (`ID_REUTILIZADO`; a resposta não diz em qual motel).
 
 **`tabela.publicar`** — roda `validarTabela` do motor com `fuso`/`congelamentoMin` do motel; qualquer problema de severidade `erro` (`TABELA_INVALIDA`, com a lista em `detalhes`). Toda `categoriaId` do conteúdo existe e está ativa (`TABELA_INVALIDA`). Arquiva a publicada atual e publica esta, na mesma transação. `versao` = maior versão do motel + 1, atribuída em `salvar_rascunho`.
 

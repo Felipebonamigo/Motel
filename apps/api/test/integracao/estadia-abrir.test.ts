@@ -183,3 +183,28 @@ describe('estadia.abrir (casos de motel)', () => {
     expect((await statusSuite(c.suites.S1)).status).toBe('livre')
   })
 })
+
+describe('estadia.abrir (id de entidade repetido)', () => {
+  test('mesmo id de estadia em outro comando do mesmo motel: 409 ID_REUTILIZADO, segunda suite intacta', async () => {
+    const c = await cenarioComTurno()
+    const id = randomUUID()
+    expect((await abrir(c, { id, suiteId: c.suites.S1, linhaId: 'std-2h-semana' })).status).toBe(200)
+    const r = await abrir(c, { id, suiteId: c.suites.S2, linhaId: 'std-2h-semana' })
+    expect(r.status).toBe(409)
+    expect(r.corpo.erro.codigo).toBe('ID_REUTILIZADO')
+    expect((await statusSuite(c.suites.S2)).status).toBe('livre')
+    expect(await totalEstadias(c)).toBe(1)
+  })
+
+  test('id de estadia que ja existe em outro motel: 409 ID_REUTILIZADO, nada gravado', async () => {
+    const a = await cenarioComTurno()
+    const b = await cenarioComTurno()
+    const id = randomUUID()
+    expect((await abrir(a, { id, suiteId: a.suites.S1, linhaId: 'std-2h-semana' })).status).toBe(200)
+    const r = await abrir(b, { id, suiteId: b.suites.S1, linhaId: 'std-2h-semana' })
+    expect(r.status).toBe(409)
+    expect(r.corpo.erro.codigo).toBe('ID_REUTILIZADO')
+    expect((await statusSuite(b.suites.S1)).status).toBe('livre')
+    expect(await totalEstadias(b)).toBe(0)
+  })
+})

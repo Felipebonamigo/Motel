@@ -134,12 +134,14 @@ export async function executarComando(envelopeBruto: unknown, token: string | un
       if (e instanceof ErroNegocio) return erro(409, e.codigo, e.detalhes === undefined ? {} : { detalhes: e.detalhes })
       if (e instanceof ErroTarifa) return erro(409, e.codigo)
       const indice = (e as { code?: string; constraint_name?: string } | null)?.constraint_name
-      if ((e as { code?: string } | null)?.code === '23505' && indice && indice in CODIGO_POR_INDICE_UNICO) {
+      if ((e as { code?: string } | null)?.code === '23505' && indice && Object.hasOwn(CODIGO_POR_INDICE_UNICO, indice)) {
         return erro(409, CODIGO_POR_INDICE_UNICO[indice]!)
       }
-      // id de comando ja usado em outro motel (a RLS esconde a linha da busca de idempotencia) ou corrida
-      // entre dois envios iguais: a chave primaria de `comandos` recusa e tudo e desfeito.
-      if (violouUnico(e, 'comandos_pkey')) return erro(409, 'ID_REUTILIZADO')
+      // Chave primaria violada = id gerado pelo cliente ja existe: id de comando usado em outro motel (a RLS
+      // esconde a linha da busca de idempotencia), corrida entre dois envios iguais, ou id de entidade
+      // (estadia, pagamento, limpeza...) reenviado com outro comando ou ja usado em outro motel. Tudo e
+      // desfeito e a resposta nao revela de qual motel o id e. `perfis` usa o id do Auth, nunca do cliente.
+      if (violouChavePrimaria(e)) return erro(409, 'ID_REUTILIZADO')
       const id = randomUUID()
       console.error(`ERRO_INTERNO ${id}`, e)
       return erro(500, 'ERRO_INTERNO', { id })
@@ -168,7 +170,8 @@ function criarContexto(
   }
 }
 
-function violouUnico(e: unknown, restricao: string): boolean {
-  const pg = e as { code?: string; constraint_name?: string }
-  return pg?.code === '23505' && pg.constraint_name === restricao
+function violouChavePrimaria(e: unknown): boolean {
+  const pg = e as { code?: string; constraint_name?: string } | null
+  const nome = pg?.constraint_name
+  return pg?.code === '23505' && typeof nome === 'string' && nome.endsWith('_pkey') && nome !== 'perfis_pkey'
 }
