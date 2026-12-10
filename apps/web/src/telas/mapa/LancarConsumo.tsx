@@ -37,7 +37,16 @@ function CampoQuantidade({ rotulo, valor, aoMudar }: { rotulo: string; valor: nu
 }
 
 /** "Lançar consumo" (05 §3.2): busca + grade por grupo, toque soma 1, confirma tudo (um comando por item). */
-export function LancarConsumo({ estadiaId, aoFechar }: { estadiaId: string; aoFechar: () => void }) {
+export function LancarConsumo({
+  estadiaId,
+  aoFechar,
+  semPreco = false,
+}: {
+  estadiaId: string
+  aoFechar: () => void
+  /** Camareira não vê dinheiro (05 §4): a grade mostra só o nome. */
+  semPreco?: boolean
+}) {
   const produtos = useProdutos()
   const [busca, setBusca] = useState('')
   const [carrinho, setCarrinho] = useState<ItemDoCarrinho[]>([])
@@ -113,7 +122,9 @@ export function LancarConsumo({ estadiaId, aoFechar }: { estadiaId: string; aoFe
                   }}
                 >
                   <span>{p.nome}</span>
-                  <span className="text-xs font-normal tabular-nums text-muted-foreground">{formatarCentavos(p.precoCentavos)}</span>
+                  {!semPreco && (
+                    <span className="text-xs font-normal tabular-nums text-muted-foreground">{formatarCentavos(p.precoCentavos)}</span>
+                  )}
                 </Button>
               ))}
             </div>

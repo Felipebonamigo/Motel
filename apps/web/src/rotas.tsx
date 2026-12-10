@@ -14,12 +14,14 @@ import { Editor as EditorDeTarifas } from './telas/tarifas/Editor.js'
 import { Suites } from './telas/cadastros/Suites.js'
 import { Caixa } from './telas/Caixa.js'
 import { Configuracoes } from './telas/Configuracoes.js'
+import { Limpeza } from './telas/Limpeza.js'
 import { Mapa } from './telas/Mapa.js'
 import { MeuPin } from './telas/MeuPin.js'
 
 // Telas ja construidas, por rota. As demais mostram "Em construcao" ate a sua tarefa.
 const TELAS: Record<string, ReactNode> = {
   '/mapa': <Mapa />,
+  '/limpeza': <Limpeza />,
   '/caixa': <Caixa />,
   '/cadastros/suites': <Suites />,
   '/cadastros/produtos': <Produtos />,
