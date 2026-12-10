@@ -57,7 +57,11 @@ export async function executarComando(envelopeBruto: unknown, token: string | un
     const env = EnvelopeComando.safeParse(envelopeBruto)
     if (!env.success) return erro(400, 'ENTRADA_INVALIDA', { detalhes: env.error.issues })
     const envelope = env.data
-    const dados = ESQUEMAS_DADOS[envelope.tipo].safeParse(envelope.dados)
+    const esquema = ESQUEMAS_DADOS[envelope.tipo]
+    const manipulador = manipuladores[envelope.tipo]
+    // atalho: catalogo completo, manipuladores chegando aos poucos (Fase 1B); tipo sem os dois e entrada invalida
+    if (!esquema || !manipulador) return erro(400, 'ENTRADA_INVALIDA', { detalhes: 'tipo de comando ainda nao suportado' })
+    const dados = esquema.safeParse(envelope.dados)
     if (!dados.success) return erro(400, 'ENTRADA_INVALIDA', { detalhes: dados.error.issues })
     motelId = envelope.motelId
 
@@ -101,7 +105,7 @@ export async function executarComando(envelopeBruto: unknown, token: string | un
           comandoId: envelope.id,
           agora: meta.agora,
         })
-        const saida = await manipuladores[envelope.tipo](ctx, dados.data)
+        const saida = await manipulador(ctx, dados.data)
 
         // 3.5 Registro para idempotencia
         await tx`insert into comandos (id, motel_id, tipo, ator_id, resultado)

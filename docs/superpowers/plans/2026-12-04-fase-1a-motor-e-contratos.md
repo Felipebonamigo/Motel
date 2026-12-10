@@ -175,7 +175,7 @@ test.each([
   - `TIPOS_EVENTO` = coluna "Evento" da tabela + `'aprovacao.pin_incorreto'`; `type TipoEvento`.
   - `CODIGOS_ERRO` = todos os códigos citados em §1, §2 e §5 de `04-comandos-e-api.md` (inclusive os das "Regras gerais" e `ID_REUTILIZADO`) + os 6 de `CodigoErroTarifa`; `type CodigoErro`.
 
-- [ ] **Step 1: Teste que falha.**
+- [x] **Step 1: Teste que falha.**
 
 ```ts
 test('catalogo tem 28 comandos e todo comando tem permissao', () => {
@@ -203,10 +203,10 @@ test.each([
 ])('%s por %s com %o = %s', (tipo, papel, dados, esperado) => expect(resolverPermissao(tipo, papel, dados)).toBe(esperado))
 ```
 
-- [ ] **Step 2:** `npm run test:unidade` → FAIL. Implementar. → PASS.
-- [ ] **Step 3:** `npm run typecheck`. Expected: **erros** em `apps/api` (faltam manipuladores e schemas para os tipos novos em `Record<TipoComando, ...>`). Nesta tarefa, trocar os dois registros da API e de `ESQUEMAS_DADOS` para `Partial<Record<TipoComando, ...>>`, com o pipeline devolvendo 400 `ENTRADA_INVALIDA` para tipo sem schema. A Fase 1B devolve a exigência de completude (Task 17).
-- [ ] **Step 4:** `npm test` → PASS (unidade e integração da Fase 0 continuam verdes).
-- [ ] **Step 5: Commit** `feat(contratos): catalogo completo de comandos, permissoes, eventos e erros`.
+- [x] **Step 2:** `npm run test:unidade` → FAIL. Implementar. → PASS.
+- [x] **Step 3:** `npm run typecheck`. Expected: **erros** em `apps/api` (faltam manipuladores e schemas para os tipos novos em `Record<TipoComando, ...>`). Nesta tarefa, trocar os dois registros da API e de `ESQUEMAS_DADOS` para `Partial<Record<TipoComando, ...>>`, com o pipeline devolvendo 400 `ENTRADA_INVALIDA` para tipo sem schema. A Fase 1B devolve a exigência de completude (Task 17).
+- [x] **Step 4:** `npm test` → PASS (unidade e integração da Fase 0 continuam verdes).
+- [x] **Step 5: Commit** `feat(contratos): catalogo completo de comandos, permissoes, eventos e erros`.
 
 ### Task 7: Contratos — schemas de `dados` de todos os comandos
 

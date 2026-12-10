@@ -1,5 +1,6 @@
 export { PAPEIS, type Papel } from './papeis.js'
-export { ErroNegocio, ErroPermissao, type CodigoPermissao } from './erros.js'
+export { CODIGOS_ERRO, ErroNegocio, ErroPermissao, type CodigoErro, type CodigoPermissao } from './erros.js'
+export { TIPOS_EVENTO, type TipoEvento } from './eventos.js'
 export {
   PERMISSOES,
   TIPOS_COMANDO,

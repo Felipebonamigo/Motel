@@ -22,7 +22,7 @@ describe('EnvelopeComando', () => {
 })
 
 describe('dados de motel.configurar', () => {
-  const esquema = ESQUEMAS_DADOS['motel.configurar']
+  const esquema = ESQUEMAS_DADOS['motel.configurar']!
   test('objeto vazio falha', () => {
     expect(esquema.safeParse({}).success).toBe(false)
   })
