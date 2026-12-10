@@ -6,6 +6,8 @@ import { carregarTabela } from './tabela.js'
 import { turnoAbertoDoAtor } from './turno.js'
 
 // Ordem de travas: estadia (nova, sem trava) -> suite -> turno.
+// A ordem de validacao (maioridade -> modo -> tabela -> suite -> turno) difere da lista do §5 de proposito:
+// a suite e travada antes do turno por causa da ordem de travas. So muda qual codigo sai quando ha 2+ erros.
 export const abrirEstadia: Manipulador<DadosDe<'estadia.abrir'>> = async (ctx, dados) => {
   const { tx } = ctx
   const [motel] = await tx`select fuso, congelamento_min, modo_cobranca, exigir_maioridade

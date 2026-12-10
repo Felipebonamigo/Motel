@@ -97,6 +97,15 @@ describe('falhas do pipeline', () => {
   })
 })
 
+describe('tipo de comando fora do catalogo', () => {
+  // a protecao e o z.enum do envelope: nomes herdados de Object.prototype nao chegam a nenhum manipulador
+  test.each(['toString', '__proto__', 'constructor'])('tipo %s: 400 ENTRADA_INVALIDA', async (tipo) => {
+    const r = await api.enviar(c.recepcao, tipo, {})
+    expect(r.status).toBe(400)
+    expect(r.corpo.erro.codigo).toBe('ENTRADA_INVALIDA')
+  })
+})
+
 describe('contexto', () => {
   test('exigirAprovacao: recepcao sem aprovacao recebe 403 APROVACAO_NECESSARIA', async () => {
     atual = async (ctx) => {

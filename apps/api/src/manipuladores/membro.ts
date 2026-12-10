@@ -55,7 +55,7 @@ const PAPEIS_ALTOS = ['dono', 'gerente']
 export const alterarMembro: Manipulador<DadosDe<'membro.alterar'>> = async (ctx, dados) => {
   const { tx } = ctx
   // trava todos os donos ativos: duas desativacoes simultaneas nao deixam o motel sem dono
-  await tx`select id from membros where motel_id = ${ctx.motelId} and papel = 'dono' and ativo for update`
+  await tx`select id from membros where motel_id = ${ctx.motelId} and papel = 'dono' and ativo order by id for update`
   const [alvo] = await tx`select id, papel, ativo from membros where id = ${dados.membroId} and motel_id = ${ctx.motelId} for update`
   if (!alvo) throw new ErroNegocio('NAO_ENCONTRADO')
 

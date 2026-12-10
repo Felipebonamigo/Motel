@@ -88,6 +88,8 @@ describe('tempo real: canal privado do motel', () => {
 
     await esperar(() => recebidas.length > 0, ESPERA_MS)
     expect(recebidas.length).toBeGreaterThan(0)
+    // a sonda de prontidao so toca `suites`: o aviso de estadia.abrir tem de ter chegado (tabela 'estadias')
+    expect(recebidas.some((m) => m.payload?.tabela === 'estadias')).toBe(true)
     for (const m of recebidas) {
       expect(m.event).toBe('mudou')
       // `tabela` e o unico dado; `id` (se vier) e o id da propria mensagem de broadcast, nao de linha do motel
@@ -114,6 +116,9 @@ describe('tempo real: canal privado do motel', () => {
     await esperar(() => recebidas.length > 0, ESPERA_MS)
 
     expect(recebidas).toEqual([])
-    expect(estado).not.toBe('SUBSCRIBED')
+    // Estado observado no Realtime local: a autorizacao negada nao responde ao join, entao o cliente
+    // esgota o limite (TIMED_OUT_LOCAL); CHANNEL_ERROR/TIMED_OUT sao as outras formas de recusa. O controle
+    // positivo e o teste (a): o mesmo caminho com o usuario do motel chega a SUBSCRIBED.
+    expect(['CHANNEL_ERROR', 'TIMED_OUT', 'TIMED_OUT_LOCAL']).toContain(estado)
   })
 })

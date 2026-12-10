@@ -14,8 +14,8 @@ export const iniciarLimpeza: Manipulador<DadosDe<'suite.iniciar_limpeza'>> = asy
     where e.motel_id = ${ctx.motelId} and e.suite_id = ${dados.suiteId} and e.status in ('encerrada', 'cancelada')
       and not exists (select 1 from limpezas l where l.motel_id = e.motel_id and l.estadia_id = e.id)
     order by e.saida_em desc, e.criado_em desc limit 1`
-  await tx`insert into limpezas (id, motel_id, suite_id, estadia_id, camareira_id, iniciada_em)
-    values (${dados.id}, ${ctx.motelId}, ${dados.suiteId}, ${(e?.id as string | undefined) ?? null}, ${ctx.usuarioId}, ${ctx.agora.toISOString()})`
+  await tx`insert into limpezas (id, motel_id, suite_id, estadia_id, camareira_id, iniciada_em, criado_em)
+    values (${dados.id}, ${ctx.motelId}, ${dados.suiteId}, ${(e?.id as string | undefined) ?? null}, ${ctx.usuarioId}, ${ctx.agora.toISOString()}, ${ctx.agora.toISOString()})`
   await ctx.registrarEvento({
     tipo: 'suite.limpeza_iniciada',
     entidadeTipo: 'limpeza',

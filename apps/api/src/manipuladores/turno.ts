@@ -30,11 +30,14 @@ export const abrirTurno: Manipulador<DadosDe<'turno.abrir'>> = async (ctx, dados
 
 export const movimentarCaixa: Manipulador<DadosDe<'caixa.movimentar'>> = async (ctx, dados) => {
   const { tx } = ctx
+  const [motivo] = dados.motivoId
+    ? await tx`select tipo from motivos where id = ${dados.motivoId} and motel_id = ${ctx.motelId} and ativo`
+    : []
   if (dados.tipo !== 'suprimento') {
-    const [motivo] = dados.motivoId
-      ? await tx`select tipo from motivos where id = ${dados.motivoId} and motel_id = ${ctx.motelId} and ativo`
-      : []
     if (!motivo || motivo.tipo !== dados.tipo) throw new ErroNegocio('MOTIVO_INVALIDO')
+  } else if (dados.motivoId && !motivo) {
+    // TIPOS_MOTIVO nao tem tipo para suprimento: motivo opcional, mas se vier tem de ser ativo e do motel
+    throw new ErroNegocio('MOTIVO_INVALIDO')
   }
   const turno = await turnoAbertoDoAtor(ctx)
   if (dados.tipo !== 'suprimento') {

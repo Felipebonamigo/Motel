@@ -41,6 +41,15 @@ export default tseslint.config(
           message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
         },
         {
+          // desestruturacao: const { SUPABASE_SERVICE_ROLE_KEY } = process.env
+          selector: "ObjectPattern > Property[key.name='SUPABASE_SERVICE_ROLE_KEY']",
+          message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
+        },
+        {
+          selector: "ObjectPattern > Property[key.value='SUPABASE_SERVICE_ROLE_KEY']",
+          message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
+        },
+        {
           selector: "MemberExpression[property.value='SUPABASE_SERVICE_ROLE_KEY']",
           message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
         },

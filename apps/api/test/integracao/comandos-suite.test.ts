@@ -60,6 +60,7 @@ describe('suite.iniciar_limpeza', () => {
     const [l] = await limpezas(suiteId)
     expect(l).toMatchObject({ id, camareira_id: c.camareira.id, estadia_id: estadiaId, concluida_em: null })
     expect((l!.iniciada_em as Date).toISOString()).toBe(api.relogio.agora().toISOString())
+    expect((l!.criado_em as Date).toISOString()).toBe(api.relogio.agora().toISOString())
     expect(await sqlAdmin`select 1 from eventos where tipo = 'suite.limpeza_iniciada' and suite_id = ${suiteId}`).toHaveLength(1)
   })
 

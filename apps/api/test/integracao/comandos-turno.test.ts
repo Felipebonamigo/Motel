@@ -89,6 +89,33 @@ describe('turno.abrir e caixa.movimentar', () => {
   })
 })
 
+describe('caixa.movimentar: motivo do suprimento', () => {
+  // A especificacao nao tem tipo de motivo para suprimento: se vier motivoId, basta ser ativo e do motel.
+  test('motivo de outro motel: 409 MOTIVO_INVALIDO (nao 500)', async () => {
+    const outro = await criarCenario()
+    const r = await movimentar(c.recepcao, { tipo: 'suprimento', valorCentavos: 100, motivoId: outro.motivos.sangria })
+    expect(r.status).toBe(409)
+    expect(r.corpo.erro.codigo).toBe('MOTIVO_INVALIDO')
+  })
+
+  test('motivo inexistente ou inativo: 409 MOTIVO_INVALIDO', async () => {
+    const a = await movimentar(c.recepcao, { tipo: 'suprimento', valorCentavos: 100, motivoId: randomUUID() })
+    expect(a.status).toBe(409)
+    expect(a.corpo.erro.codigo).toBe('MOTIVO_INVALIDO')
+    await sqlAdmin`update motivos set ativo = false where id = ${c.motivos.estorno}`
+    const b = await movimentar(c.recepcao, { tipo: 'suprimento', valorCentavos: 100, motivoId: c.motivos.estorno })
+    expect(b.status).toBe(409)
+    expect(b.corpo.erro.codigo).toBe('MOTIVO_INVALIDO')
+  })
+
+  test('motivo ativo do motel: aceito e gravado', async () => {
+    const r = await movimentar(c.recepcao, { tipo: 'suprimento', valorCentavos: 100, motivoId: c.motivos.desconto })
+    expect(r.status).toBe(200)
+    const [m] = await sqlAdmin`select motivo_id from movimentos_caixa where id = ${r.corpo.resultado.movimentoId}`
+    expect(m!.motivo_id).toBe(c.motivos.desconto)
+  })
+})
+
 describe('fechamento cego', () => {
   test('resultado de caixa.movimentar nao traz o esperado', async () => {
     const cc = await criarCenario({ fechamentoCego: true })
