@@ -3,6 +3,7 @@ import type { Manipulador } from './contexto.js'
 import { salvarCategoria, salvarMotivo, salvarProduto, salvarSuite } from './cadastro.js'
 import { alterarMembro, criarMembro, definirPin } from './membro.js'
 import { configurarMotel } from './motel.js'
+import { publicarTabela, salvarRascunho } from './tabela.js'
 import { abrirTurno, movimentarCaixa } from './turno.js'
 
 export type { Contexto, Manipulador } from './contexto.js'
@@ -18,6 +19,8 @@ export const manipuladores: Partial<Record<TipoComando, Manipulador<any>>> = {
   'membro.criar': criarMembro,
   'membro.alterar': alterarMembro,
   'membro.definir_pin': definirPin,
+  'tabela.salvar_rascunho': salvarRascunho,
+  'tabela.publicar': publicarTabela,
   'turno.abrir': abrirTurno,
   'caixa.movimentar': movimentarCaixa,
 }
