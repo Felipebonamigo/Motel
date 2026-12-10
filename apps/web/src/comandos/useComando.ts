@@ -22,16 +22,19 @@ export function useComando<T = unknown>(tipo: TipoComando): {
   const atual = useRef({ conexao, motelId })
   atual.current = { conexao, motelId }
 
+  const reler = () => {
+    const { motelId: id } = atual.current
+    if (id) void consultas.invalidateQueries({ queryKey: ['motel', id] })
+  }
+
   const [controle] = useState(() =>
     criarControleComando<T>(tipo, {
       enviar: (t, dados, a, id) => enviarComando<T>(t, dados, a, id),
       aprovacao,
       conexao: () => atual.current.conexao,
       // F5: o efeito aparece na hora na propria tela; o tempo real cobre os outros aparelhos
-      aoSucesso: () => {
-        const { motelId: id } = atual.current
-        if (id) void consultas.invalidateQueries({ queryKey: ['motel', id] })
-      },
+      aoSucesso: () => reler(),
+      aoIncerto: () => reler(),
     }),
   )
   const { enviando, erro } = useSyncExternalStore(controle.assinar, controle.estado)

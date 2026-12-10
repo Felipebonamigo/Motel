@@ -21,6 +21,8 @@ import {
 const AVISO_INCERTO =
   'Pode já ter entrado. Confira a conta antes de lançar de novo; para repetir igual, use Confirmar consumo, ou remova o item.'
 
+const AVISO_REMOVIDO = 'Um item removido pode já ter entrado na conta. Confira a conta antes de lançar de novo.'
+
 function CampoQuantidade({
   rotulo,
   valor,
@@ -70,6 +72,8 @@ export function LancarConsumo({
   // Item que caiu em FALHA_DE_REDE: o servidor pode ter gravado. Só reenvia igual (mesmo id) ou sai do carrinho.
   const [incertoId, setIncertoId] = useState<string | null>(null)
   const [travados, setTravados] = useState<ReadonlySet<string>>(new Set())
+  // Removeu um item incerto: o aviso fica ate fechar, porque o servidor pode ter gravado.
+  const [removeuIncerto, setRemoveuIncerto] = useState(false)
   const trava = useRef(false)
   const { enviar, erro, limpar } = useComando('estadia.lancar_consumo')
 
@@ -178,6 +182,7 @@ export function LancarConsumo({
                     aria-label={`Remover ${nome}`}
                     onClick={() => {
                       mudou()
+                      if (travados.has(i.id)) setRemoveuIncerto(true)
                       setCarrinho((c) => definirQuantidade(c, i.id, 0))
                     }}
                   >
@@ -189,9 +194,17 @@ export function LancarConsumo({
           })}
         </ul>
       )}
-      {(parcial || aviso || erro || incerto) && (
+      {(parcial || aviso || erro || incerto || removeuIncerto) && (
         <p role="alert" className="text-sm text-vermelho">
-          {[parcial, aviso, erro && mensagemDeErro(erro.codigo), incerto && AVISO_INCERTO].filter(Boolean).join(' ')}
+          {[
+            parcial,
+            aviso,
+            erro && mensagemDeErro(erro.codigo),
+            incerto && AVISO_INCERTO,
+            removeuIncerto && AVISO_REMOVIDO,
+          ]
+            .filter(Boolean)
+            .join(' ')}
         </p>
       )}
       <div className="flex gap-2">

@@ -20,6 +20,8 @@ export interface DependenciasControle<T> {
   aprovacao: PontoDeAprovacao
   conexao(): EstadoConexao
   aoSucesso(): void
+  /** FALHA_DE_REDE: o servidor pode ter gravado; a tela rele para mostrar o que de fato entrou. */
+  aoIncerto?(): void
 }
 
 export interface EstadoControle {
@@ -91,7 +93,9 @@ export function criarControleComando<T>(tipo: TipoComando, deps: DependenciasCon
         mudar({ enviando: false, erro: null })
         return resultado
       } catch (e) {
-        mudar({ enviando: false, erro: paraErro(e) })
+        const erro = paraErro(e)
+        if (erro.codigo === 'FALHA_DE_REDE') deps.aoIncerto?.()
+        mudar({ enviando: false, erro })
         return undefined
       } finally {
         emCurso = false

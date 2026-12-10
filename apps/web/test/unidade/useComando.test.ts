@@ -131,6 +131,19 @@ describe('criarControleComando', () => {
   })
 
   describe('retentativa apos FALHA_DE_REDE', () => {
+    test('FALHA_DE_REDE avisa para reler (o servidor pode ter gravado); outro erro nao', async () => {
+      const aoIncerto = vi.fn()
+      const enviar = vi
+        .fn()
+        .mockRejectedValueOnce(new ErroComando('FALHA_DE_REDE'))
+        .mockRejectedValueOnce(new ErroComando('ESTADO_INVALIDO'))
+      const c = criarControleComando('motel.configurar', deps({ enviar, aoIncerto }))
+      await c.enviar({ nome: 'A' })
+      expect(aoIncerto).toHaveBeenCalledTimes(1)
+      await c.enviar({ nome: 'B' })
+      expect(aoIncerto).toHaveBeenCalledTimes(1)
+    })
+
     const ids = (enviar: ReturnType<typeof vi.fn>) => enviar.mock.calls.map((c) => c[3] as string)
 
     test('mesmos dados reutilizam o id do envelope; dados diferentes ou outro resultado, id novo', async () => {
