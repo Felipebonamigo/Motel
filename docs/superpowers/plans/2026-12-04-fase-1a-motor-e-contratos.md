@@ -133,7 +133,7 @@ test.each([
 **Interfaces:**
 - Produces: `interface ProblemaTabela { codigo: CodigoProblemaTabela; severidade: 'erro' | 'aviso'; caminho: string; mensagem: string }` e `validarTabela(t: TabelaPrecos): ProblemaTabela[]`. `caminho` no formato `linhas[0].precoCentavos`. `mensagem` em português, para o dono ler.
 
-- [ ] **Step 1: Teste que falha.** Base = `structuredClone(json.tabelaBase)` dos vetores. Índices: linhas `0 std-2h-semana, 1 std-2h-fds, 2 std-12h-semana, 3 std-pernoite, 4 lux-3h, 5 lux-diaria, 6 lux-1h-promo`; categorias `0 std, 1 lux, 2 sem`.
+- [x] **Step 1: Teste que falha.** Base = `structuredClone(json.tabelaBase)` dos vetores. Índices: linhas `0 std-2h-semana, 1 std-2h-fds, 2 std-12h-semana, 3 std-pernoite, 4 lux-3h, 5 lux-diaria, 6 lux-1h-promo`; categorias `0 std, 1 lux, 2 sem`.
 
 | Mutação sobre a base | Espera conter |
 |---|---|
@@ -154,10 +154,10 @@ test.each([
 | acrescentar data especial `{ nome: 'x', inicio: '2026-12-08T12:00:00.000Z', fim: '2026-12-09T12:00:00.000Z', tratarComoDiaSemana: 0 }` | `DATA_ESPECIAL_SOBREPOSTA` |
 | `datasEspeciais[0].fim = datasEspeciais[0].inicio` | `DATA_ESPECIAL_SOBREPOSTA` |
 
-- [ ] **Step 2:** `npm run test:unidade`. Expected: FAIL (`validarTabela` não existe).
-- [ ] **Step 3:** Implementar conforme §6 (inclusive o algoritmo de sobreposição descrito lá). `validarTabela` nunca lança: entrada malformada vira problema.
-- [ ] **Step 4:** `npm run test:unidade` → PASS.
-- [ ] **Step 5: Commit** `feat(motor): validacao da tabela de precos`.
+- [x] **Step 2:** `npm run test:unidade`. Expected: FAIL (`validarTabela` não existe).
+- [x] **Step 3:** Implementar conforme §6 (inclusive o algoritmo de sobreposição descrito lá). `validarTabela` nunca lança: entrada malformada vira problema.
+- [x] **Step 4:** `npm run test:unidade` → PASS.
+- [x] **Step 5: Commit** `feat(motor): validacao da tabela de precos`.
 
 ### Task 6: Contratos — catálogo, permissões, eventos e erros
 
