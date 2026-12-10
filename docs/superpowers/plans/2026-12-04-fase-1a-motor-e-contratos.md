@@ -89,11 +89,11 @@ test.each([
 - Consumes: Task 1.
 - Produces: `calcularConta(e: EntradaCalculo): ResultadoCalculo` cobrindo os passos 1–6, 7.2–7.5 e 9 do §4 (sem conversão, sem teto, sem pessoa extra).
 
-- [ ] **Step 1: Teste que falha.** `vetores.test.ts` exatamente como em `03-motor-de-tarifas.md` §5.1: lê `../../../docs/especificacao/vetores-tarifa.json` com `readFileSync` + `JSON.parse`, e um `test.each(json.vetores)` com nome `$id $nome`.
-- [ ] **Step 2:** `npm run test:unidade`. Expected: FAIL nos 48 (`calcularConta` não existe).
-- [ ] **Step 3:** Implementar os passos na ordem do §4. Estrutura sugerida: `instanteFinal(e)`, `minutoDaSemanaDaEntrada(tabela, entradaMs)` (aplica data especial), `escolherLinha(...)`, `minutosIncluidos(linha, minutoDoDiaDaEntrada)`, `calcularLinha(linha, decorrido, ...)`.
-- [ ] **Step 4:** `npm run test:unidade`. Expected: **39 passam; falham só V09, V10, V11, V12, V25, V26, V27, V28, V29** (conversão, teto e pessoa extra, que são a Task 3). Qualquer outro vetor falhando é defeito desta tarefa: corrigir antes de seguir.
-- [ ] **Step 5: Commit** `feat(motor): calculo basico de periodo, pernoite e excedente`.
+- [x] **Step 1: Teste que falha.** `vetores.test.ts` exatamente como em `03-motor-de-tarifas.md` §5.1: lê `../../../docs/especificacao/vetores-tarifa.json` com `readFileSync` + `JSON.parse`, e um `test.each(json.vetores)` com nome `$id $nome`.
+- [x] **Step 2:** `npm run test:unidade`. Expected: FAIL nos 48 (`calcularConta` não existe).
+- [x] **Step 3:** Implementar os passos na ordem do §4. Estrutura sugerida: `instanteFinal(e)`, `minutoDaSemanaDaEntrada(tabela, entradaMs)` (aplica data especial), `escolherLinha(...)`, `minutosIncluidos(linha, minutoDoDiaDaEntrada)`, `calcularLinha(linha, decorrido, ...)`.
+- [x] **Step 4:** `npm run test:unidade`. Expected: **39 passam; falham só V09, V10, V11, V12, V25, V26, V27, V28, V29** (conversão, teto e pessoa extra, que são a Task 3). Qualquer outro vetor falhando é defeito desta tarefa: corrigir antes de seguir.
+- [x] **Step 5: Commit** `feat(motor): calculo basico de periodo, pernoite e excedente`.
 
 ### Task 3: Conversão, teto e pessoa extra
 
