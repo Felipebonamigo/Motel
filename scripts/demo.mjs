@@ -46,9 +46,13 @@ function conteudoPublicado(ids) {
 export async function criarMotelDemo(slug) {
   if (!process.env.SUPABASE_URL) process.loadEnvFile('.env.local')
   const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL_ADMIN } = process.env
-  const host = new URL(SUPABASE_URL).hostname
-  if (host !== '127.0.0.1' && host !== 'localhost') {
-    throw new Error(`criarMotelDemo recusa rodar fora do banco local (SUPABASE_URL aponta para ${host})`)
+  // As duas conexoes escrevem com poder de admin: as duas precisam ser locais.
+  for (const [nome, url] of [['SUPABASE_URL', SUPABASE_URL], ['DATABASE_URL_ADMIN', DATABASE_URL_ADMIN]]) {
+    if (!url) throw new Error(`criarMotelDemo: ${nome} nao definida`)
+    const host = new URL(url).hostname
+    if (host !== '127.0.0.1' && host !== 'localhost') {
+      throw new Error(`criarMotelDemo recusa rodar fora do banco local (${nome} aponta para ${host})`)
+    }
   }
 
   const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
