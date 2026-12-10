@@ -12,3 +12,8 @@ export function obterSupabase(): SupabaseClient {
   }
   return cliente
 }
+
+/** Ha sessao do supabase-js guardada neste aparelho (chave `sb-<projeto>-auth-token`)? */
+export function existeSessaoGuardada(): boolean {
+  return Object.keys(localStorage).some((k) => k.startsWith('sb-') && k.endsWith('-auth-token'))
+}

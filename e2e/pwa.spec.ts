@@ -92,3 +92,37 @@ test('token vencido e sem rede: reabre a casca com a faixa; com a rede, renova e
   await expect(page).toHaveURL(/\/caixa$/)
   await expect(page.getByRole('button', { name: 'Abrir turno' })).toBeEnabled({ timeout: 20_000 })
 })
+
+test('sair sem rede encerra a sessao local: nada de token, e a rede volta em /entrar', async ({ page, context, motelNovo }) => {
+  await entrarComo(page, motelNovo, 'recepcao')
+  await expect(page.getByRole('banner').getByText(motelNovo.nome)).toBeVisible()
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'Sair' }).click()
+  await expect(page).toHaveURL(/\/entrar$/)
+  await context.setOffline(false)
+  await page.reload()
+  await expect(page).toHaveURL(/\/entrar$/)
+  const chaves = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('sb-') && k.endsWith('-auth-token')))
+  expect(chaves).toEqual([])
+})
+
+test('refresh falhando com a rede de volta: mantem a casca e relê os motéis quando o token renova', async ({ page, motelNovo }) => {
+  test.setTimeout(180_000) // o supabase-js segura a nova tentativa de refresh por 60 s apos uma falha
+  await entrarComo(page, motelNovo, 'recepcao')
+  await page.goto('/caixa')
+  await expect(page.getByRole('button', { name: 'Abrir turno' })).toBeEnabled()
+  await page.evaluate(() => {
+    const chave = Object.keys(localStorage).find((k) => k.startsWith('sb-') && k.endsWith('-auth-token'))!
+    const sessao = JSON.parse(localStorage.getItem(chave)!)
+    sessao.expires_at = Math.floor(Date.now() / 1000) - 3600
+    localStorage.setItem(chave, JSON.stringify(sessao))
+  })
+  // rede ok para as leituras, mas o endpoint de refresh falha
+  await page.route('**/auth/v1/token*', (rota) => rota.abort('connectionrefused'))
+  await page.reload()
+  await expect(page.getByRole('banner').getByText(motelNovo.nome)).toBeVisible({ timeout: 30_000 })
+  await expect(page).toHaveURL(/\/caixa$/)
+  await page.unroute('**/auth/v1/token*')
+  await expect(page.getByRole('button', { name: 'Abrir turno' })).toBeEnabled({ timeout: 120_000 })
+  await expect(page).toHaveURL(/\/caixa$/)
+})
