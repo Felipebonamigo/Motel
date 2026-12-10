@@ -3,6 +3,7 @@ import type { Manipulador } from './contexto.js'
 import { salvarCategoria, salvarMotivo, salvarProduto, salvarSuite } from './cadastro.js'
 import { alterarMembro, criarMembro, definirPin } from './membro.js'
 import { abrirEstadia } from './estadia-abrir.js'
+import { ajustar, corrigirEntrada, prorrogar, solicitarConta } from './estadia-conta.js'
 import { alterarPessoas, estornarConsumo, lancarConsumo } from './estadia-consumo.js'
 import { configurarMotel } from './motel.js'
 import { publicarTabela, salvarRascunho } from './tabela.js'
@@ -29,4 +30,8 @@ export const manipuladores: Partial<Record<TipoComando, Manipulador<any>>> = {
   'estadia.lancar_consumo': lancarConsumo,
   'estadia.estornar_consumo': estornarConsumo,
   'estadia.alterar_pessoas': alterarPessoas,
+  'estadia.solicitar_conta': solicitarConta,
+  'estadia.prorrogar': prorrogar,
+  'estadia.ajustar': ajustar,
+  'estadia.corrigir_entrada': corrigirEntrada,
 }
