@@ -19,7 +19,11 @@ export interface DependenciasEnvio {
   obterToken: () => Promise<string | null>
   obterMotelId: () => string | null
   obterDispositivoId: () => string
+  /** Requisicao sem resposta neste prazo vira FALHA_DE_REDE (a retentativa reusa o id, entao e seguro). */
+  tempoLimiteMs?: number
 }
+
+const TEMPO_LIMITE_PADRAO_MS = 20_000
 
 export type Aprovacao = { aprovadorId: string; pin: string }
 
@@ -47,6 +51,7 @@ export function criarEnviarComando(deps: DependenciasEnvio) {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
         body: JSON.stringify(envelope),
+        signal: AbortSignal.timeout(deps.tempoLimiteMs ?? TEMPO_LIMITE_PADRAO_MS),
       })
     } catch {
       throw new ErroComando('FALHA_DE_REDE')

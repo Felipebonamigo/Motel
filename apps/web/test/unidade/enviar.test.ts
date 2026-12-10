@@ -73,4 +73,23 @@ describe('enviarComando', () => {
     const ids = fetch.mock.calls.map((c) => JSON.parse((c as unknown as [string, RequestInit])[1].body as string).id)
     expect(ids[0]).not.toBe(ids[1])
   })
+
+  test('requisicao pendurada vira FALHA_DE_REDE pelo tempo limite e aborta o fetch', async () => {
+    let sinal: AbortSignal | undefined
+    const enviar = criarEnviarComando({
+      fetch: (_url, init) =>
+        new Promise<Response>((_ok, falhar) => {
+          sinal = init.signal ?? undefined
+          init.signal?.addEventListener('abort', () => falhar(new DOMException('tempo', 'TimeoutError')))
+        }),
+      obterToken: async () => 't',
+      obterMotelId: () => 'm',
+      obterDispositivoId: () => 'd',
+      tempoLimiteMs: 20,
+    })
+    const e = (await enviar('motel.configurar', { nome: 'X' }).catch((x: unknown) => x)) as ErroComando
+    expect(e).toBeInstanceOf(ErroComando)
+    expect(e.codigo).toBe('FALHA_DE_REDE')
+    expect(sinal?.aborted).toBe(true)
+  })
 })
