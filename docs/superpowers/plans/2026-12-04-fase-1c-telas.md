@@ -1,6 +1,6 @@
 # Fase 1C — Telas do MVP Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** O motel piloto consegue trabalhar uma noite inteira pelo navegador: cadastros, tarifas, caixa, mapa de suítes, entrada, consumo, recebimento, limpeza, relatórios mínimos e auditoria, instalável no celular e no computador.
 
@@ -53,7 +53,7 @@
   - `formatarDuracao(minutos: number): string`; `formatarHora(iso: string, fuso: string): string` (`HH:MM`); `formatarDataHora(iso, fuso)` (`DD/MM HH:MM`).
   - `<CampoDinheiro valor={number} aoMudar={(n: number) => void} rotulo={string} />` — `inputMode="numeric"`, mostra `formatarCentavos(valor)`, usa `digitarCentavos`.
 
-- [ ] **Step 1: Testes que falham.**
+- [x] **Step 1: Testes que falham.**
 
 | Função | Entrada | Saída |
 |---|---|---|
@@ -64,8 +64,8 @@
 | `formatarDuracao` | 0 / 59 / 125 / 1500 | `0:00` / `0:59` / `2:05` / `25:00` |
 | `formatarHora` | `'2026-12-01T17:00:00.000Z'`, `America/Sao_Paulo` | `14:00` |
 
-- [ ] **Step 2:** `npm run test:unidade` → FAIL. Implementar. → PASS.
-- [ ] **Step 3: Commit** `feat(web): formato de dinheiro, duracao e horario`.
+- [x] **Step 2:** `npm run test:unidade` → FAIL. Implementar. → PASS.
+- [x] **Step 3: Commit** `feat(web): formato de dinheiro, duracao e horario`.
 
 ### Task 2: Dados de demonstração e apoio de E2E
 
@@ -79,9 +79,9 @@
   - `e2e/apoio.ts`: fixture Playwright `motelNovo` (chama `criarMotelDemo` com slug aleatório `e2e-xxxxxx`) e `entrarComo(page, motel, papel)` (faz login pela tela).
   - `scripts/semear.mjs` = `criarMotelDemo('demo')`, idempotente. Os e-mails seguem o padrão já usado na Fase 0 (`recepcao.demo@exemplo.test`), então `e2e/login.spec.ts` continua valendo sem mudança.
 
-- [ ] **Step 1: E2E que falha** (`apoio.spec.ts`): `entrarComo(page, motelNovo, 'recepcao')` e a página mostra o nome do motel.
-- [ ] **Step 2:** `npx playwright test e2e/apoio.spec.ts` → FAIL. Implementar. → PASS.
-- [ ] **Step 3: Commit** `test(e2e): motel de demonstracao e apoio`.
+- [x] **Step 1: E2E que falha** (`apoio.spec.ts`): `entrarComo(page, motelNovo, 'recepcao')` e a página mostra o nome do motel.
+- [x] **Step 2:** `npx playwright test e2e/apoio.spec.ts` → FAIL. Implementar. → PASS.
+- [x] **Step 3: Commit** `test(e2e): motel de demonstracao e apoio`.
 
 ### Task 3: Camada de leitura, tempo real, relógio e conexão
 
@@ -100,10 +100,10 @@
   - `tabelasAfetadas(mensagem: unknown): string[]` — extrai `tabela` da mensagem de tempo real; `estadias` invalida também `suites`; mensagem malformada → `[]`.
   - `useConexao(): 'conectado' | 'reconectando' | 'sem_conexao'` — regra de `05-telas-e-fluxos.md` §3.
 
-- [ ] **Step 1: Testes que falham.** `calcularDesvio('2026-12-01T17:00:10.000Z', Date.parse('2026-12-01T17:00:00.000Z'), Date.parse('2026-12-01T17:00:02.000Z'))` → `9000`. `tabelasAfetadas({ payload: { tabela: 'estadias' } })` → `['estadias', 'suites']`; `tabelasAfetadas(null)` → `[]`; `tabelasAfetadas({ payload: { tabela: 'consumos' } })` → `['consumos']`.
-- [ ] **Step 2:** `npm run test:unidade` → FAIL. Implementar funções puras e depois os hooks. → PASS.
-- [ ] **Step 3: E2E** (`e2e/tempo-real.spec.ts`): duas páginas logadas como recepção no mesmo motel, ambas numa tela provisória que lista `useSuites()` (nome + status); mudar o status de uma suíte por comando enviado direto à API (`request.post('/api/comandos', ...)`, `suite.bloquear`) → a outra página mostra "Manutenção" em até 5 s sem recarregar. Se a Task 16 da Fase 1B ficou `BLOCKED`, o limite deste teste passa a 35 s (releitura periódica) e isso é registrado no ledger.
-- [ ] **Step 4: Commit** `feat(web): leitura, tempo real, relogio sincronizado e conexao`.
+- [x] **Step 1: Testes que falham.** `calcularDesvio('2026-12-01T17:00:10.000Z', Date.parse('2026-12-01T17:00:00.000Z'), Date.parse('2026-12-01T17:00:02.000Z'))` → `9000`. `tabelasAfetadas({ payload: { tabela: 'estadias' } })` → `['estadias', 'suites']`; `tabelasAfetadas(null)` → `[]`; `tabelasAfetadas({ payload: { tabela: 'consumos' } })` → `['consumos']`.
+- [x] **Step 2:** `npm run test:unidade` → FAIL. Implementar funções puras e depois os hooks. → PASS.
+- [x] **Step 3: E2E** (`e2e/tempo-real.spec.ts`): duas páginas logadas como recepção no mesmo motel, ambas numa tela provisória que lista `useSuites()` (nome + status); mudar o status de uma suíte por comando enviado direto à API (`request.post('/api/comandos', ...)`, `suite.bloquear`) → a outra página mostra "Manutenção" em até 5 s sem recarregar. Se a Task 16 da Fase 1B ficou `BLOCKED`, o limite deste teste passa a 35 s (releitura periódica) e isso é registrado no ledger.
+- [x] **Step 4: Commit** `feat(web): leitura, tempo real, relogio sincronizado e conexao`.
 
 ### Task 4: Envio de comandos na interface
 
@@ -120,10 +120,10 @@
   - `<ProvedorAprovacao>` + diálogo "Aprovação do gerente": lista de membros ativos `dono`/`gerente` **com `temPin`** (`useMembros`); se nenhum tem PIN, o diálogo diz "Nenhum gerente definiu PIN" e aponta para `/meu-pin`; campo de PIN (`inputMode="numeric"`, `type="password"`, `autoComplete="off"`). O PIN nunca vai para estado global, log ou `localStorage`.
   - `mensagemDoErro(codigo: string): string` — todo código de `CODIGOS_ERRO` tem texto em português para o operador; desconhecido → `Não foi possível concluir (CODIGO)`.
 
-- [ ] **Step 1: Testes que falham.** (a) para todo `c` de `CODIGOS_ERRO` **e** de `CODIGOS_CLIENTE`: `mensagemDoErro(c)` não contém `c` e não é vazio; `mensagemDoErro('XYZ')` = `Não foi possível concluir (XYZ)`. (b) `useComando` com `enviarComando` simulado que demora: duas chamadas a `enviar` seguidas → 1 chamada real. (c) simulado que rejeita com `APROVACAO_NECESSARIA` e depois resolve: o diálogo é pedido uma vez e a segunda chamada vai com `aprovacao` e `id` diferente.
-- [ ] **Step 2:** `npm run test:unidade` → FAIL. Implementar. → PASS.
-- [ ] **Step 3: Regra de lint.** Em `apps/web/**`: `no-restricted-syntax` para chamadas de membro `insert`, `update`, `delete`, `upsert`, `rpc` e para `new Date()` sem argumento / `Date.now()` (exceto em `dados/relogio.ts` e `sessao/dispositivo.ts`). Provar com arquivo temporário (Expected: erro), apagar.
-- [ ] **Step 4: Commit** `feat(web): envio de comandos, aprovacao por pin e mensagens`.
+- [x] **Step 1: Testes que falham.** (a) para todo `c` de `CODIGOS_ERRO` **e** de `CODIGOS_CLIENTE`: `mensagemDoErro(c)` não contém `c` e não é vazio; `mensagemDoErro('XYZ')` = `Não foi possível concluir (XYZ)`. (b) `useComando` com `enviarComando` simulado que demora: duas chamadas a `enviar` seguidas → 1 chamada real. (c) simulado que rejeita com `APROVACAO_NECESSARIA` e depois resolve: o diálogo é pedido uma vez e a segunda chamada vai com `aprovacao` e `id` diferente.
+- [x] **Step 2:** `npm run test:unidade` → FAIL. Implementar. → PASS.
+- [x] **Step 3: Regra de lint.** Em `apps/web/**`: `no-restricted-syntax` para chamadas de membro `insert`, `update`, `delete`, `upsert`, `rpc` e para `new Date()` sem argumento / `Date.now()` (exceto em `dados/relogio.ts` e `sessao/dispositivo.ts`). Provar com arquivo temporário (Expected: erro), apagar.
+- [x] **Step 4: Commit** `feat(web): envio de comandos, aprovacao por pin e mensagens`.
 
 ### Task 5: Casca do aplicativo
 
@@ -139,9 +139,9 @@
   - `<StatusSuite status />` — rótulo + ícone + cor de `01-glossario-e-estados.md` §5; tokens `--verde`, `--vermelho`, `--ambar`, `--marrom`, `--azul`, `--cinza` em `tokens.css`, com contraste AA nos temas claro e escuro. Tema escuro é o padrão.
   - Todas as rotas da tabela registradas com `<ExigePapel>`; tela ainda não construída mostra `<Vazio texto="Em construção" />`.
 
-- [ ] **Step 1: Testes que falham.** Unidade: `rotaInicial('camareira')` = `/limpeza`; `rotaInicial('recepcao')` = `/mapa`; `itensDoMenu('camareira')` = só Limpeza; `itensDoMenu('recepcao')` não contém nenhuma rota `/cadastros`, `/relatorios`, `/auditoria`, `/configuracoes`; `itensDoMenu('gerente')` não contém `/configuracoes`. E2E: camareira loga e cai em `/limpeza`; camareira digitando `/caixa` na barra volta para `/limpeza`; recepção cai em `/mapa`; com a rede cortada (`context.setOffline(true)`) aparece "Sem conexão".
-- [ ] **Step 2:** FAIL → implementar → PASS.
-- [ ] **Step 3: Commit** `feat(web): casca, menu por papel, estados de tela e tokens de status`.
+- [x] **Step 1: Testes que falham.** Unidade: `rotaInicial('camareira')` = `/limpeza`; `rotaInicial('recepcao')` = `/mapa`; `itensDoMenu('camareira')` = só Limpeza; `itensDoMenu('recepcao')` não contém nenhuma rota `/cadastros`, `/relatorios`, `/auditoria`, `/configuracoes`; `itensDoMenu('gerente')` não contém `/configuracoes`. E2E: camareira loga e cai em `/limpeza`; camareira digitando `/caixa` na barra volta para `/limpeza`; recepção cai em `/mapa`; com a rede cortada (`context.setOffline(true)`) aparece "Sem conexão".
+- [x] **Step 2:** FAIL → implementar → PASS.
+- [x] **Step 3: Commit** `feat(web): casca, menu por papel, estados de tela e tokens de status`.
 
 ### Task 6: Cadastro de categorias e suítes
 
@@ -152,9 +152,9 @@
 **Interfaces:**
 - Produces: `<FormularioCadastro>` — diálogo genérico (campos, validação pelo schema Zod do comando, botão salvar com `useComando`), reutilizado nas Tasks 7 e 8.
 
-- [ ] **Step 1: E2E que falha.** Gerente: cria categoria "Temática"; cria suíte "301" nela; a suíte aparece na lista e, em `/mapa` (ainda provisório: basta a lista da Task 3), como Livre; renomeia para "301A"; tenta criar outra "301A" → mensagem de nome repetido; desativa a suíte → some do mapa e continua na lista como inativa. Recepção não vê a rota.
-- [ ] **Step 2:** FAIL → implementar (`categoria.salvar`, `suite.salvar`) → PASS.
-- [ ] **Step 3: Commit** `feat(web): cadastro de categorias e suites`.
+- [x] **Step 1: E2E que falha.** Gerente: cria categoria "Temática"; cria suíte "301" nela; a suíte aparece na lista e, em `/mapa` (ainda provisório: basta a lista da Task 3), como Livre; renomeia para "301A"; tenta criar outra "301A" → mensagem de nome repetido; desativa a suíte → some do mapa e continua na lista como inativa. Recepção não vê a rota.
+- [x] **Step 2:** FAIL → implementar (`categoria.salvar`, `suite.salvar`) → PASS.
+- [x] **Step 3: Commit** `feat(web): cadastro de categorias e suites`.
 
 ### Task 7: Cadastro de produtos e motivos
 
@@ -162,9 +162,9 @@
 - Create: `apps/web/src/telas/cadastros/Produtos.tsx`, `telas/cadastros/Motivos.tsx`
 - Test: `e2e/cadastro-produtos.spec.ts`
 
-- [ ] **Step 1: E2E que falha.** Gerente cria produto "Chocolate", grupo "Frigobar", preço digitando `8`, `5`, `0` → a lista mostra `R$ 8,50`; altera para `R$ 9,00`; desativa. Cria motivo tipo Desconto "Cliente frequente"; ele aparece agrupado sob "Desconto".
-- [ ] **Step 2:** FAIL → implementar → PASS.
-- [ ] **Step 3: Commit** `feat(web): cadastro de produtos e motivos`.
+- [x] **Step 1: E2E que falha.** Gerente cria produto "Chocolate", grupo "Frigobar", preço digitando `8`, `5`, `0` → a lista mostra `R$ 8,50`; altera para `R$ 9,00`; desativa. Cria motivo tipo Desconto "Cliente frequente"; ele aparece agrupado sob "Desconto".
+- [x] **Step 2:** FAIL → implementar → PASS.
+- [x] **Step 3: Commit** `feat(web): cadastro de produtos e motivos`.
 
 ### Task 8: Equipe, PIN e configurações
 
@@ -172,9 +172,9 @@
 - Create: `apps/web/src/telas/cadastros/Equipe.tsx`, `telas/Configuracoes.tsx`, `telas/MeuPin.tsx`
 - Test: `e2e/equipe.spec.ts`
 
-- [ ] **Step 1: E2E que falha.** Dono cria membro `{ nome: 'Recepção Noite', login: 'noite', papel: recepcao, senha }`; sai; entra com código do motel + `noite` + senha → cai em `/mapa`. Dono desativa `noite` → novo login mostra erro de acesso. Gerente define o próprio PIN em "Meu PIN" (rota `/meu-pin`, item de menu só para dono e gerente; dois campos iguais, 4–8 dígitos); recepção digitando `/meu-pin` volta para `/mapa`. Gerente não vê opção de criar `gerente`/`dono`. Dono muda "Tolerância de congelamento" para 20 em `/configuracoes` e o valor persiste após recarregar; gerente não acessa `/configuracoes`.
-- [ ] **Step 2:** FAIL → implementar (`membro.criar`, `membro.alterar`, `membro.definir_pin`, `motel.configurar`) → PASS.
-- [ ] **Step 3: Commit** `feat(web): equipe, pin e configuracoes do motel`.
+- [x] **Step 1: E2E que falha.** Dono cria membro `{ nome: 'Recepção Noite', login: 'noite', papel: recepcao, senha }`; sai; entra com código do motel + `noite` + senha → cai em `/mapa`. Dono desativa `noite` → novo login mostra erro de acesso. Gerente define o próprio PIN em "Meu PIN" (rota `/meu-pin`, item de menu só para dono e gerente; dois campos iguais, 4–8 dígitos); recepção digitando `/meu-pin` volta para `/mapa`. Gerente não vê opção de criar `gerente`/`dono`. Dono muda "Tolerância de congelamento" para 20 em `/configuracoes` e o valor persiste após recarregar; gerente não acessa `/configuracoes`.
+- [x] **Step 2:** FAIL → implementar (`membro.criar`, `membro.alterar`, `membro.definir_pin`, `motel.configurar`) → PASS.
+- [x] **Step 3: Commit** `feat(web): equipe, pin e configuracoes do motel`.
 
 ### Task 9: Tarifas — conversores e editor do rascunho
 
@@ -189,7 +189,7 @@
   - `novoRascunhoDe(conteudo: ConteudoTabela): ConteudoTabela` (cópia profunda); `novoIdDeLinha(conteudo, nome: string): string` (slug único dentro do documento).
   - Editor: carrega o rascunho mais recente; se não há, botão "Editar tabela" cria um a partir da publicada (`tabela.salvar_rascunho`). Salvamento explícito ("Salvar rascunho"), com aviso de alterações não salvas ao sair.
 
-- [ ] **Step 1: Testes que falham.**
+- [x] **Step 1: Testes que falham.**
 
 | Função | Entrada | Saída |
 |---|---|---|
@@ -203,8 +203,8 @@
 | ida e volta | `faixaDeJanela(janelaDeFaixa(f))` para as três primeiras | igual a `f` |
 
 E2E: dono abre `/cadastros/tarifas`, clica "Editar tabela", muda o preço de "Standard 2h semana" para `R$ 65,00`, salva, recarrega → continua `R$ 65,00` e a tela indica "Rascunho, não publicado". A linha de pernoite mostra sete faixas legíveis ("segunda 22:00 até terça 04:00"…).
-- [ ] **Step 2:** FAIL → implementar → PASS.
-- [ ] **Step 3: Commit** `feat(web): editor do rascunho da tabela de precos`.
+- [x] **Step 2:** FAIL → implementar → PASS.
+- [x] **Step 3: Commit** `feat(web): editor do rascunho da tabela de precos`.
 
 ### Task 10: Tarifas — problemas, simulador e publicação
 
@@ -212,9 +212,9 @@ E2E: dono abre `/cadastros/tarifas`, clica "Editar tabela", muda o preço de "St
 - Create: `apps/web/src/telas/tarifas/Problemas.tsx`, `telas/tarifas/Simulador.tsx`, `telas/tarifas/Publicar.tsx`
 - Test: `e2e/tarifas-publicar.spec.ts`
 
-- [ ] **Step 1: E2E que falha.** (a) No rascunho, marcar "usar no modo automático" na linha "Standard 12h semana" → painel Problemas mostra um **erro** de sobreposição e o botão Publicar fica desabilitado; desmarcar → erro some. (b) Simulador: Luxo, automático, entrada hoje 14:00, saída hoje 17:20, 2 pessoas → itens "Luxo 3h R$ 150,00" e "Excedente 1 × R$ 37,50", total `R$ 187,50`. (c) Simulador com 3 pessoas → mais "Pessoa extra R$ 30,00". (d) Publicar → confirmação com o texto "Estadias em andamento continuam na tabela antiga." → depois de confirmar, a tela mostra a versão nova como publicada. (e) Gerente vê o editor e o simulador, mas não o botão Publicar.
-- [ ] **Step 2:** FAIL → implementar (`validarTabela` e `calcularConta` rodando no navegador sobre o rascunho; `tabela.publicar`) → PASS.
-- [ ] **Step 3: Commit** `feat(web): validacao ao vivo, simulador e publicacao de tarifas`.
+- [x] **Step 1: E2E que falha.** (a) No rascunho, marcar "usar no modo automático" na linha "Standard 12h semana" → painel Problemas mostra um **erro** de sobreposição e o botão Publicar fica desabilitado; desmarcar → erro some. (b) Simulador: Luxo, automático, entrada hoje 14:00, saída hoje 17:20, 2 pessoas → itens "Luxo 3h R$ 150,00" e "Excedente 1 × R$ 37,50", total `R$ 187,50`. (c) Simulador com 3 pessoas → mais "Pessoa extra R$ 30,00". (d) Publicar → confirmação com o texto "Estadias em andamento continuam na tabela antiga." → depois de confirmar, a tela mostra a versão nova como publicada. (e) Gerente vê o editor e o simulador, mas não o botão Publicar.
+- [x] **Step 2:** FAIL → implementar (`validarTabela` e `calcularConta` rodando no navegador sobre o rascunho; `tabela.publicar`) → PASS.
+- [x] **Step 3: Commit** `feat(web): validacao ao vivo, simulador e publicacao de tarifas`.
 
 ### Task 11: Caixa
 
@@ -225,9 +225,9 @@ E2E: dono abre `/cadastros/tarifas`, clica "Editar tabela", muda o preço de "St
 **Interfaces:**
 - Produces: `resumoDoTurno(turno, pagamentos, movimentos): { porForma: Record<Forma, number>; dinheiroEsperado: number }` — mesma regra de `turno.fechar` (§5), só para exibição quando `fechamento_cego` é falso.
 
-- [ ] **Step 1: Testes que falham.** Unidade: fundo 10000; pagamentos dinheiro 8000, pix 6000, crédito 5000; suprimento 2000, sangria 3000, despesa 500 → `dinheiroEsperado` 16500, `porForma` `{ dinheiro: 8000, pix: 6000, debito: 0, credito: 5000 }`. E2E: recepção abre turno com fundo `R$ 100,00`; faz suprimento `R$ 20,00`; pede sangria `R$ 30,00` → diálogo de aprovação → gerente + PIN `4321` → movimento aparece na lista; PIN errado mostra a mensagem e mantém o diálogo; fecha o turno declarando dinheiro `R$ 90,00` → tela de resultado mostra esperado `R$ 90,00` e diferença `R$ 0,00`. Com `fechamento_cego` ligado (padrão do demo), o saldo esperado **não** aparece antes de fechar.
-- [ ] **Step 2:** FAIL → implementar → PASS.
-- [ ] **Step 3: Commit** `feat(web): caixa, movimentos e fechamento de turno`.
+- [x] **Step 1: Testes que falham.** Unidade: fundo 10000; pagamentos dinheiro 8000, pix 6000, crédito 5000; suprimento 2000, sangria 3000, despesa 500 → `dinheiroEsperado` 16500, `porForma` `{ dinheiro: 8000, pix: 6000, debito: 0, credito: 5000 }`. E2E: recepção abre turno com fundo `R$ 100,00`; faz suprimento `R$ 20,00`; pede sangria `R$ 30,00` → diálogo de aprovação → gerente + PIN `4321` → movimento aparece na lista; PIN errado mostra a mensagem e mantém o diálogo; fecha o turno declarando dinheiro `R$ 90,00` → tela de resultado mostra esperado `R$ 90,00` e diferença `R$ 0,00`. Com `fechamento_cego` ligado (padrão do demo), o saldo esperado **não** aparece antes de fechar.
+- [x] **Step 2:** FAIL → implementar → PASS.
+- [x] **Step 3: Commit** `feat(web): caixa, movimentos e fechamento de turno`.
 
 ### Task 12: Mapa de suítes
 
@@ -242,9 +242,9 @@ E2E: dono abre `/cadastros/tarifas`, clica "Editar tabela", muda o preço de "St
   - `contarPorStatus(suites): Record<StatusSuite, number>`.
   - Cartão e grade conforme `05-telas-e-fluxos.md` §3 (ordem, agrupamento por categoria, filtro por status, faixa "Abra o caixa…", navegação por teclado).
 
-- [ ] **Step 1: Testes que falham.** Unidade (`derivadosDaEstadia`, entrada 14:00, `fimPrevisto` 16:00, congelamento 15): agora 15:00 → `{ decorridoMin: 60, excedida: false, contaHaMin: null, congelamentoEstourado: false }`; agora 16:01 → `excedida: true`; conta solicitada 15:50 e agora 16:00 → `contaHaMin: 10`, `congelamentoEstourado: false`; agora 16:06 → `contaHaMin: 16`, `congelamentoEstourado: true`. E2E: 6 cartões com os nomes das suítes, contador "Livres 6"; sem turno aberto aparece "Abra o caixa para registrar entradas"; estadia aberta por comando direto na API em 201 → cartão 201 vira "Ocupada" com `R$ 150,00` e contador "Ocupadas 1", sem recarregar; setas e Enter abrem o painel; Esc fecha.
-- [ ] **Step 2:** FAIL → implementar → PASS.
-- [ ] **Step 3: Commit** `feat(web): mapa de suites com previa ao vivo`.
+- [x] **Step 1: Testes que falham.** Unidade (`derivadosDaEstadia`, entrada 14:00, `fimPrevisto` 16:00, congelamento 15): agora 15:00 → `{ decorridoMin: 60, excedida: false, contaHaMin: null, congelamentoEstourado: false }`; agora 16:01 → `excedida: true`; conta solicitada 15:50 e agora 16:00 → `contaHaMin: 10`, `congelamentoEstourado: false`; agora 16:06 → `contaHaMin: 16`, `congelamentoEstourado: true`. E2E: 6 cartões com os nomes das suítes, contador "Livres 6"; sem turno aberto aparece "Abra o caixa para registrar entradas"; estadia aberta por comando direto na API em 201 → cartão 201 vira "Ocupada" com `R$ 150,00` e contador "Ocupadas 1", sem recarregar; setas e Enter abrem o painel; Esc fecha.
+- [x] **Step 2:** FAIL → implementar → PASS.
+- [x] **Step 3: Commit** `feat(web): mapa de suites com previa ao vivo`.
 
 ### Task 13: Painel da suíte — entrada
 
@@ -255,9 +255,9 @@ E2E: dono abre `/cadastros/tarifas`, clica "Editar tabela", muda o preço de "St
 **Interfaces:**
 - Produces: `linhasDisponiveis(tabela: TabelaPrecos, categoriaId: string, agoraIso: string): Array<{ linha: LinhaTarifa; fimPrevisto: string }>` — linhas da categoria que aceitam entrada agora (tenta `calcularConta` com `agora = entrada`; `LINHA_INDISPONIVEL` exclui).
 
-- [ ] **Step 1: Testes que falham.** Unidade, com a tabela dos vetores e fuso `America/Sao_Paulo` (não usar `2026-12-08`: é data especial tratada como sábado): std em `2026-12-01T17:00:00.000Z` (terça 14:00) → `std-2h-semana` e `std-12h-semana` (sem pernoite, sem fds); std em `2026-12-02T01:30:00.000Z` (terça 22:30) → inclui `std-pernoite`; std em `2026-12-05T17:00:00.000Z` (sábado 14:00) → `std-2h-fds` e não `std-2h-semana`; lux em qualquer um desses instantes → as três linhas lux. E2E: recepção com turno aberto toca na 201, vê as linhas com preço e previsão de saída, escolhe "Luxo 3h", 2 pessoas, registra → cartão vira Ocupada; clicar duas vezes rápido em "Registrar entrada" cria **uma** estadia; com `exigir_maioridade` ligado, o botão fica desabilitado até marcar a caixa; "Bloquear para manutenção" numa suíte livre pede observação e a suíte vira Manutenção.
-- [ ] **Step 2:** FAIL → implementar (`estadia.abrir`, `suite.bloquear`, `suite.liberar`; opção "Automático" conforme `modo_cobranca`) → PASS.
-- [ ] **Step 3: Commit** `feat(web): painel de entrada`.
+- [x] **Step 1: Testes que falham.** Unidade, com a tabela dos vetores e fuso `America/Sao_Paulo` (não usar `2026-12-08`: é data especial tratada como sábado): std em `2026-12-01T17:00:00.000Z` (terça 14:00) → `std-2h-semana` e `std-12h-semana` (sem pernoite, sem fds); std em `2026-12-02T01:30:00.000Z` (terça 22:30) → inclui `std-pernoite`; std em `2026-12-05T17:00:00.000Z` (sábado 14:00) → `std-2h-fds` e não `std-2h-semana`; lux em qualquer um desses instantes → as três linhas lux. E2E: recepção com turno aberto toca na 201, vê as linhas com preço e previsão de saída, escolhe "Luxo 3h", 2 pessoas, registra → cartão vira Ocupada; clicar duas vezes rápido em "Registrar entrada" cria **uma** estadia; com `exigir_maioridade` ligado, o botão fica desabilitado até marcar a caixa; "Bloquear para manutenção" numa suíte livre pede observação e a suíte vira Manutenção.
+- [x] **Step 2:** FAIL → implementar (`estadia.abrir`, `suite.bloquear`, `suite.liberar`; opção "Automático" conforme `modo_cobranca`) → PASS.
+- [x] **Step 3: Commit** `feat(web): painel de entrada`.
 
 ### Task 14: Painel da suíte — ocupada
 
@@ -268,9 +268,9 @@ E2E: dono abre `/cadastros/tarifas`, clica "Editar tabela", muda o preço de "St
 **Interfaces:**
 - Produces: `<ContaDetalhada previa consumos ajustes />` — itens do motor com rótulo humano (`base` = nome da linha; `excedente` = "Excedente N ×"; `pessoa_extra` = "Pessoa extra N ×"), consumos, ajustes, total. Reutilizado no recebimento e no recibo.
 
-- [ ] **Step 1: E2E que falha.** Estadia em 201 (Luxo 3h): painel mostra entrada, decorrido e conta `R$ 150,00`; "Lançar consumo": busca "águ", toca 2 vezes em Água e 1 em Cerveja, confirma → conta `R$ 172,00` e três unidades na lista; "Alterar pessoas" para 3 → mais `R$ 30,00`; "Pedir conta" → cartão vira "Conta", painel mostra o contador do congelamento e os botões Receber e encerrar / Prorrogar; ainda é possível lançar consumo; "Prorrogar" → volta a Ocupada.
-- [ ] **Step 2:** FAIL → implementar (`estadia.lancar_consumo` um comando por item em sequência, parando no primeiro erro e dizendo quais entraram; `estadia.alterar_pessoas`; `estadia.solicitar_conta`; `estadia.prorrogar`) → PASS.
-- [ ] **Step 3: Commit** `feat(web): painel da suite ocupada, consumo e conta`.
+- [x] **Step 1: E2E que falha.** Estadia em 201 (Luxo 3h): painel mostra entrada, decorrido e conta `R$ 150,00`; "Lançar consumo": busca "águ", toca 2 vezes em Água e 1 em Cerveja, confirma → conta `R$ 172,00` e três unidades na lista; "Alterar pessoas" para 3 → mais `R$ 30,00`; "Pedir conta" → cartão vira "Conta", painel mostra o contador do congelamento e os botões Receber e encerrar / Prorrogar; ainda é possível lançar consumo; "Prorrogar" → volta a Ocupada.
+- [x] **Step 2:** FAIL → implementar (`estadia.lancar_consumo` um comando por item em sequência, parando no primeiro erro e dizendo quais entraram; `estadia.alterar_pessoas`; `estadia.solicitar_conta`; `estadia.prorrogar`) → PASS.
+- [x] **Step 3: Commit** `feat(web): painel da suite ocupada, consumo e conta`.
 
 ### Task 15: Receber e encerrar
 
@@ -286,9 +286,9 @@ E2E: dono abre `/cadastros/tarifas`, clica "Editar tabela", muda o preço de "St
   - `podeEncerrar(totalCentavos: number, linhas: LinhaPagamento[]): boolean` — soma dos valores = total; todo valor > 0; `recebido >= valor`; `recebido === valor` fora de dinheiro; total 0 aceita lista vazia.
   - `paraComando(linhas): DadosDe<'estadia.encerrar'>['pagamentos']`
 
-- [ ] **Step 1: Testes que falham.** Unidade: total 8200, linhas [pix 5000] → `restante` 3200, `podeEncerrar` false; + [dinheiro 3200 recebido 5000] → `restante` 0, `trocoTotal` 1800, `podeEncerrar` true; [crédito 8200 recebido 9000] → false; total 0, [] → true; [pix 9000] para total 8200 → false. E2E (201, Luxo 3h + 2 Água): "Receber e encerrar" mostra total `R$ 160,00`; adicionar Pix `R$ 100,00`; botão "restante" numa linha Dinheiro preenche `R$ 60,00`; digitar recebido `R$ 100,00` → troco `R$ 40,00`; Encerrar só habilita com restante zero; confirmar → troco em destaque, suíte vira Suja. Segundo cenário: interceptar a resposta de `/api/comandos` com `page.route` devolvendo 409 `TOTAL_DIVERGENTE` com `detalhes.totalCentavos = 19750` → a tela mostra "O valor mudou para R$ 197,50", zera a confirmação e só encerra depois de o operador ajustar os pagamentos e confirmar de novo.
-- [ ] **Step 2:** FAIL → implementar → PASS.
-- [ ] **Step 3: Commit** `feat(web): receber e encerrar estadia`.
+- [x] **Step 1: Testes que falham.** Unidade: total 8200, linhas [pix 5000] → `restante` 3200, `podeEncerrar` false; + [dinheiro 3200 recebido 5000] → `restante` 0, `trocoTotal` 1800, `podeEncerrar` true; [crédito 8200 recebido 9000] → false; total 0, [] → true; [pix 9000] para total 8200 → false. E2E (201, Luxo 3h + 2 Água): "Receber e encerrar" mostra total `R$ 160,00`; adicionar Pix `R$ 100,00`; botão "restante" numa linha Dinheiro preenche `R$ 60,00`; digitar recebido `R$ 100,00` → troco `R$ 40,00`; Encerrar só habilita com restante zero; confirmar → troco em destaque, suíte vira Suja. Segundo cenário: interceptar a resposta de `/api/comandos` com `page.route` devolvendo 409 `TOTAL_DIVERGENTE` com `detalhes.totalCentavos = 19750` → a tela mostra "O valor mudou para R$ 197,50", zera a confirmação e só encerra depois de o operador ajustar os pagamentos e confirmar de novo.
+- [x] **Step 2:** FAIL → implementar → PASS.
+- [x] **Step 3: Commit** `feat(web): receber e encerrar estadia`.
 
 ### Task 16: Ações sensíveis da estadia
 
@@ -296,9 +296,9 @@ E2E: dono abre `/cadastros/tarifas`, clica "Editar tabela", muda o preço de "St
 - Create: `apps/web/src/telas/mapa/Ajuste.tsx`, `telas/mapa/CorrigirHorario.tsx`, `telas/mapa/CancelarEstadia.tsx`, `telas/mapa/TrocarSuite.tsx`, `telas/mapa/EstornarConsumo.tsx`
 - Test: `e2e/acoes-sensiveis.spec.ts`
 
-- [ ] **Step 1: E2E que falha.** Como recepção, com estadia em 201: (a) desconto `R$ 10,00` com motivo → pede aprovação → PIN do gerente → conta cai `R$ 10,00`; (b) estornar 1 consumo com motivo → aprovação → item aparece riscado e sai do total; (c) trocar para 202 (mesma categoria) → sem aprovação; 201 vira Suja, 202 Ocupada com a mesma entrada; (d) trocar para 101 (outra categoria) → pede aprovação e pergunta "manter a tarifa atual ou recalcular pela nova categoria"; (e) corrigir horário de entrada para 30 min antes → aprovação → decorrido aumenta 30 min; (f) cancelar estadia sem consumo, com motivo → aprovação → suíte Suja. Como gerente, as mesmas ações passam sem diálogo de aprovação. Toda ação exige motivo escolhido da lista do tipo certo.
-- [ ] **Step 2:** FAIL → implementar → PASS.
-- [ ] **Step 3: Commit** `feat(web): desconto, estorno, troca, correcao de horario e cancelamento`.
+- [x] **Step 1: E2E que falha.** Como recepção, com estadia em 201: (a) desconto `R$ 10,00` com motivo → pede aprovação → PIN do gerente → conta cai `R$ 10,00`; (b) estornar 1 consumo com motivo → aprovação → item aparece riscado e sai do total; (c) trocar para 202 (mesma categoria) → sem aprovação; 201 vira Suja, 202 Ocupada com a mesma entrada; (d) trocar para 101 (outra categoria) → pede aprovação e pergunta "manter a tarifa atual ou recalcular pela nova categoria"; (e) corrigir horário de entrada para 30 min antes → aprovação → decorrido aumenta 30 min; (f) cancelar estadia sem consumo, com motivo → aprovação → suíte Suja. Como gerente, as mesmas ações passam sem diálogo de aprovação. Toda ação exige motivo escolhido da lista do tipo certo.
+- [x] **Step 2:** FAIL → implementar → PASS.
+- [x] **Step 3: Commit** `feat(web): desconto, estorno, troca, correcao de horario e cancelamento`.
 
 ### Task 17: Fila de limpeza
 
@@ -306,9 +306,9 @@ E2E: dono abre `/cadastros/tarifas`, clica "Editar tabela", muda o preço de "St
 - Create: `apps/web/src/telas/Limpeza.tsx`, `telas/limpeza/ConferirFrigobar.tsx`
 - Test: `e2e/limpeza.spec.ts`
 
-- [ ] **Step 1: E2E que falha.** Com 201 Suja (estadia encerrada) e 202 em "Conta" (estadia aberta, conta solicitada): camareira vê 201 na fila com "há N min"; **Iniciar** → 201 passa para "Limpando" no topo; **Concluir** → some da fila e fica Livre no mapa da recepção. Em nenhum ponto da tela aparece `R$`. Na seção "Conferir frigobar" aparece a 202; o botão lista produtos **sem preço**, lança 1 Cerveja, e a conta da recepção aumenta `R$ 12,00`. Suíte `ocupada` (sem conta pedida) **não** aparece para a camareira. Botões com alvo de toque ≥ 44 px (conferir `boundingBox`).
-- [ ] **Step 2:** FAIL → implementar as duas seções de `05-telas-e-fluxos.md` §4 (`suite.iniciar_limpeza`, `suite.concluir_limpeza`, `estadia.lancar_consumo`). → PASS.
-- [ ] **Step 3: Commit** `feat(web): fila de limpeza e conferencia de frigobar`.
+- [x] **Step 1: E2E que falha.** Com 201 Suja (estadia encerrada) e 202 em "Conta" (estadia aberta, conta solicitada): camareira vê 201 na fila com "há N min"; **Iniciar** → 201 passa para "Limpando" no topo; **Concluir** → some da fila e fica Livre no mapa da recepção. Em nenhum ponto da tela aparece `R$`. Na seção "Conferir frigobar" aparece a 202; o botão lista produtos **sem preço**, lança 1 Cerveja, e a conta da recepção aumenta `R$ 12,00`. Suíte `ocupada` (sem conta pedida) **não** aparece para a camareira. Botões com alvo de toque ≥ 44 px (conferir `boundingBox`).
+- [x] **Step 2:** FAIL → implementar as duas seções de `05-telas-e-fluxos.md` §4 (`suite.iniciar_limpeza`, `suite.concluir_limpeza`, `estadia.lancar_consumo`). → PASS.
+- [x] **Step 3: Commit** `feat(web): fila de limpeza e conferencia de frigobar`.
 
 ### Task 18: Impressão
 
@@ -319,9 +319,9 @@ E2E: dono abre `/cadastros/tarifas`, clica "Editar tabela", muda o preço de "St
 **Interfaces:**
 - Produces: `DocumentoImpressao` e `LinhaImpressao` de `05-telas-e-fluxos.md` §2; `montarPrevia(...)`, `montarRecibo(...)`, `montarFechamento(...)` (puras, devolvem `DocumentoImpressao`); `imprimir(documento)` — única chamada de `window.print()` do projeto.
 
-- [ ] **Step 1: Testes que falham.** `montarRecibo` para Luxo 3h + 2 Água, pix 100 + dinheiro 60 recebido 100: contém `{ tipo: 'par', esquerda: 'Total', direita: 'R$ 160,00', negrito: true }`, um par por item da conta, um par por pagamento, `Troco` `R$ 40,00`, nome do motel no topo e data/hora no fuso do motel; `JSON.stringify(documento)` **não** contém `placa`, `cpf`, `nome do cliente`. `montarFechamento`: pares esperado/declarado por forma e a diferença. Documento "recibo" traz a linha "Não é documento fiscal".
-- [ ] **Step 2:** FAIL → implementar; ligar os botões "Imprimir prévia", "Imprimir recibo", "Imprimir fechamento". → PASS.
-- [ ] **Step 3: Commit** `feat(web): impressao de previa, recibo e fechamento`.
+- [x] **Step 1: Testes que falham.** `montarRecibo` para Luxo 3h + 2 Água, pix 100 + dinheiro 60 recebido 100: contém `{ tipo: 'par', esquerda: 'Total', direita: 'R$ 160,00', negrito: true }`, um par por item da conta, um par por pagamento, `Troco` `R$ 40,00`, nome do motel no topo e data/hora no fuso do motel; `JSON.stringify(documento)` **não** contém `placa`, `cpf`, `nome do cliente`. `montarFechamento`: pares esperado/declarado por forma e a diferença. Documento "recibo" traz a linha "Não é documento fiscal".
+- [x] **Step 2:** FAIL → implementar; ligar os botões "Imprimir prévia", "Imprimir recibo", "Imprimir fechamento". → PASS.
+- [x] **Step 3: Commit** `feat(web): impressao de previa, recibo e fechamento`.
 
 ### Task 19: Relatórios e auditoria
 
@@ -337,9 +337,9 @@ E2E: dono abre `/cadastros/tarifas`, clica "Editar tabela", muda o preço de "St
   - `descreverEvento(evento): string` — frase em português para **todo** `TipoEvento`.
   - Auditoria: lista paginada (50 por página), filtros por período, tipo, ator e suíte; mostra ator, aprovador (quando houver) e horário no fuso do motel; `payload` expandível.
 
-- [ ] **Step 1: Testes que falham.** `limitesDoDia('2026-12-01', 'America/Sao_Paulo')` → `{ inicio: '2026-12-01T03:00:00.000Z', fim: '2026-12-02T03:00:00.000Z' }`; `('2026-12-01', 'America/Manaus')` → `04:00`. `resumoDoDia`: 3 encerradas (16000, 6000, 8200), 1 cancelada, 6 suítes → faturamento 30200, ticket médio 10067, giro `0,5`. `descreverEvento` definido para todo item de `TIPOS_EVENTO`, sem devolver o código cru. E2E: depois de uma estadia encerrada e um turno fechado, gerente vê o turno em `/relatorios/turnos` com a diferença, o dia em `/relatorios/dia` com o faturamento, e em `/auditoria` a sequência de eventos da estadia com o nome do operador; filtrar por suíte 201 reduz a lista; recepção não acessa nenhuma das três rotas.
-- [ ] **Step 2:** FAIL → implementar → PASS.
-- [ ] **Step 3: Commit** `feat(web): relatorios de turno e do dia, e auditoria`.
+- [x] **Step 1: Testes que falham.** `limitesDoDia('2026-12-01', 'America/Sao_Paulo')` → `{ inicio: '2026-12-01T03:00:00.000Z', fim: '2026-12-02T03:00:00.000Z' }`; `('2026-12-01', 'America/Manaus')` → `04:00`. `resumoDoDia`: 3 encerradas (16000, 6000, 8200), 1 cancelada, 6 suítes → faturamento 30200, ticket médio 10067, giro `0,5`. `descreverEvento` definido para todo item de `TIPOS_EVENTO`, sem devolver o código cru. E2E: depois de uma estadia encerrada e um turno fechado, gerente vê o turno em `/relatorios/turnos` com a diferença, o dia em `/relatorios/dia` com o faturamento, e em `/auditoria` a sequência de eventos da estadia com o nome do operador; filtrar por suíte 201 reduz a lista; recepção não acessa nenhuma das três rotas.
+- [x] **Step 2:** FAIL → implementar → PASS.
+- [x] **Step 3: Commit** `feat(web): relatorios de turno e do dia, e auditoria`.
 
 ### Task 20: PWA, atualização e modo sem conexão
 
@@ -348,17 +348,17 @@ E2E: dono abre `/cadastros/tarifas`, clica "Editar tabela", muda o preço de "St
 - Modify: `apps/web/vite.config.ts`
 - Test: `e2e/pwa.spec.ts`
 
-- [ ] **Step 1: E2E que falha** (contra `npm run build` + `vite preview`): `manifest.webmanifest` tem `display: 'standalone'`, `lang: 'pt-BR'` e os três ícones; service worker registra; com `context.setOffline(true)` e recarregando, o app abre (shell em cache), mostra a faixa "Sem conexão" e os botões de comando estão desabilitados; nenhuma resposta de `/api/` ou do Supabase vem do cache do service worker (conferir `response.fromServiceWorker()` falso nessas rotas); ao voltar a rede, a faixa some e os dados são relidos sem recarregar.
-- [ ] **Step 2:** FAIL → implementar. Aviso "Atualização disponível — Recarregar" com `registerType: 'prompt'`; **nunca** chamar `location.reload()` fora do clique nesse aviso. Ícones: gerar um ícone simples próprio (letra/monograma em fundo sólido); nenhum logotipo de terceiros. → PASS.
-- [ ] **Step 3: Commit** `feat(web): pwa instalavel, aviso de atualizacao e modo sem conexao`.
+- [x] **Step 1: E2E que falha** (contra `npm run build` + `vite preview`): `manifest.webmanifest` tem `display: 'standalone'`, `lang: 'pt-BR'` e os três ícones; service worker registra; com `context.setOffline(true)` e recarregando, o app abre (shell em cache), mostra a faixa "Sem conexão" e os botões de comando estão desabilitados; nenhuma resposta de `/api/` ou do Supabase vem do cache do service worker (conferir `response.fromServiceWorker()` falso nessas rotas); ao voltar a rede, a faixa some e os dados são relidos sem recarregar.
+- [x] **Step 2:** FAIL → implementar. Aviso "Atualização disponível — Recarregar" com `registerType: 'prompt'`; **nunca** chamar `location.reload()` fora do clique nesse aviso. Ícones: gerar um ícone simples próprio (letra/monograma em fundo sólido); nenhum logotipo de terceiros. → PASS.
+- [x] **Step 3: Commit** `feat(web): pwa instalavel, aviso de atualizacao e modo sem conexao`.
 
 ### Task 21: Noite completa pela tela, acessibilidade e entrega ao piloto
 
 **Files:**
 - Create: `e2e/noite-completa.spec.ts`, `e2e/acessibilidade.spec.ts`, `docs/operacao/roteiro-do-piloto.md`
 
-- [ ] **Step 1: E2E da noite** (um teste, três contextos de navegador: recepção, camareira, gerente): gerente publica tabela → recepção abre turno → entrada na 201 → consumo → pedir conta → camareira confere frigobar → recepção recebe em duas formas e encerra → camareira limpa → 201 volta a Livre → recepção fecha o turno → gerente vê turno, dia e auditoria. O total recebido na tela é igual ao que aparece no relatório do dia.
-- [ ] **Step 2: Acessibilidade.** `@axe-core/playwright` em `/entrar`, `/mapa` (com painel aberto), `/limpeza`, `/caixa`, `/cadastros/tarifas`: zero violações `serious`/`critical`. Viewports: 1366×768 (recepção) e 390×844 (celular) sem rolagem horizontal.
+- [x] **Step 1: E2E da noite** (um teste, três contextos de navegador: recepção, camareira, gerente): gerente publica tabela → recepção abre turno → entrada na 201 → consumo → pedir conta → camareira confere frigobar → recepção recebe em duas formas e encerra → camareira limpa → 201 volta a Livre → recepção fecha o turno → gerente vê turno, dia e auditoria. O total recebido na tela é igual ao que aparece no relatório do dia.
+- [x] **Step 2: Acessibilidade.** `@axe-core/playwright` em `/entrar`, `/mapa` (com painel aberto), `/limpeza`, `/caixa`, `/cadastros/tarifas`: zero violações `serious`/`critical`. Viewports: 1366×768 (recepção) e 390×844 (celular) sem rolagem horizontal.
 - [ ] **Step 3:** `npm test`, `npm run lint`, `npm run typecheck`, `npx playwright test` → tudo verde. Push. CI verde. Deploy (`docs/operacao/deploy.md`) e repetir o passo 1 **à mão** no ambiente publicado, com o motel piloto criado por `scripts/criar-motel.mjs`.
-- [ ] **Step 4: `docs/operacao/roteiro-do-piloto.md`:** passo a passo para o dono do motel (cadastrar suítes, produtos, equipe, tarifas com o simulador conferindo 5 casos reais da tabela dele, definir PIN), como instalar no celular e no computador, o que fazer se cair a internet (roteador 4G; anotar no papel e lançar depois com "Corrigir horário"), e a regra dos 30 dias em paralelo com o sistema atual, comparando o fechamento de caixa dos dois todo dia.
-- [ ] **Step 5: Commit** `test(e2e): noite completa, acessibilidade e roteiro do piloto`. Push.
+- [x] **Step 4: `docs/operacao/roteiro-do-piloto.md`:** passo a passo para o dono do motel (cadastrar suítes, produtos, equipe, tarifas com o simulador conferindo 5 casos reais da tabela dele, definir PIN), como instalar no celular e no computador, o que fazer se cair a internet (roteador 4G; anotar no papel e lançar depois com "Corrigir horário"), e a regra dos 30 dias em paralelo com o sistema atual, comparando o fechamento de caixa dos dois todo dia.
+- [x] **Step 5: Commit** `test(e2e): noite completa, acessibilidade e roteiro do piloto`. Push.
