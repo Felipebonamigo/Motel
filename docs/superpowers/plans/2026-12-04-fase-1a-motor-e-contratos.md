@@ -104,13 +104,13 @@ test.each([
 **Interfaces:**
 - Produces: `calcularConta` completo (passos 7.1, 7.6 e 8).
 
-- [ ] **Step 1: Teste que falha** (`conversao.test.ts`), com tabela mínima montada no teste (uma categoria, linhas `a`, `b`, `c`, `d`, todas com janela `{ inicio: 0, fim: 0 }`):
+- [x] **Step 1: Teste que falha** (`conversao.test.ts`), com tabela mínima montada no teste (uma categoria, linhas `a`, `b`, `c`, `d`, todas com janela `{ inicio: 0, fim: 0 }`):
   - cadeia `a → b → c → d → a` (cada uma com `conversao.aposMin = 1`) e `decorrido = 10` → lança `ErroTarifa` com `codigo === 'CONVERSAO_CICLICA'` (e o teste termina: usar `expect(() => ...).toThrow`, sem timeout).
   - cadeia `a → b → c` com `aposMin = 1`, `decorrido = 10` → `linhaInicialId === 'a'`, `linhaFinalId === 'c'`, `regra === 'conversao'`.
-- [ ] **Step 2:** `npm run test:unidade`. Expected: FAIL nesses dois e nos 9 vetores da Task 2.
-- [ ] **Step 3:** Implementar 7.1 (recursão com contador de profundidade, máximo 3 saltos), 7.6 (teto: **estritamente maior** troca; igual não troca) e 8 (pessoa extra sobre o preço base da linha **final**).
-- [ ] **Step 4:** `npm run test:unidade`. Expected: PASS — **48 de 48 vetores**.
-- [ ] **Step 5: Commit** `feat(motor): conversao, teto e pessoa extra`.
+- [x] **Step 2:** `npm run test:unidade`. Expected: FAIL nesses dois e nos 9 vetores da Task 2.
+- [x] **Step 3:** Implementar 7.1 (recursão com contador de profundidade, máximo 3 saltos), 7.6 (teto: **estritamente maior** troca; igual não troca) e 8 (pessoa extra sobre o preço base da linha **final**).
+- [x] **Step 4:** `npm run test:unidade`. Expected: PASS — **48 de 48 vetores**.
+- [x] **Step 5: Commit** `feat(motor): conversao, teto e pessoa extra`.
 
 ### Task 4: Propriedades, fuso do processo e pureza
 

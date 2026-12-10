@@ -77,11 +77,44 @@ function calcularLinha(linha: LinhaTarifa, decorrido: number, minutoDoDiaDaEntra
   return { linha, incluido, itens, soma: itens.reduce((s, i) => s + i.valorCentavos, 0) }
 }
 
+const MAX_SALTOS = 3
+
+interface Calculado {
+  final: CalculoLinha
+  regra: ResultadoCalculo['regra']
+}
+
+/** Passo 7 inteiro: conversao (7.1), linha (7.2 a 7.5) e teto (7.6). `saltos` conta conversoes ja seguidas. */
+function calcular(
+  tabela: TabelaPrecos,
+  linha: LinhaTarifa,
+  decorrido: number,
+  minutoDoDiaDaEntrada: number,
+  saltos: number,
+): Calculado {
+  const destino = () => {
+    if (saltos >= MAX_SALTOS) throw new ErroTarifa('CONVERSAO_CICLICA')
+    const d = tabela.linhas.find((l) => l.id === linha.conversao!.paraLinhaId)
+    if (!d) throw new ErroTarifa('LINHA_INDISPONIVEL')
+    return calcular(tabela, d, decorrido, minutoDoDiaDaEntrada, saltos + 1)
+  }
+  if (linha.conversao && decorrido >= linha.conversao.aposMin) {
+    return { final: destino().final, regra: 'conversao' }
+  }
+  const propria = calcularLinha(linha, decorrido, minutoDoDiaDaEntrada)
+  if (linha.conversao?.teto) {
+    const d = destino()
+    if (propria.soma > d.final.soma) return { final: d.final, regra: 'teto' }
+  }
+  return { final: propria, regra: 'normal' }
+}
+
 export function calcularConta(e: EntradaCalculo): ResultadoCalculo {
   const fim = instanteFinal(e)
   const entradaMs = Date.parse(e.entrada)
   if (fim < entradaMs) throw new ErroTarifa('INTERVALO_INVALIDO')
-  if (!e.tabela.categorias.some((c) => c.id === e.categoriaId)) throw new ErroTarifa('CATEGORIA_DESCONHECIDA')
+  const categoria = e.tabela.categorias.find((c) => c.id === e.categoriaId)
+  if (!categoria) throw new ErroTarifa('CATEGORIA_DESCONHECIDA')
 
   const { minutoDaSemana, minutoDoDia } = localDaEntrada(e.tabela, entradaMs)
   const inicial = escolherLinha(e, minutoDaSemana)
@@ -89,12 +122,23 @@ export function calcularConta(e: EntradaCalculo): ResultadoCalculo {
   const entradaMin = Math.floor(entradaMs / MS_MINUTO)
   const decorrido = Math.floor(fim / MS_MINUTO) - entradaMin
 
-  const final = calcularLinha(inicial, decorrido, minutoDoDia)
-  const itens = final.itens
+  const { final, regra } = calcular(e.tabela, inicial, decorrido, minutoDoDia, 0)
+  const itens = [...final.itens]
+
+  // Passo 8: pessoa extra so sobre o preco base da linha FINAL, nunca sobre excedente
+  const extras = Math.max(0, e.pessoas - categoria.pessoasIncluidas)
+  if (extras > 0) {
+    const unitario =
+      categoria.pessoaExtra.tipo === 'fixo'
+        ? categoria.pessoaExtra.valorCentavos
+        : meiaParaCima(final.linha.precoCentavos * categoria.pessoaExtra.percentual, 100)
+    itens.push({ tipo: 'pessoa_extra', linhaTarifaId: final.linha.id, quantidade: extras, valorCentavos: extras * unitario })
+  }
+
   return {
     linhaInicialId: inicial.id,
     linhaFinalId: final.linha.id,
-    regra: 'normal',
+    regra,
     itens,
     totalCentavos: itens.reduce((s, i) => s + i.valorCentavos, 0),
     fimPrevisto: new Date((entradaMin + final.incluido) * MS_MINUTO).toISOString(),
