@@ -46,7 +46,7 @@
   - `meiaParaCima(numerador: number, denominador: number): number` = `Math.floor((2 * numerador + denominador) / (2 * denominador))`.
   - `janelaContem(j: JanelaSemanal, minutoDaSemana: number): boolean` — regra do §4 passo 5.
 
-- [ ] **Step 1: Testes que falham.**
+- [x] **Step 1: Testes que falham.**
 
 ```ts
 // tempo.test.ts
@@ -74,10 +74,10 @@ test.each([
 ])('%o contem %i = %s', (j, m, r) => expect(janelaContem(j, m)).toBe(r))
 ```
 
-- [ ] **Step 2:** `npm run test:unidade`. Expected: FAIL (módulos não existem).
-- [ ] **Step 3:** Implementar. `minutoLocal` usa um `Intl.DateTimeFormat('en-US', { timeZone: fuso, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })` com `formatToParts`; mapear `weekday` por tabela `{ Sun: 0, ... }`. Guardar os formatadores em um `Map` por fuso (criar formatador é caro).
-- [ ] **Step 4:** `npm run test:unidade` → PASS. `npm run typecheck` limpo.
-- [ ] **Step 5: Commit** `feat(motor): tipos, fuso, janela e arredondamento`.
+- [x] **Step 2:** `npm run test:unidade`. Expected: FAIL (módulos não existem).
+- [x] **Step 3:** Implementar. `minutoLocal` usa um `Intl.DateTimeFormat('en-US', { timeZone: fuso, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })` com `formatToParts`; mapear `weekday` por tabela `{ Sun: 0, ... }`. Guardar os formatadores em um `Map` por fuso (criar formatador é caro).
+- [x] **Step 4:** `npm run test:unidade` → PASS. `npm run typecheck` limpo.
+- [x] **Step 5: Commit** `feat(motor): tipos, fuso, janela e arredondamento`.
 
 ### Task 2: `calcularConta` — caminho básico
 
