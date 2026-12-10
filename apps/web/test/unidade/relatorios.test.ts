@@ -57,6 +57,12 @@ describe('resumoDoDia', () => {
     expect(r.consumoCentavos).toBe(1200)
     expect(r.porForma).toEqual({ dinheiro: 6000, pix: 16000, debito: 0, credito: 8200 })
   })
+  it('ajustes = faturamento - hospedagem - consumo (desconto negativo, acrescimo positivo)', () => {
+    // hospedagem 15000 + consumo 1000 - desconto 2000 = 14000
+    const comDesconto = { ...enc(14000, 1000), totalHospedagemCentavos: 15000 }
+    expect(resumoDoDia([comDesconto], [], 1).ajustesCentavos).toBe(-2000)
+    expect(resumoDoDia(estadias, pagamentos, 6).ajustesCentavos).toBe(0)
+  })
   it('dia vazio: zeros, sem dividir por zero', () => {
     const r = resumoDoDia([], [], 0)
     expect(r.ticketMedioCentavos).toBe(0)

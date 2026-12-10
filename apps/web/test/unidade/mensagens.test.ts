@@ -9,6 +9,9 @@ describe('mensagemDeErro', () => {
   it('limite de tentativas da API pede para aguardar', () => {
     expect(mensagemDeErro('MUITAS_TENTATIVAS')).toBe('Muitas tentativas com erro. Aguarde alguns minutos.')
   })
+  it('ID_REUTILIZADO nao manda repetir o lancamento', () => {
+    expect(mensagemDeErro('ID_REUTILIZADO')).toBe('Este lançamento já pode ter sido registrado. Confira antes de lançar de novo.')
+  })
   it('codigo sem mapa mostra o codigo', () => {
     expect(mensagemDeErro('CODIGO_NOVO')).toBe('Não foi possível concluir (CODIGO_NOVO)')
     expect(mensagemDeErro('XYZ')).toBe('Não foi possível concluir (XYZ)')

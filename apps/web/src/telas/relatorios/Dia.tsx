@@ -84,6 +84,7 @@ function ResumoDaData({ data, fuso }: { data: string; fuso: string }) {
         <Indicador rotulo="Giro (estadias por suíte)" valor={r.giro} />
         <Indicador rotulo="Hospedagem" valor={formatarCentavos(r.hospedagemCentavos)} />
         <Indicador rotulo="Consumo" valor={formatarCentavos(r.consumoCentavos)} />
+        <Indicador rotulo="Ajustes" valor={formatarCentavos(r.ajustesCentavos)} />
       </dl>
       <h2 className="text-lg font-medium">Recebido por forma</h2>
       <ul aria-label="Recebido por forma" className="flex flex-col gap-1">

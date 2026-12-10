@@ -41,6 +41,8 @@ export interface ResumoDoDia {
   giro: string
   hospedagemCentavos: number
   consumoCentavos: number
+  /** Descontos (negativo) e acréscimos (positivo): faturamento − hospedagem − consumo. */
+  ajustesCentavos: number
 }
 
 type EstadiaDoDia = Pick<
@@ -83,6 +85,7 @@ export function resumoDoDia(
     giro: `${Math.floor(decimos / 10)},${decimos % 10}`,
     hospedagemCentavos,
     consumoCentavos,
+    ajustesCentavos: faturamentoCentavos - hospedagemCentavos - consumoCentavos,
   }
 }
 

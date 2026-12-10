@@ -13,7 +13,7 @@ const MENSAGENS: Record<string, string> = {
   APROVACAO_NECESSARIA: 'Esta ação precisa da aprovação de um gerente.',
   PIN_INVALIDO: 'PIN incorreto.',
   PIN_BLOQUEADO: 'PIN bloqueado por excesso de tentativas. Aguarde alguns minutos.',
-  ID_REUTILIZADO: 'Este envio já foi usado. Tente de novo.',
+  ID_REUTILIZADO: 'Este lançamento já pode ter sido registrado. Confira antes de lançar de novo.',
   MUITAS_TENTATIVAS: 'Muitas tentativas com erro. Aguarde alguns minutos.',
   ERRO_INTERNO: 'Erro no servidor. Tente de novo em instantes.',
   // regras gerais e por comando
