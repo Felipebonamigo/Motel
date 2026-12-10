@@ -3,13 +3,16 @@ import { validarTabela, type TabelaPrecos } from '@gestor/motor-tarifas'
 import type { Sql } from '../banco.js'
 import type { Manipulador } from './contexto.js'
 
+const REGEX_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 /** Le uma versao da tabela de precos e monta a entrada do motor (conteudo + fuso/congelamento do motel). */
 export async function carregarTabela(
   tx: Sql,
   tabelaPrecoId: string,
-  motel: { fuso: string; congelamentoMin: number },
+  motel: { id: string; fuso: string; congelamentoMin: number },
 ): Promise<TabelaPrecos> {
-  const [l] = await tx`select conteudo from tabelas_preco where id = ${tabelaPrecoId}`
+  const [l] =
+    await tx`select conteudo from tabelas_preco where id = ${tabelaPrecoId} and motel_id = ${motel.id}`
   if (!l) throw new ErroNegocio('NAO_ENCONTRADO')
   return montarTabela(l.conteudo as ConteudoTabela, motel)
 }
@@ -79,10 +82,14 @@ export const publicarTabela: Manipulador<DadosDe<'tabela.publicar'>> = async (ct
       ...conteudo.linhas.map((l) => l.categoriaId),
     ]),
   ]
-  const ativas = new Set(
-    (
-      await tx`select id from categorias where motel_id = ${ctx.motelId} and ativa and id in ${tx(ids.length ? ids : [''])}`
-    ).map((l) => l.id as string),
+  // id que nao e uuid nao existe no banco; consultar com ele daria 22P02 (500)
+  const candidatos = ids.filter((i) => REGEX_UUID.test(i))
+  const ativas = new Set<string>(
+    candidatos.length === 0
+      ? []
+      : (
+          await tx`select id from categorias where motel_id = ${ctx.motelId} and ativa and id in ${tx(candidatos)}`
+        ).map((l) => l.id as string),
   )
   conteudo.categorias.forEach((c, i) => {
     if (!ativas.has(c.id))

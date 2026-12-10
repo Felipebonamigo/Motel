@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { beforeAll, describe, expect, test } from 'vitest'
 import { sqlAdmin } from '../../../../testes/apoio/banco.js'
 import { criarApi } from '../../../../testes/apoio/api.js'
+import { comTenant } from '../../src/banco.js'
+import { carregarTabela } from '../../src/manipuladores/tabela.js'
 import { criarCenario, type Cenario } from '../../../../testes/apoio/cenario.js'
 
 const api = criarApi()
@@ -150,5 +152,37 @@ describe('tabela.publicar', () => {
     const r = await api.enviar(c.dono, 'tabela.publicar', { id: c.tabelaId })
     expect(r.status).toBe(409)
     expect(r.corpo.erro.codigo).toBe('TABELA_NAO_EDITAVEL')
+  })
+
+  test('categoriaId que nao e uuid -> 409 TABELA_INVALIDA (nunca 500)', async () => {
+    const ruim = copia()
+    ruim.linhas[0].categoriaId = 'cat-x'
+    ruim.categorias[0].id = 'cat-x'
+    const r = await api.enviar(c.dono, 'tabela.publicar', { id: await rascunhoDe(ruim) })
+    expect(r.status).toBe(409)
+    expect(r.corpo.erro.codigo).toBe('TABELA_INVALIDA')
+  })
+
+  test('rascunho vazio nunca da 500', async () => {
+    const motel = await criarCenario()
+    const rasc = await api.enviar(motel.dono, 'tabela.salvar_rascunho', {
+      conteudo: { datasEspeciais: [], categorias: [], linhas: [] },
+    })
+    const r = await api.enviar(motel.dono, 'tabela.publicar', { id: rasc.corpo.resultado.id })
+    expect([200, 409]).toContain(r.status)
+  })
+})
+
+describe('carregarTabela', () => {
+  test('monta TabelaPrecos com fuso e congelamento do motel; outro motel -> NAO_ENCONTRADO', async () => {
+    const outro = await criarCenario()
+    const motel = { id: c.motel.id, fuso: 'America/Sao_Paulo', congelamentoMin: 15 }
+    const t = await comTenant(c.motel.id, c.dono.id, (tx) => carregarTabela(tx, c.tabelaId, motel))
+    expect(t.fuso).toBe('America/Sao_Paulo')
+    expect(t.congelamentoMin).toBe(15)
+    expect(t.linhas).toHaveLength(conteudoValido.linhas.length)
+    await expect(
+      comTenant(c.motel.id, c.dono.id, (tx) => carregarTabela(tx, outro.tabelaId, motel)),
+    ).rejects.toMatchObject({ codigo: 'NAO_ENCONTRADO' })
   })
 })
