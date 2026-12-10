@@ -45,6 +45,7 @@ for (const vp of VIEWPORTS) {
     // espera a animacao de abertura terminar antes de medir contraste
     await page.waitForTimeout(500)
     expect(await violacoes(page), '/mapa com painel').toEqual([])
+    await semRolagemHorizontal(page)
     await page.keyboard.press('Escape')
     await expect(painel).toHaveCount(0)
 

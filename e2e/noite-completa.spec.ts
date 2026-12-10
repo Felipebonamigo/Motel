@@ -54,7 +54,9 @@ test('noite completa: dono, recepcao, camareira e gerente, ate o relatorio bater
   await expect(cartao).toContainText('Ocupada', { timeout: 5000 })
 
   // 4. consumo: 2 x Agua (R$ 10,00) -> R$ 160,00
-  painel = await abrirPainel(recepcao, '201').catch(() => recepcao.getByRole('dialog', { name: 'Suíte 201' }))
+  // registrar a entrada fecha o painel (entrada.spec): reabre o da 201 ocupada
+  await expect(recepcao.getByRole('dialog')).toHaveCount(0)
+  painel = await abrirPainel(recepcao, '201')
   await painel.getByRole('button', { name: 'Lançar consumo' }).click()
   const agua = painel.getByRole('button', { name: /^Água 500/ })
   await agua.click()

@@ -9,6 +9,7 @@ que é do desenvolvedor (veja `deploy.md`).
 - Tenha em mãos a tabela de preços atual do motel, a lista de suítes com a categoria de cada uma, a
   lista de produtos do frigobar com o preço, e a lista da equipe (nome e função).
 - Reserve cerca de duas horas, com calma, para o cadastro.
+- O código do motel e o primeiro acesso do dono são entregues por quem instalar o sistema.
 - Entre com o login de **dono**. O dono é o único que publica a tabela de preços.
 
 ## 2. Cadastrar o motel
@@ -56,22 +57,29 @@ O sistema funciona como aplicativo, sem loja de aplicativos.
   aplicativo" ou "Adicionar à tela inicial".
 - **iPhone (Safari):** abra o endereço, toque em Compartilhar e em "Adicionar à Tela de Início".
 
-Depois de instalar, entre uma vez com internet. O código do motel, o seu usuário e a sua senha
-aparecem na tela de entrada.
+Depois de instalar, entre uma vez com internet. Na tela de entrada, preencha o código do motel, o
+usuário e a senha.
 
 ## 5. Se a internet cair
 
-O sistema mostra um aviso de "sem conexão" e continua mostrando o que já estava na tela, mas **não
-registra nada novo sem internet**.
+Isto é **contingência**. O sistema só registra comandos (entrada, consumo, recebimento, encerramento)
+com internet. Sem ela a tela mostra "Sem conexão", continua exibindo o que já estava carregado e
+desliga os botões de ação.
 
-1. Ligue o **roteador 4G** reserva (ou use o compartilhamento de internet do celular). Em geral isso
+1. Ligue o **roteador 4G** reserva (ou o compartilhamento de internet do celular). Em geral isso
    resolve em poucos minutos.
-2. Enquanto não voltar, **anote no papel**: suíte, horário de entrada, horário de saída, consumo e
-   forma de pagamento de cada movimento.
-3. Quando a internet voltar, lance tudo no sistema. Para entradas e saídas que já aconteceram, use a
-   ação **Corrigir horário** no painel da suíte, para o horário real ficar registrado e a conta sair
-   certa. Peça ao gerente para conferir a conta antes de encerrar.
-4. Não registre a mesma estadia duas vezes. Se ficar em dúvida, confira o mapa antes de lançar.
+2. Enquanto não voltar, **anote no papel**: suíte, hora real de entrada, hora real de saída, consumo,
+   valor cobrado e forma de pagamento de cada movimento.
+3. **Entrada que aconteceu sem internet:** quando a internet voltar, registre a entrada e, em seguida,
+   abra a estadia no painel da suíte e use **Corrigir horário** para informar a hora real de entrada.
+   Para a recepção, isso pode pedir o PIN do gerente.
+4. **Saída que aconteceu sem internet:** receba do cliente pelo valor anotado no papel. Quando a
+   internet voltar, encerre a estadia no sistema. Como o sistema calcula a conta até a hora em que
+   você encerra, ela sairá maior que o valor realmente cobrado. Antes de receber, lance um
+   **desconto** com o motivo adequado (pede o PIN do gerente) até igualar ao valor cobrado, e só
+   então use **Receber e encerrar**. Deixe anotados no papel a hora real de saída e o valor cobrado,
+   para o gerente conferir depois.
+5. Não registre a mesma estadia duas vezes. Se ficar em dúvida, confira o mapa antes de lançar.
 
 ## 6. Os 30 dias em paralelo
 
