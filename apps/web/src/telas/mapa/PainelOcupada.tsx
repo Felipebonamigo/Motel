@@ -183,7 +183,9 @@ export function PainelOcupada({
           estadiaId={estadia.id}
           totalVistoCentavos={previa.totais.totalCentavos}
           aoVoltar={fechar}
-          aoEncerrar={(r) => aoEncerrar(r, linhasAtuais)}
+          aoEncerrar={(r) =>
+            aoEncerrar(r, linhasDaConta({ itens: r.itens, rotulos, consumos, ajustes }))
+          }
         />
       )}
       {modo === null && (

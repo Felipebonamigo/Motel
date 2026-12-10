@@ -166,7 +166,7 @@ test('total divergente: adota o novo valor, zera a confirmação e reenvia com e
       status: 200,
       json: {
         ok: true,
-        resultado: { estadiaId: 'x', totalCentavos: 19750, calculo: {}, trocoCentavos: 0 },
+        resultado: { estadiaId: 'x', totalCentavos: 19750, calculo: { itens: [] }, trocoCentavos: 0 },
       },
     })
   })

@@ -1,3 +1,4 @@
+import type { ItemConta } from '@gestor/motor-tarifas'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { BotaoComando } from '../../comandos/BotaoComando.js'
@@ -29,6 +30,8 @@ const MAXIMO_DE_LINHAS = 10 // `estadia.encerrar` aceita até 10 pagamentos
 export interface Encerramento {
   totalCentavos: number
   trocoCentavos: number
+  /** Itens da hospedagem como o servidor calculou ao encerrar (`calculo.itens` da resposta). */
+  itens: ItemConta[]
   /** O que foi enviado (valor por forma e quanto o cliente entregou): o recibo impresso lista isto. */
   pagamentos: ReadonlyArray<{ forma: FormaPagamento; valorCentavos: number; recebidoCentavos: number }>
 }
@@ -67,7 +70,7 @@ export function Receber({
   const [confirmado, setConfirmado] = useState(false)
   const [aviso, setAviso] = useState<string | null>(null)
   const [erroTratado, setErroTratado] = useState<unknown>(null)
-  const { enviar, enviando, erro, limpar } = useComando<Pick<Encerramento, 'totalCentavos' | 'trocoCentavos'>>('estadia.encerrar')
+  const { enviar, enviando, erro, limpar } = useComando<{ totalCentavos: number; trocoCentavos: number; calculo: { itens: ItemConta[] } }>('estadia.encerrar')
 
   // TOTAL_DIVERGENTE: adota o valor do servidor e exige reconferir (ajuste de estado na renderização, sem efeito)
   const novoTotal = erro !== erroTratado ? totalDivergente(erro) : null
@@ -112,6 +115,7 @@ export function Receber({
       aoEncerrar({
         totalCentavos: r.totalCentavos,
         trocoCentavos: r.trocoCentavos,
+        itens: r.calculo.itens,
         pagamentos: efetivas.map(({ forma, valorCentavos, recebidoCentavos }) => ({ forma, valorCentavos, recebidoCentavos })),
       })
   }

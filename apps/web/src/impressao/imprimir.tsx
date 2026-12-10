@@ -41,16 +41,16 @@ export function imprimir(documento: DocumentoImpressao): void {
   alvo.id = 'documento-impressao'
   document.body.append(alvo)
   const raiz = createRoot(alvo)
-  flushSync(() =>
-    raiz.render(
-      <>
-        {documento.linhas.map((l, i) => (
-          <Linha key={i} linha={l} />
-        ))}
-      </>,
-    ),
-  )
   try {
+    flushSync(() =>
+      raiz.render(
+        <>
+          {documento.linhas.map((l, i) => (
+            <Linha key={i} linha={l} />
+          ))}
+        </>,
+      ),
+    )
     window.print()
   } finally {
     raiz.unmount()
