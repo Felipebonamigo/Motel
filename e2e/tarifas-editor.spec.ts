@@ -14,7 +14,10 @@ test('dono edita o rascunho: preço da linha, pessoa extra da Luxo, faixas legí
   await expect(page.getByText('Rascunho, não publicado')).toBeVisible()
 
   // preço de "Standard 2h semana" -> R$ 65,00
-  const linha = page.getByRole('listitem').filter({ hasText: 'Standard 2h semana' })
+  const linha = page
+    .getByRole('region', { name: 'Standard' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Standard 2h semana' })
   await expect(linha).toContainText('R$ 60,00')
   await linha.getByRole('button', { name: 'Editar' }).click()
   await page.getByLabel('Preço', { exact: true }).click()
@@ -52,12 +55,19 @@ test('dono edita o rascunho: preço da linha, pessoa extra da Luxo, faixas legí
   // recarrega: valores persistidos
   await page.reload()
   await expect(page.getByText('Rascunho, não publicado')).toBeVisible()
-  await expect(page.getByRole('listitem').filter({ hasText: 'Standard 2h semana' })).toContainText('R$ 65,00')
-  await expect(page.getByRole('region', { name: 'Luxo' }).getByLabel('Pessoa extra', { exact: true })).toHaveValue(
-    'R$ 35,00',
-  )
+  await expect(
+    page
+      .getByRole('region', { name: 'Standard' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Standard 2h semana' }),
+  ).toContainText('R$ 65,00')
+  await expect(
+    page.getByRole('region', { name: 'Luxo' }).getByLabel('Pessoa extra', { exact: true }),
+  ).toHaveValue('R$ 35,00')
 
-  await expect(page.getByRole('region', { name: 'Luxo' }).getByLabel('Pessoas incluídas')).toHaveValue('3')
+  await expect(
+    page.getByRole('region', { name: 'Luxo' }).getByLabel('Pessoas incluídas'),
+  ).toHaveValue('3')
 
   // pernoite: sete faixas legíveis
   const pernoite = page.getByRole('listitem').filter({ hasText: 'Standard Pernoite' })

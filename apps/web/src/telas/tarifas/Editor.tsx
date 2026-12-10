@@ -1,5 +1,5 @@
 import type { ConteudoTabela } from '@gestor/contratos'
-import { useCallback, useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -16,13 +16,22 @@ import { mensagemDeErro } from '../../comandos/mensagens.js'
 import { useComando } from '../../comandos/useComando.js'
 import { CampoDinheiro } from '../../componentes/CampoDinheiro.js'
 import { Carregando, ErroDeLeitura, Vazio } from '../../componentes/EstadosDeTela.js'
-import { useCategorias, useMotel, useTabelaPublicada, useTabelaRascunho } from '../../dados/consultas.js'
+import {
+  useCategorias,
+  useMotel,
+  useTabelaPublicada,
+  useTabelaRascunho,
+} from '../../dados/consultas.js'
 import type { TabelaPreco } from '../../dados/tipos.js'
 import { formatarCentavos } from '../../formato/dinheiro.js'
 import { formatarDataHora } from '../../formato/tempo.js'
 import { NOMES_DOS_DIAS, textoDaJanela } from './faixas.js'
 import { FormularioData, type DataEspecial } from './FormularioData.js'
 import { FormularioLinha } from './FormularioLinha.js'
+import { Problemas } from './Problemas.js'
+import { Publicar } from './Publicar.js'
+import { Simulador } from './Simulador.js'
+import { problemasDaTabela } from './texto-problemas.js'
 import { LINHA_NOVA } from './formulario-linha.js'
 import {
   incluirLinha,
@@ -63,7 +72,14 @@ export function Editor() {
   }
 
   const atual = rascunho.data[0]
-  if (atual) return <EditorDoRascunho key={atual.id} rascunho={atual} fuso={motel.data.fuso} />
+  if (atual)
+    return (
+      <EditorDoRascunho
+        key={atual.id}
+        rascunho={atual}
+        motel={{ fuso: motel.data.fuso, congelamentoMin: motel.data.congelamentoMin }}
+      />
+    )
 
   const vigente = publicada.data[0]
   const ativas = categorias.data.filter((c) => c.ativa)
@@ -86,7 +102,8 @@ export function Editor() {
       {vigente ? (
         <>
           <p>
-            Tabela publicada: versão {vigente.versao}. Para mudar preços, crie um rascunho a partir dela.
+            Tabela publicada: versão {vigente.versao}. Para mudar preços, crie um rascunho a partir
+            dela.
           </p>
           <TabelaSomenteLeitura tabela={vigente} />
         </>
@@ -109,7 +126,10 @@ export function Editor() {
           >
             {vigente ? 'Editar tabela' : 'Criar tabela'}
           </BotaoComando>
-          <Avisos avisos={avisosCriar} titulo="A tabela publicada está num formato antigo e não pode ser copiada. Avise o suporte." />
+          <Avisos
+            avisos={avisosCriar}
+            titulo="A tabela publicada está num formato antigo e não pode ser copiada. Avise o suporte."
+          />
           {criar.erro && (
             <p role="alert" className="text-sm text-vermelho">
               {mensagemDeErro(criar.erro.codigo)}
@@ -145,7 +165,14 @@ function TabelaSomenteLeitura({ tabela }: { tabela: TabelaPreco }) {
   )
 }
 
-function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: string }) {
+function EditorDoRascunho({
+  rascunho,
+  motel,
+}: {
+  rascunho: TabelaPreco
+  motel: { fuso: string; congelamentoMin: number }
+}) {
+  const fuso = motel.fuso
   const [conteudo, setConteudo] = useState<ConteudoTabela>(() => novoRascunhoDe(rascunho.conteudo))
   const [salvo, setSalvo] = useState(() => JSON.stringify(rascunho.conteudo))
   const [avisos, setAvisos] = useState<string[]>([])
@@ -161,8 +188,14 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
   }, [])
   const sujo = JSON.stringify(conteudo) !== salvo
   const gravar = useComando('tabela.salvar_rascunho')
-  const [linhaAberta, setLinhaAberta] = useState<{ linha: LinhaDaTabela; nova: boolean; chave: string } | null>(null)
-  const [dataAberta, setDataAberta] = useState<{ indice: number | null; chave: string } | null>(null)
+  const [linhaAberta, setLinhaAberta] = useState<{
+    linha: LinhaDaTabela
+    nova: boolean
+    chave: string
+  } | null>(null)
+  const [dataAberta, setDataAberta] = useState<{ indice: number | null; chave: string } | null>(
+    null,
+  )
   const [removendo, setRemovendo] = useState<LinhaDaTabela | null>(null)
 
   // aviso ao sair com alteracoes nao salvas: recarregar/fechar (beforeunload) e links internos (BrowserRouter nao tem useBlocker)
@@ -185,6 +218,12 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
   }, [sujo])
 
   const rotulos = rotulosDasLinhas(conteudo.linhas, conteudo.categorias)
+  const problemas = useMemo(() => problemasDaTabela(conteudo, motel), [conteudo, motel])
+  const bloqueioDePublicar = sujo
+    ? 'Salve o rascunho antes de publicar.'
+    : problemas.some((p) => p.severidade === 'erro')
+      ? 'Corrija os erros em Problemas para publicar.'
+      : null
 
   async function salvar() {
     const avisos = avisosDoConteudo(conteudo)
@@ -195,7 +234,10 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
   }
 
   const mudarCategoria = (id: string, parcial: Partial<Categoria>) =>
-    setConteudo((c) => ({ ...c, categorias: c.categorias.map((k) => (k.id === id ? { ...k, ...parcial } : k)) }))
+    setConteudo((c) => ({
+      ...c,
+      categorias: c.categorias.map((k) => (k.id === id ? { ...k, ...parcial } : k)),
+    }))
 
   function aplicarLinha(linha: LinhaDaTabela, nova: boolean) {
     setConteudo((c) => {
@@ -210,7 +252,10 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
     const i = dataAberta?.indice ?? null
     setConteudo((c) => ({
       ...c,
-      datasEspeciais: i === null ? [...c.datasEspeciais, data] : c.datasEspeciais.map((d, k) => (k === i ? data : d)),
+      datasEspeciais:
+        i === null
+          ? [...c.datasEspeciais, data]
+          : c.datasEspeciais.map((d, k) => (k === i ? data : d)),
     }))
     setDataAberta(null)
   }
@@ -220,36 +265,48 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-2xl font-semibold">Tarifas</h1>
-          <p className="text-muted-foreground">Rascunho, não publicado (versão {rascunho.versao})</p>
+          <p className="text-muted-foreground">
+            Rascunho, não publicado (versão {rascunho.versao})
+          </p>
         </div>
-        <div className="flex flex-col items-end gap-1">
-          <BotaoComando
-            type="button"
-            className="min-h-11"
-            enviando={gravar.enviando}
-            disabled={!sujo || camposRuins.size > 0}
-            onClick={() => void salvar()}
-          >
-            Salvar rascunho
-          </BotaoComando>
-          {camposRuins.size > 0 && (
-            <p role="status" className="text-sm text-vermelho">
-              Corrija os campos marcados para salvar.
-            </p>
-          )}
-          {sujo && (
-            <p role="status" className="text-sm text-muted-foreground">
-              Alterações não salvas
-            </p>
-          )}
-          <Avisos avisos={avisos} />
-          {gravar.erro && (
-            <p role="alert" className="text-sm text-vermelho">
-              {mensagemDeErro(gravar.erro.codigo)}
-            </p>
-          )}
+        <div className="flex flex-wrap items-start justify-end gap-3">
+          <div className="flex flex-col items-end gap-1">
+            <BotaoComando
+              type="button"
+              className="min-h-11"
+              enviando={gravar.enviando}
+              disabled={!sujo || camposRuins.size > 0}
+              onClick={() => void salvar()}
+            >
+              Salvar rascunho
+            </BotaoComando>
+            {camposRuins.size > 0 && (
+              <p role="status" className="text-sm text-vermelho">
+                Corrija os campos marcados para salvar.
+              </p>
+            )}
+            {sujo && (
+              <p role="status" className="text-sm text-muted-foreground">
+                Alterações não salvas
+              </p>
+            )}
+            <Avisos avisos={avisos} />
+            {gravar.erro && (
+              <p role="alert" className="text-sm text-vermelho">
+                {mensagemDeErro(gravar.erro.codigo)}
+              </p>
+            )}
+          </div>
+          <Publicar
+            rascunhoId={rascunho.id}
+            versao={rascunho.versao}
+            bloqueio={bloqueioDePublicar}
+          />
         </div>
       </div>
+
+      <Problemas problemas={problemas} />
+      <Simulador conteudo={conteudo} motel={motel} />
 
       {conteudo.categorias.length === 0 && <Vazio texto="A tabela não tem categorias." />}
 
@@ -263,7 +320,9 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
           aoEditar={(linha) => setLinhaAberta({ linha, nova: false, chave: crypto.randomUUID() })}
           aoRemover={setRemovendo}
           aoValidar={validar}
-          aoNova={() => setLinhaAberta({ linha: LINHA_NOVA(cat.id), nova: true, chave: crypto.randomUUID() })}
+          aoNova={() =>
+            setLinhaAberta({ linha: LINHA_NOVA(cat.id), nova: true, chave: crypto.randomUUID() })
+          }
         />
       ))}
 
@@ -274,20 +333,33 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
         {conteudo.datasEspeciais.length === 0 && <Vazio texto="Nenhuma data especial." />}
         <ul className="flex flex-col gap-2">
           {conteudo.datasEspeciais.map((d, i) => (
-            <li key={`${d.nome}-${i}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3">
+            <li
+              key={`${d.nome}-${i}`}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3"
+            >
               <span>
-                <strong>{d.nome}</strong>: de {formatarDataHora(d.inicio, fuso)} até {formatarDataHora(d.fim, fuso)}, cobra
-                como {NOMES_DOS_DIAS[d.tratarComoDiaSemana]}
+                <strong>{d.nome}</strong>: de {formatarDataHora(d.inicio, fuso)} até{' '}
+                {formatarDataHora(d.fim, fuso)}, cobra como {NOMES_DOS_DIAS[d.tratarComoDiaSemana]}
               </span>
               <span className="flex gap-2">
-                <Button type="button" variant="outline" className="min-h-11" onClick={() => setDataAberta({ indice: i, chave: crypto.randomUUID() })}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11"
+                  onClick={() => setDataAberta({ indice: i, chave: crypto.randomUUID() })}
+                >
                   Editar<span className="sr-only"> data especial {d.nome}</span>
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
                   className="min-h-11"
-                  onClick={() => setConteudo((c) => ({ ...c, datasEspeciais: c.datasEspeciais.filter((_, k) => k !== i) }))}
+                  onClick={() =>
+                    setConteudo((c) => ({
+                      ...c,
+                      datasEspeciais: c.datasEspeciais.filter((_, k) => k !== i),
+                    }))
+                  }
                 >
                   Remover<span className="sr-only"> data especial {d.nome}</span>
                 </Button>
@@ -295,7 +367,12 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
             </li>
           ))}
         </ul>
-        <Button type="button" variant="outline" className="min-h-11 self-start" onClick={() => setDataAberta({ indice: null, chave: crypto.randomUUID() })}>
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11 self-start"
+          onClick={() => setDataAberta({ indice: null, chave: crypto.randomUUID() })}
+        >
           Nova data especial
         </Button>
       </section>
@@ -303,10 +380,17 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
       {linhaAberta && (
         <FormularioLinha
           key={linhaAberta.chave}
-          titulo={linhaAberta.nova ? 'Nova linha' : `Editar ${rotulos.get(linhaAberta.linha.id) ?? 'linha'}`}
+          titulo={
+            linhaAberta.nova
+              ? 'Nova linha'
+              : `Editar ${rotulos.get(linhaAberta.linha.id) ?? 'linha'}`
+          }
           linha={linhaAberta.linha}
           destinosDeConversao={conteudo.linhas
-            .filter((l) => l.categoriaId === linhaAberta.linha.categoriaId && l.id !== linhaAberta.linha.id)
+            .filter(
+              (l) =>
+                l.categoriaId === linhaAberta.linha.categoriaId && l.id !== linhaAberta.linha.id,
+            )
             .map((l) => ({ id: l.id, rotulo: rotulos.get(l.id) ?? l.id }))}
           aoAplicar={(l) => aplicarLinha(l, linhaAberta.nova)}
           aoFechar={() => setLinhaAberta(null)}
@@ -316,7 +400,9 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
         <FormularioData
           key={dataAberta.chave}
           titulo={dataAberta.indice === null ? 'Nova data especial' : 'Editar data especial'}
-          inicial={dataAberta.indice === null ? null : (conteudo.datasEspeciais[dataAberta.indice] ?? null)}
+          inicial={
+            dataAberta.indice === null ? null : (conteudo.datasEspeciais[dataAberta.indice] ?? null)
+          }
           fuso={fuso}
           aoAplicar={aplicarData}
           aoFechar={() => setDataAberta(null)}
@@ -328,11 +414,17 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
             <DialogHeader>
               <DialogTitle>Remover {rotulos.get(removendo.id)}?</DialogTitle>
               <DialogDescription>
-                A linha sai só do rascunho; a tabela publicada não muda. Conversões que levavam a ela deixam de existir.
+                A linha sai só do rascunho; a tabela publicada não muda. Conversões que levavam a
+                ela deixam de existir.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <Button type="button" variant="outline" className="min-h-11" onClick={() => setRemovendo(null)}>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                onClick={() => setRemovendo(null)}
+              >
                 Cancelar
               </Button>
               <Button
@@ -353,7 +445,13 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
   )
 }
 
-function Avisos({ avisos, titulo = 'Não foi possível salvar. Corrija:' }: { avisos: string[]; titulo?: string }) {
+function Avisos({
+  avisos,
+  titulo = 'Não foi possível salvar. Corrija:',
+}: {
+  avisos: string[]
+  titulo?: string
+}) {
   if (avisos.length === 0) return null
   return (
     <div role="alert" className="text-sm text-vermelho">
@@ -428,7 +526,10 @@ function CategoriaBloco({
   const base = useId()
   const extra = categoria.pessoaExtra
   return (
-    <section aria-labelledby={`${base}-titulo`} className="flex flex-col gap-3 rounded-xl border border-border p-4">
+    <section
+      aria-labelledby={`${base}-titulo`}
+      className="flex flex-col gap-3 rounded-xl border border-border p-4"
+    >
       <h2 id={`${base}-titulo`} className="text-lg font-medium">
         {categoria.nome}
       </h2>
@@ -436,7 +537,13 @@ function CategoriaBloco({
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="grid gap-1.5">
           <Label htmlFor={`${base}-inclu`}>Pessoas incluídas</Label>
-          <CampoInteiro id={`${base}-inclu`} valor={categoria.pessoasIncluidas} max={99} aoMudar={(n) => aoMudar({ pessoasIncluidas: n })} aoValidar={aoValidar} />
+          <CampoInteiro
+            id={`${base}-inclu`}
+            valor={categoria.pessoasIncluidas}
+            max={99}
+            aoMudar={(n) => aoMudar({ pessoasIncluidas: n })}
+            aoValidar={aoValidar}
+          />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor={`${base}-tipo`}>Pessoa extra cobra</Label>
@@ -446,7 +553,10 @@ function CategoriaBloco({
             value={extra.tipo}
             onChange={(e) =>
               aoMudar({
-                pessoaExtra: e.target.value === 'fixo' ? { tipo: 'fixo', valorCentavos: 0 } : { tipo: 'percentual', percentual: 0 },
+                pessoaExtra:
+                  e.target.value === 'fixo'
+                    ? { tipo: 'fixo', valorCentavos: 0 }
+                    : { tipo: 'percentual', percentual: 0 },
               })
             }
           >
@@ -479,12 +589,17 @@ function CategoriaBloco({
       {linhas.length === 0 && <Vazio texto="Nenhuma linha nesta categoria." />}
       <ul className="flex flex-col gap-2">
         {linhas.map((l) => (
-          <li key={l.id} className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-border p-3">
+          <li
+            key={l.id}
+            className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-border p-3"
+          >
             <div className="flex flex-col gap-1">
               <p className="flex flex-wrap gap-3">
                 <strong>{rotulos.get(l.id)}</strong>
                 <span>{formatarCentavos(l.precoCentavos)}</span>
-                {l.baseAutomatica && <span className="text-sm text-muted-foreground">Modo automático</span>}
+                {l.baseAutomatica && (
+                  <span className="text-sm text-muted-foreground">Modo automático</span>
+                )}
               </p>
               <p className="text-sm text-muted-foreground">Vale para entradas em:</p>
               <ul className="ml-4 list-disc text-sm">
@@ -496,10 +611,20 @@ function CategoriaBloco({
               </ul>
             </div>
             <span className="flex gap-2">
-              <Button type="button" variant="outline" className="min-h-11" onClick={() => aoEditar(l)}>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                onClick={() => aoEditar(l)}
+              >
                 Editar<span className="sr-only"> {rotulos.get(l.id)}</span>
               </Button>
-              <Button type="button" variant="outline" className="min-h-11" onClick={() => aoRemover(l)}>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                onClick={() => aoRemover(l)}
+              >
                 Remover<span className="sr-only"> {rotulos.get(l.id)}</span>
               </Button>
             </span>
