@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
-import { criarPontoDeAprovacao } from '../../src/comandos/ponto-aprovacao.js'
+import { criarPontoDeAprovacao, type PedidoAprovacao } from '../../src/comandos/ponto-aprovacao.js'
 import { criarControleComando, type DependenciasControle, type PontoDeAprovacao } from '../../src/comandos/controle.js'
 import { ErroComando, criarEnviarComando, type Aprovacao } from '../../src/comandos/enviar.js'
 import { mensagemDeErro } from '../../src/comandos/mensagens.js'
@@ -182,6 +182,78 @@ describe('criarControleComando', () => {
     ponto.responder(APROVACAO)
     expect(await emB).toEqual({ b: 1 })
     expect(aberturas.at(-1)).toBeNull()
+  })
+
+  test('posse: A e B pedem no mesmo ponto; o fechar de A nao fecha o dialogo de B', async () => {
+    const aberturas: Array<PedidoAprovacao | null> = []
+    const ponto = criarPontoDeAprovacao((p) => aberturas.push(p))
+    const A = criarControleComando(
+      'caixa.movimentar',
+      deps({ enviar: vi.fn().mockRejectedValue(new ErroComando('APROVACAO_NECESSARIA')), aprovacao: ponto }),
+    )
+    const enviarB = vi.fn().mockRejectedValueOnce(new ErroComando('APROVACAO_NECESSARIA')).mockResolvedValueOnce({ b: 1 })
+    const B = criarControleComando('caixa.movimentar', deps({ enviar: enviarB, aprovacao: ponto }))
+
+    const emA = A.enviar({})
+    await vi.waitFor(() => expect(aberturas.length).toBe(1))
+    const emB = B.enviar({})
+    await vi.waitFor(() => expect(aberturas.length).toBe(2))
+    const rodadaB = aberturas.at(-1)!.rodada
+
+    // A perdeu o dialogo (resposta null), termina e roda o finally com o fechar dela.
+    expect(await emA).toBeUndefined()
+    expect(A.estado()).toMatchObject({ enviando: false })
+    expect(aberturas.at(-1)).not.toBeNull()
+    expect(aberturas.at(-1)!.rodada).toBe(rodadaB)
+
+    // B segue normalmente ate responder.
+    expect(B.estado().enviando).toBe(true)
+    ponto.responder(APROVACAO)
+    expect(await emB).toEqual({ b: 1 })
+    expect(aberturas.at(-1)).toBeNull()
+  })
+
+  test('posse: B cancela depois de A ter terminado; B recebe null e libera a trava', async () => {
+    const ponto = criarPontoDeAprovacao(() => {})
+    const rejeita = () => vi.fn().mockRejectedValue(new ErroComando('APROVACAO_NECESSARIA'))
+    const A = criarControleComando('caixa.movimentar', deps({ enviar: rejeita(), aprovacao: ponto }))
+    const B = criarControleComando('caixa.movimentar', deps({ enviar: rejeita(), aprovacao: ponto }))
+    const emA = A.enviar({})
+    await Promise.resolve()
+    const emB = B.enviar({})
+    await emA
+    ponto.responder(null)
+    expect(await emB).toBeUndefined()
+    expect(B.estado()).toMatchObject({ enviando: false })
+    expect(B.estado().erro?.codigo).toBe('APROVACAO_NECESSARIA')
+  })
+
+  test('rede -> APROVACAO_NECESSARIA -> aprovado: o id volta a ser o mesmo na retentativa e muda com a aprovacao', async () => {
+    const enviar = vi
+      .fn()
+      .mockRejectedValueOnce(new ErroComando('FALHA_DE_REDE'))
+      .mockRejectedValueOnce(new ErroComando('APROVACAO_NECESSARIA'))
+      .mockResolvedValueOnce({ ok: 1 })
+    const c = criarControleComando('caixa.movimentar', deps({ enviar, aprovacao: pontoFalso(() => APROVACAO).ponto }))
+    await c.enviar({ v: 1 }) // falha de rede
+    expect(await c.enviar({ v: 1 })).toEqual({ ok: 1 }) // retentativa -> pede aprovacao -> aprovado
+    const [primeira, retentativa, aprovada] = enviar.mock.calls.map((x) => x[3] as string)
+    expect(retentativa).toBe(primeira)
+    expect(aprovada).not.toBe(retentativa)
+    expect(enviar.mock.calls[2]![2]).toEqual(APROVACAO)
+  })
+
+  test('aprovadorInicial: mantido depois de PIN errado, zerado quando o dialogo fecha', () => {
+    const aberturas: Array<PedidoAprovacao | null> = []
+    const ponto = criarPontoDeAprovacao((p) => aberturas.push(p))
+    ponto.pedir(null)
+    expect(aberturas.at(-1)!.aprovadorInicial).toBeNull()
+    ponto.responder({ aprovadorId: 'g2', pin: '1234' })
+    const segunda = ponto.pedir('PIN incorreto.')
+    expect(aberturas.at(-1)!.aprovadorInicial).toBe('g2')
+    segunda.fechar()
+    ponto.pedir(null)
+    expect(aberturas.at(-1)!.aprovadorInicial).toBeNull()
   })
 
   test('fechar do dono resolve a pendente com null (nada fica preso)', async () => {
