@@ -1,0 +1,59 @@
+import { ErroNegocio, type DadosDe } from '@gestor/contratos'
+import type { Contexto, Manipulador } from './contexto.js'
+import { esperadoPorForma } from './caixa-saldo.js'
+
+/**
+ * Turno aberto do ator, com a linha travada (`for update`): e a ultima trava da ordem
+ * estadia -> suite(s) -> turno. Lanca SEM_TURNO_ABERTO.
+ */
+export async function turnoAbertoDoAtor(ctx: Contexto): Promise<{ id: string; fundoTrocoCentavos: number }> {
+  const [t] = await ctx.tx`select id, fundo_troco_centavos from turnos
+    where motel_id = ${ctx.motelId} and operador_id = ${ctx.usuarioId} and status = 'aberto' for update`
+  if (!t) throw new ErroNegocio('SEM_TURNO_ABERTO')
+  return { id: t.id as string, fundoTrocoCentavos: t.fundo_troco_centavos as number }
+}
+
+export const abrirTurno: Manipulador<DadosDe<'turno.abrir'>> = async (ctx, dados) => {
+  // a unicidade (um aberto por operador) e do indice parcial; o pipeline o traduz em TURNO_JA_ABERTO
+  const [t] = await ctx.tx`insert into turnos (motel_id, operador_id, fundo_troco_centavos, aberto_em, criado_em)
+    values (${ctx.motelId}, ${ctx.usuarioId}, ${dados.fundoTrocoCentavos}, ${ctx.agora.toISOString()}, ${ctx.agora.toISOString()})
+    returning id`
+  const turnoId = t!.id as string
+  await ctx.registrarEvento({
+    tipo: 'turno.aberto',
+    entidadeTipo: 'turno',
+    entidadeId: turnoId,
+    payload: { fundoTrocoCentavos: dados.fundoTrocoCentavos },
+  })
+  return { turnoId }
+}
+
+export const movimentarCaixa: Manipulador<DadosDe<'caixa.movimentar'>> = async (ctx, dados) => {
+  const { tx } = ctx
+  if (dados.tipo !== 'suprimento') {
+    const [motivo] = dados.motivoId
+      ? await tx`select tipo from motivos where id = ${dados.motivoId} and motel_id = ${ctx.motelId} and ativo`
+      : []
+    if (!motivo || motivo.tipo !== dados.tipo) throw new ErroNegocio('MOTIVO_INVALIDO')
+  }
+  const turno = await turnoAbertoDoAtor(ctx)
+  if (dados.tipo !== 'suprimento') {
+    const { dinheiro } = await esperadoPorForma(tx, turno.id)
+    if (dados.valorCentavos > dinheiro) throw new ErroNegocio('SALDO_INSUFICIENTE')
+  }
+  // atalho: aprovado_por fica nulo ate a Task 7 expor o aprovador verificado; ctx.aprovadorId ja e o campo certo
+  await tx`insert into movimentos_caixa
+    (id, motel_id, turno_id, tipo, valor_centavos, motivo_id, observacao, criado_por, aprovado_por, criado_em)
+    values (${dados.id}, ${ctx.motelId}, ${turno.id}, ${dados.tipo}, ${dados.valorCentavos}, ${dados.motivoId ?? null},
+            ${dados.observacao ?? null}, ${ctx.usuarioId}, ${ctx.aprovadorId}, ${ctx.agora.toISOString()})`
+  await ctx.registrarEvento({
+    tipo: 'caixa.movimentado',
+    entidadeTipo: 'movimento_caixa',
+    entidadeId: dados.id,
+    payload: { tipo: dados.tipo, valorCentavos: dados.valorCentavos, motivoId: dados.motivoId ?? null, turnoId: turno.id },
+  })
+  const [motel] = await tx`select fechamento_cego from moteis where id = ${ctx.motelId}`
+  if (motel?.fechamento_cego) return { movimentoId: dados.id }
+  const { dinheiro } = await esperadoPorForma(tx, turno.id)
+  return { movimentoId: dados.id, dinheiroEsperadoCentavos: dinheiro }
+}
