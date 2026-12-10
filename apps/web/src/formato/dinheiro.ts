@@ -2,9 +2,10 @@
 
 const TETO_CENTAVOS = 100_000_000
 
-const SEMPRE_CENTAVOS = /^\d+(\.\d{3})*(,\d{1,2})?$/
+// Primeiro grupo de 1 a 3 dígitos quando há pontos de milhar; depois, grupos de 3.
+const FORMATO_LEITURA = /^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/
 
-function dígito(caractere: string): number {
+function digito(caractere: string): number {
   return caractere.charCodeAt(0) - 48
 }
 
@@ -24,23 +25,39 @@ export function formatarCentavos(n: number): string {
   return `${sinal}R$ ${grupos.join('.')},${parteCentavos}`
 }
 
-// Aceita "1.234,56", "12", "12,5", "R$ 0,05". Devolve null para o resto.
+// Aceita "1.234,56", "12", "12,5", "R$ 0,05". Devolve null para o resto e para valores acima do teto.
 export function lerCentavos(texto: string): number | null {
   const semPrefixo = texto.trim().replace(/^R\$\s*/, '')
-  if (!SEMPRE_CENTAVOS.test(semPrefixo)) return null
+  if (!FORMATO_LEITURA.test(semPrefixo)) return null
   const [inteiro = '', decimal = ''] = semPrefixo.split(',')
   let reais = 0
   for (const caractere of inteiro.replace(/\./g, '')) {
-    reais = reais * 10 + dígito(caractere)
+    reais = reais * 10 + digito(caractere)
   }
   const centavos = decimal.padEnd(2, '0')
-  return reais * 100 + dígito(centavos.charAt(0)) * 10 + dígito(centavos.charAt(1))
+  const total = reais * 100 + digito(centavos.charAt(0)) * 10 + digito(centavos.charAt(1))
+  return total > TETO_CENTAVOS ? null : total
 }
 
 // Dígito entra pela direita; Backspace tira o último; outras teclas não mudam o valor.
 export function digitarCentavos(atual: number, tecla: string): number {
   if (tecla === 'Backspace') return Math.floor(atual / 10)
   if (!/^\d$/.test(tecla)) return atual
-  const novo = atual * 10 + dígito(tecla)
+  const novo = atual * 10 + digito(tecla)
   return novo > TETO_CENTAVOS ? atual : novo
+}
+
+// Traduz uma entrada nativa (InputEvent.inputType + data) para o novo valor em centavos.
+export function aplicarEntrada(atual: number, inputType: string, data: string | null): number {
+  if (inputType === 'insertText' && data !== null) {
+    let novo = atual
+    for (const caractere of data) novo = digitarCentavos(novo, caractere)
+    return novo
+  }
+  if (inputType === 'deleteContentBackward') return digitarCentavos(atual, 'Backspace')
+  if (inputType === 'insertFromPaste' && data !== null) {
+    const lido = lerCentavos(data)
+    return lido ?? atual
+  }
+  return atual
 }
