@@ -53,7 +53,7 @@ export function criarEnviarComando(deps: DependenciasEnvio) {
     try {
       corpo = await resposta.json()
     } catch {
-      throw new ErroComando('ERRO_INTERNO')
+      throw new ErroComando('FALHA_DE_REDE')
     }
     if (resposta.ok && corpo.ok) return corpo.resultado as T
     throw new ErroComando(corpo.erro?.codigo ?? 'ERRO_INTERNO', corpo.erro?.detalhes)

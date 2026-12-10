@@ -1,5 +1,6 @@
+import { CODIGOS_ERRO } from '@gestor/contratos'
 import { describe, expect, it } from 'vitest'
-import { mensagemDeErro } from '../../src/comandos/mensagens.js'
+import { CODIGOS_CLIENTE, mensagemDeErro } from '../../src/comandos/mensagens.js'
 
 describe('mensagemDeErro', () => {
   it('traduz codigo conhecido', () => {
@@ -10,5 +11,14 @@ describe('mensagemDeErro', () => {
   })
   it('codigo sem mapa mostra o codigo', () => {
     expect(mensagemDeErro('CODIGO_NOVO')).toBe('Não foi possível concluir (CODIGO_NOVO)')
+    expect(mensagemDeErro('XYZ')).toBe('Não foi possível concluir (XYZ)')
+  })
+  it.each([...CODIGOS_ERRO, ...CODIGOS_CLIENTE])('%s tem texto para o operador, sem o codigo', (c) => {
+    const texto = mensagemDeErro(c)
+    expect(texto.trim()).not.toBe('')
+    expect(texto).not.toContain(c)
+  })
+  it('codigos de cliente nao entram em CODIGOS_ERRO', () => {
+    for (const c of CODIGOS_CLIENTE) expect((CODIGOS_ERRO as readonly string[]).includes(c)).toBe(false)
   })
 })

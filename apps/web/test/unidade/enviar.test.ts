@@ -55,6 +55,17 @@ describe('enviarComando', () => {
     expect(e.codigo).toBe('FALHA_DE_REDE')
   })
 
+  test('resposta que nao e JSON vira FALHA_DE_REDE', async () => {
+    const enviar = criarEnviarComando({
+      fetch: async () => new Response('<html>bad gateway</html>', { status: 502 }),
+      obterToken: async () => 't',
+      obterMotelId: () => 'm',
+      obterDispositivoId: () => 'd',
+    })
+    const e = (await enviar('motel.configurar', {}).catch((x: unknown) => x)) as ErroComando
+    expect(e.codigo).toBe('FALHA_DE_REDE')
+  })
+
   test('duas chamadas geram ids diferentes', async () => {
     const { fetch, enviar } = montar({ status: 200, corpo: { ok: true, resultado: {} } })
     await enviar('motel.configurar', { nome: 'A' })
