@@ -7,6 +7,7 @@ import { ajustar, corrigirEntrada, prorrogar, solicitarConta } from './estadia-c
 import { cancelarEstadia, trocarSuite } from './estadia-cancelar-trocar.js'
 import { encerrarEstadia } from './estadia-encerrar.js'
 import { alterarPessoas, estornarConsumo, lancarConsumo } from './estadia-consumo.js'
+import { bloquearSuite, concluirLimpeza, iniciarLimpeza, liberarSuite } from './suite.js'
 import { configurarMotel } from './motel.js'
 import { publicarTabela, salvarRascunho } from './tabela.js'
 import { abrirTurno, movimentarCaixa } from './turno.js'
@@ -39,4 +40,8 @@ export const manipuladores: Partial<Record<TipoComando, Manipulador<any>>> = {
   'estadia.encerrar': encerrarEstadia,
   'estadia.cancelar': cancelarEstadia,
   'estadia.trocar_suite': trocarSuite,
+  'suite.iniciar_limpeza': iniciarLimpeza,
+  'suite.concluir_limpeza': concluirLimpeza,
+  'suite.bloquear': bloquearSuite,
+  'suite.liberar': liberarSuite,
 }
