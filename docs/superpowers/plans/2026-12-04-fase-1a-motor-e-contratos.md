@@ -264,7 +264,7 @@ export function somarConta(p: ParcelasConta): TotaisConta
 
 Única implementação da regra do passo 4 de `estadia.encerrar` (§5). A API (valor oficial) e a tela (prévia) chamam **esta** função; divergência entre as duas vira `TOTAL_DIVERGENTE` sem motivo, por isso ela existe uma vez só.
 
-- [ ] **Step 1: Teste que falha.**
+- [x] **Step 1: Teste que falha.**
 
 | hospedagem | consumos | ajustes | hospedagem | consumo | ajustes | total |
 |---|---|---|---|---|---|---|
@@ -275,6 +275,6 @@ export function somarConta(p: ParcelasConta): TotaisConta
 | 6000 | [1500, 800] | desconto 99999 | 6000 | 2300 | −8300 | 0 |
 | 0 | [] | [] | 0 | 0 | 0 | 0 |
 
-- [ ] **Step 2:** `npm run test:unidade` → FAIL. Implementar. → PASS.
-- [ ] **Step 3:** `npm run lint`, `npm run typecheck`, `npm test` → tudo verde.
-- [ ] **Step 4: Commit** `feat(contratos): composicao do total da conta`. Push.
+- [x] **Step 2:** `npm run test:unidade` → FAIL. Implementar. → PASS.
+- [x] **Step 3:** `npm run lint`, `npm run typecheck`, `npm test` → tudo verde.
+- [x] **Step 4: Commit** `feat(contratos): composicao do total da conta`. Push.
