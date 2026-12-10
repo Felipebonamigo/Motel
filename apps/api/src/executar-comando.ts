@@ -71,8 +71,6 @@ export async function executarComando(envelopeBruto: unknown, token: string | un
     const envelope = env.data
     const esquema = ESQUEMAS_DADOS[envelope.tipo]
     const manipulador = (meta.manipuladores ?? {})[envelope.tipo] ?? manipuladoresPadrao[envelope.tipo]
-    // atalho: catalogo completo, manipuladores chegando aos poucos (Fase 1B); tipo sem os dois e entrada invalida
-    if (!esquema || !manipulador) return erro(400, 'ENTRADA_INVALIDA', { detalhes: 'tipo de comando ainda nao suportado' })
     const dados = esquema.safeParse(envelope.dados)
     if (!dados.success) return erro(400, 'ENTRADA_INVALIDA', { detalhes: dados.error.issues })
     motelId = envelope.motelId

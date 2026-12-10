@@ -55,7 +55,7 @@ const ESQUEMAS = {
   'suite.liberar': DadosSuiteLiberar,
 } satisfies Record<TipoComando, z.ZodType>
 
-// Partial ate a Fase 1B (Task 17) devolver a exigencia de completude: tipo sem schema vira 400.
-export const ESQUEMAS_DADOS: Partial<Record<TipoComando, z.ZodType>> = ESQUEMAS
+// Record completo: tipo de comando sem schema nao compila.
+export const ESQUEMAS_DADOS: Record<TipoComando, z.ZodType> = ESQUEMAS
 
 export type DadosDe<T extends TipoComando> = z.infer<(typeof ESQUEMAS)[T]>
