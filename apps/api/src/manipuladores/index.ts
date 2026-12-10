@@ -10,7 +10,7 @@ import { alterarPessoas, estornarConsumo, lancarConsumo } from './estadia-consum
 import { bloquearSuite, concluirLimpeza, iniciarLimpeza, liberarSuite } from './suite.js'
 import { configurarMotel } from './motel.js'
 import { publicarTabela, salvarRascunho } from './tabela.js'
-import { abrirTurno, movimentarCaixa } from './turno.js'
+import { abrirTurno, fecharTurno, movimentarCaixa } from './turno.js'
 
 export type { Contexto, Manipulador } from './contexto.js'
 
@@ -28,6 +28,7 @@ export const manipuladores: Partial<Record<TipoComando, Manipulador<any>>> = {
   'tabela.salvar_rascunho': salvarRascunho,
   'tabela.publicar': publicarTabela,
   'turno.abrir': abrirTurno,
+  'turno.fechar': fecharTurno,
   'caixa.movimentar': movimentarCaixa,
   'estadia.abrir': abrirEstadia,
   'estadia.lancar_consumo': lancarConsumo,

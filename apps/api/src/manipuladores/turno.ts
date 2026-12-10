@@ -1,6 +1,6 @@
 import { ErroNegocio, type DadosDe } from '@gestor/contratos'
 import type { Contexto, Manipulador } from './contexto.js'
-import { esperadoPorForma } from './caixa-saldo.js'
+import { esperadoPorForma, type EsperadoPorForma } from './caixa-saldo.js'
 
 /**
  * Turno aberto do ator, com a linha travada (`for update`): e a ultima trava da ordem
@@ -55,4 +55,21 @@ export const movimentarCaixa: Manipulador<DadosDe<'caixa.movimentar'>> = async (
   if (motel?.fechamento_cego) return { movimentoId: dados.id }
   const { dinheiro } = await esperadoPorForma(tx, turno.id)
   return { movimentoId: dados.id, dinheiroEsperadoCentavos: dinheiro }
+}
+
+export const fecharTurno: Manipulador<DadosDe<'turno.fechar'>> = async (ctx, dados) => {
+  const turno = await turnoAbertoDoAtor(ctx)
+  const esperado = await esperadoPorForma(ctx.tx, turno.id)
+  const soma = (v: EsperadoPorForma) => v.dinheiro + v.pix + v.debito + v.credito
+  const diferencaCentavos = soma(dados.declarado) - soma(esperado)
+  await ctx.tx`update turnos set status = 'fechado', fechado_em = ${ctx.agora.toISOString()},
+    declarado = ${ctx.tx.json(dados.declarado)}, esperado = ${ctx.tx.json({ ...esperado })}, diferenca_centavos = ${diferencaCentavos}
+    where id = ${turno.id}`
+  await ctx.registrarEvento({
+    tipo: 'turno.fechado',
+    entidadeTipo: 'turno',
+    entidadeId: turno.id,
+    payload: { declarado: dados.declarado, esperado, diferencaCentavos },
+  })
+  return { turnoId: turno.id, esperado, diferencaCentavos }
 }

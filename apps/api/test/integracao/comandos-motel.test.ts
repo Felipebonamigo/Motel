@@ -176,14 +176,6 @@ describe('revisao das Tasks 4 e 5', () => {
     expect(await eventosDe(env.id)).toHaveLength(0)
   })
 
-  test('comando do catalogo ainda sem manipulador: 400 ENTRADA_INVALIDA, sem tocar o banco', async () => {
-    const env = { ...envelope(A.id, {}), tipo: 'turno.fechar', dados: { declarado: { dinheiro: 0, pix: 0, debito: 0, credito: 0 } } }
-    const r = await enviar(env, await token(donoA))
-    expect(r.status).toBe(400)
-    expect((r.corpo.erro as { codigo: string }).codigo).toBe('ENTRADA_INVALIDA')
-    expect(await eventosDe(env.id)).toHaveLength(0)
-  })
-
   test('x-forwarded-for invalido nao apaga o registro de acesso', async () => {
     const marca = randomUUID()
     const r = await enviar(envelope(A.id, { nome: 'x' }), undefined, { 'x-forwarded-for': 'nao-e-ip', 'user-agent': marca })
