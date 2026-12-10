@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@gestor/contratos": "*",
+    "@gestor/motor-tarifas": "*",
     "@hono/node-server": "2.1.11",
     "@supabase/supabase-js": "2.120.0",
     "hono": "4.13.23",

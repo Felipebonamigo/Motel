@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { executarComando } from './executar-comando.js'
+import { executarComando, type Meta } from './executar-comando.js'
 import { criarLimiteFalhas } from './limite-falhas.js'
 
 export interface OpcoesApp {
@@ -7,6 +7,8 @@ export interface OpcoesApp {
   relogio?: () => Date
   /** Falhas (400/401) aceitas por IP na janela antes de responder 429. Padrao: 30 em 10 minutos. */
   limiteFalhas?: { maximo: number; janelaMs: number }
+  /** So para teste: substitui ou acrescenta manipuladores por tipo. */
+  manipuladores?: Meta['manipuladores']
 }
 
 export function criarApp(opcoes: OpcoesApp = {}): Hono {
@@ -33,7 +35,7 @@ export function criarApp(opcoes: OpcoesApp = {}): Hono {
     }
     const auth = c.req.header('authorization')
     const token = auth?.startsWith('Bearer ') ? auth.slice('Bearer '.length).trim() : undefined
-    const r = await executarComando(corpo, token, { ip, agora })
+    const r = await executarComando(corpo, token, { ip, agora, manipuladores: opcoes.manipuladores })
     if (r.status === 400 || r.status === 401) limite.registrarFalha(ip ?? 'sem-ip', agora)
     return c.json(r.corpo, r.status)
   })

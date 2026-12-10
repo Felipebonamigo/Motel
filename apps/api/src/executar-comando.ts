@@ -8,9 +8,10 @@ import {
   resolverPermissao,
   type Papel,
 } from '@gestor/contratos'
+import { ErroTarifa } from '@gestor/motor-tarifas'
 import { autenticar } from './autenticar.js'
 import { comTenant, registrarAcesso, type Sql } from './banco.js'
-import { manipuladores, type Contexto } from './manipuladores/index.js'
+import { manipuladores as manipuladoresPadrao, type Contexto, type Manipulador } from './manipuladores/index.js'
 
 export interface Resposta {
   status: 200 | 400 | 401 | 403 | 409 | 500
@@ -22,6 +23,16 @@ export interface Meta {
   porta?: number
   /** Instante do comando, capturado uma vez pelo relogio da app. */
   agora: Date
+  /** So para teste: substitui ou acrescenta manipuladores por tipo. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- cada manipulador recebe os dados do schema do seu tipo
+  manipuladores?: Partial<Record<string, Manipulador<any>>>
+}
+
+// Indice unico violado -> codigo de negocio (§2). So estes tres sao regra de negocio; o resto e ERRO_INTERNO.
+const CODIGO_POR_INDICE_UNICO: Record<string, string> = {
+  estadias_uma_aberta_por_suite: 'SUITE_OCUPADA',
+  turnos_um_aberto_por_operador: 'TURNO_JA_ABERTO',
+  tabelas_preco_uma_publicada: 'TABELA_INVALIDA',
 }
 
 function erro(status: Resposta['status'], codigo: string, extra: object = {}): Resposta {
@@ -58,7 +69,7 @@ export async function executarComando(envelopeBruto: unknown, token: string | un
     if (!env.success) return erro(400, 'ENTRADA_INVALIDA', { detalhes: env.error.issues })
     const envelope = env.data
     const esquema = ESQUEMAS_DADOS[envelope.tipo]
-    const manipulador = manipuladores[envelope.tipo]
+    const manipulador = (meta.manipuladores ?? {})[envelope.tipo] ?? manipuladoresPadrao[envelope.tipo]
     // atalho: catalogo completo, manipuladores chegando aos poucos (Fase 1B); tipo sem os dois e entrada invalida
     if (!esquema || !manipulador) return erro(400, 'ENTRADA_INVALIDA', { detalhes: 'tipo de comando ainda nao suportado' })
     const dados = esquema.safeParse(envelope.dados)
@@ -116,7 +127,12 @@ export async function executarComando(envelopeBruto: unknown, token: string | un
     } catch (e) {
       if (e instanceof Resposta409ou403) return e.resposta
       if (e instanceof ErroPermissao) return erro(403, e.codigo)
-      if (e instanceof ErroNegocio) return erro(409, e.codigo)
+      if (e instanceof ErroNegocio) return erro(409, e.codigo, e.detalhes === undefined ? {} : { detalhes: e.detalhes })
+      if (e instanceof ErroTarifa) return erro(409, e.codigo)
+      const indice = (e as { code?: string; constraint_name?: string } | null)?.constraint_name
+      if ((e as { code?: string } | null)?.code === '23505' && indice && indice in CODIGO_POR_INDICE_UNICO) {
+        return erro(409, CODIGO_POR_INDICE_UNICO[indice]!)
+      }
       // id de comando ja usado em outro motel (a RLS esconde a linha da busca de idempotencia) ou corrida
       // entre dois envios iguais: a chave primaria de `comandos` recusa e tudo e desfeito.
       if (violouUnico(e, 'comandos_pkey')) return erro(409, 'ID_REUTILIZADO')
