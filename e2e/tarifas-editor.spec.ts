@@ -38,6 +38,14 @@ test('dono edita o rascunho: preço da linha, pessoa extra da Luxo, faixas legí
   await page.keyboard.type('3500')
   await expect(luxo.getByLabel('Pessoa extra', { exact: true })).toHaveValue('R$ 35,00')
 
+  // pessoas incluídas da Luxo: 2 -> 3 (campo de texto; vazio bloqueia o salvamento)
+  const incluidas = luxo.getByLabel('Pessoas incluídas')
+  await incluidas.fill('')
+  await expect(luxo.getByText('Confira este campo.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Salvar rascunho' })).toBeDisabled()
+  await incluidas.fill('3')
+  await expect(luxo.getByText('Confira este campo.')).toHaveCount(0)
+
   await page.getByRole('button', { name: 'Salvar rascunho' }).click()
   await expect(page.getByText('Alterações não salvas')).toHaveCount(0)
 
@@ -48,6 +56,8 @@ test('dono edita o rascunho: preço da linha, pessoa extra da Luxo, faixas legí
   await expect(page.getByRole('region', { name: 'Luxo' }).getByLabel('Pessoa extra', { exact: true })).toHaveValue(
     'R$ 35,00',
   )
+
+  await expect(page.getByRole('region', { name: 'Luxo' }).getByLabel('Pessoas incluídas')).toHaveValue('3')
 
   // pernoite: sete faixas legíveis
   const pernoite = page.getByRole('listitem').filter({ hasText: 'Standard Pernoite' })

@@ -1,5 +1,5 @@
 import type { ConteudoTabela } from '@gestor/contratos'
-import { useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -33,7 +33,7 @@ import {
   type LinhaDaTabela,
 } from './rascunho.js'
 import { rotuloDaLinha, rotulosDasLinhas } from './rotulo.js'
-import { avisosDoConteudo } from './validacao.js'
+import { avisosDoConteudo, lerInteiro } from './validacao.js'
 
 type Categoria = ConteudoTabela['categorias'][number]
 const AVISO_SAIR = 'Há alterações não salvas. Sair mesmo assim?'
@@ -109,7 +109,7 @@ export function Editor() {
           >
             {vigente ? 'Editar tabela' : 'Criar tabela'}
           </BotaoComando>
-          <Avisos avisos={avisosCriar} />
+          <Avisos avisos={avisosCriar} titulo="A tabela publicada está num formato antigo e não pode ser copiada. Avise o suporte." />
           {criar.erro && (
             <p role="alert" className="text-sm text-vermelho">
               {mensagemDeErro(criar.erro.codigo)}
@@ -149,6 +149,16 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
   const [conteudo, setConteudo] = useState<ConteudoTabela>(() => novoRascunhoDe(rascunho.conteudo))
   const [salvo, setSalvo] = useState(() => JSON.stringify(rascunho.conteudo))
   const [avisos, setAvisos] = useState<string[]>([])
+  const [camposRuins, setCamposRuins] = useState<ReadonlySet<string>>(new Set())
+  const validar = useCallback((id: string, valido: boolean) => {
+    setCamposRuins((atual) => {
+      if (atual.has(id) === !valido) return atual
+      const novo = new Set(atual)
+      if (valido) novo.delete(id)
+      else novo.add(id)
+      return novo
+    })
+  }, [])
   const sujo = JSON.stringify(conteudo) !== salvo
   const gravar = useComando('tabela.salvar_rascunho')
   const [linhaAberta, setLinhaAberta] = useState<{ linha: LinhaDaTabela; nova: boolean; chave: string } | null>(null)
@@ -217,11 +227,16 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
             type="button"
             className="min-h-11"
             enviando={gravar.enviando}
-            disabled={!sujo}
+            disabled={!sujo || camposRuins.size > 0}
             onClick={() => void salvar()}
           >
             Salvar rascunho
           </BotaoComando>
+          {camposRuins.size > 0 && (
+            <p role="status" className="text-sm text-vermelho">
+              Corrija os campos marcados para salvar.
+            </p>
+          )}
           {sujo && (
             <p role="status" className="text-sm text-muted-foreground">
               Alterações não salvas
@@ -247,6 +262,7 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
           aoMudar={(p) => mudarCategoria(cat.id, p)}
           aoEditar={(linha) => setLinhaAberta({ linha, nova: false, chave: crypto.randomUUID() })}
           aoRemover={setRemovendo}
+          aoValidar={validar}
           aoNova={() => setLinhaAberta({ linha: LINHA_NOVA(cat.id), nova: true, chave: crypto.randomUUID() })}
         />
       ))}
@@ -337,11 +353,11 @@ function EditorDoRascunho({ rascunho, fuso }: { rascunho: TabelaPreco; fuso: str
   )
 }
 
-function Avisos({ avisos }: { avisos: string[] }) {
+function Avisos({ avisos, titulo = 'Não foi possível salvar. Corrija:' }: { avisos: string[]; titulo?: string }) {
   if (avisos.length === 0) return null
   return (
     <div role="alert" className="text-sm text-vermelho">
-      <p>Não foi possível salvar. Corrija:</p>
+      <p>{titulo}</p>
       <ul className="list-disc pl-5">
         {avisos.map((a) => (
           <li key={a}>{a}</li>
@@ -351,10 +367,26 @@ function Avisos({ avisos }: { avisos: string[] }) {
   )
 }
 
-/** Inteiro digitado: guarda o texto; so propaga quando e numero (vazio nao vira 0 durante a digitacao). */
-function CampoInteiro({ id, valor, max, aoMudar }: { id: string; valor: number; max: number; aoMudar: (n: number) => void }) {
+/** Inteiro digitado: guarda o texto; so propaga quando e numero (vazio nao vira 0) e avisa a validade a quem salva. */
+function CampoInteiro({
+  id,
+  valor,
+  max,
+  aoMudar,
+  aoValidar,
+}: {
+  id: string
+  valor: number
+  max: number
+  aoMudar: (n: number) => void
+  aoValidar: (id: string, valido: boolean) => void
+}) {
   const [texto, setTexto] = useState(String(valor))
-  const valido = /^d+$/.test(texto) && Number(texto) <= max
+  const valido = lerInteiro(texto, max) !== null
+  useEffect(() => {
+    aoValidar(id, valido)
+    return () => aoValidar(id, true)
+  }, [id, valido, aoValidar])
   return (
     <>
       <Input
@@ -365,7 +397,8 @@ function CampoInteiro({ id, valor, max, aoMudar }: { id: string; valor: number; 
         value={texto}
         onChange={(e) => {
           setTexto(e.target.value)
-          if (/^d+$/.test(e.target.value) && Number(e.target.value) <= max) aoMudar(Number(e.target.value))
+          const n = lerInteiro(e.target.value, max)
+          if (n !== null) aoMudar(n)
         }}
       />
       {!valido && <p className="text-sm text-vermelho">Confira este campo.</p>}
@@ -381,6 +414,7 @@ function CategoriaBloco({
   aoEditar,
   aoRemover,
   aoNova,
+  aoValidar,
 }: {
   categoria: Categoria
   linhas: LinhaDaTabela[]
@@ -389,6 +423,7 @@ function CategoriaBloco({
   aoEditar: (l: LinhaDaTabela) => void
   aoRemover: (l: LinhaDaTabela) => void
   aoNova: () => void
+  aoValidar: (id: string, valido: boolean) => void
 }) {
   const base = useId()
   const extra = categoria.pessoaExtra
@@ -401,7 +436,7 @@ function CategoriaBloco({
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="grid gap-1.5">
           <Label htmlFor={`${base}-inclu`}>Pessoas incluídas</Label>
-          <CampoInteiro id={`${base}-inclu`} valor={categoria.pessoasIncluidas} max={99} aoMudar={(n) => aoMudar({ pessoasIncluidas: n })} />
+          <CampoInteiro id={`${base}-inclu`} valor={categoria.pessoasIncluidas} max={99} aoMudar={(n) => aoMudar({ pessoasIncluidas: n })} aoValidar={aoValidar} />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor={`${base}-tipo`}>Pessoa extra cobra</Label>
@@ -435,6 +470,7 @@ function CategoriaBloco({
               valor={extra.percentual}
               max={9999}
               aoMudar={(n) => aoMudar({ pessoaExtra: { tipo: 'percentual', percentual: n } })}
+              aoValidar={aoValidar}
             />
           </div>
         )}

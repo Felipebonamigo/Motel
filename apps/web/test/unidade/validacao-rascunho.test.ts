@@ -1,6 +1,6 @@
 import type { ConteudoTabela } from '@gestor/contratos'
 import { describe, expect, it } from 'vitest'
-import { avisosDoConteudo } from '../../src/telas/tarifas/validacao.js'
+import { avisosDoConteudo, lerInteiro } from '../../src/telas/tarifas/validacao.js'
 
 const valido = (): ConteudoTabela => ({
   datasEspeciais: [{ nome: 'Feriado', inicio: '2026-12-08T03:00:00.000Z', fim: '2026-12-09T03:00:00.000Z', tratarComoDiaSemana: 6 }],
@@ -43,4 +43,37 @@ describe('avisosDoConteudo', () => {
     c.linhas[0]!.fracaoMin = Number.NaN
     expect(avisosDoConteudo(c).join(' ')).not.toMatch(/expected|Invalid|received/i)
   })
+})
+
+describe('avisosDoConteudo: formas estranhas', () => {
+  it('conteúdo que nem é objeto (path vazio)', () => {
+    expect(avisosDoConteudo(null as unknown as ConteudoTabela)).toEqual(['Tabela: há itens demais ou o conteúdo está incompleto.'])
+  })
+  it('chave extra na linha', () => {
+    const c = valido()
+    ;(c.linhas[0] as Record<string, unknown>).nome = 'x'
+    expect(avisosDoConteudo(c)).toEqual(['Linha Luxo 3h: formato inválido.'])
+  })
+  it('itens demais', () => {
+    const c = valido()
+    c.datasEspeciais = Array.from({ length: 101 }, () => c.datasEspeciais[0]!)
+    expect(avisosDoConteudo(c)).toEqual(['Tabela: há itens demais ou o conteúdo está incompleto.'])
+  })
+  it('linha malformada não derruba os avisos', () => {
+    const c = valido()
+    c.linhas = [null as never]
+    expect(avisosDoConteudo(c).length).toBeGreaterThan(0)
+  })
+})
+
+describe('lerInteiro', () => {
+  it.each([
+    ['3', 99, 3],
+    ['0', 99, 0],
+    ['', 99, null],
+    ['a', 99, null],
+    ['-1', 99, null],
+    ['1.5', 99, null],
+    ['100', 99, null],
+  ])('%j (max %i) -> %j', (texto, max, esperado) => expect(lerInteiro(texto, max)).toBe(esperado))
 })
