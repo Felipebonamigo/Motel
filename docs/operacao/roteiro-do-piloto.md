@@ -66,6 +66,8 @@ Isto é **contingência**. O sistema só registra comandos (entrada, consumo, re
 com internet. Sem ela a tela mostra "Sem conexão", continua exibindo o que já estava carregado e
 desliga os botões de ação.
 
+**Não recarregue a página nem feche e reabra o aplicativo sem internet:** a tela perde o que estava carregado e só volta com a conexão. Espere a internet voltar antes de atualizar.
+
 1. Ligue o **roteador 4G** reserva (ou o compartilhamento de internet do celular). Em geral isso
    resolve em poucos minutos.
 2. Enquanto não voltar, **anote no papel**: suíte, hora real de entrada, hora real de saída, consumo,
@@ -75,7 +77,7 @@ desliga os botões de ação.
    Para a recepção, isso pode pedir o PIN do gerente.
 4. **Saída que aconteceu sem internet:** receba do cliente pelo valor anotado no papel. Quando a
    internet voltar, encerre a estadia no sistema. Como o sistema calcula a conta até a hora em que
-   você encerra, ela sairá maior que o valor realmente cobrado. Antes de receber, lance um
+   você encerra, ela sairá maior que o valor realmente cobrado. Antes de receber, toque em **Pedir conta**, depois em **Desconto ou acréscimo** e lance um
    **desconto** com o motivo adequado (pede o PIN do gerente) até igualar ao valor cobrado, e só
    então use **Receber e encerrar**. Deixe anotados no papel a hora real de saída e o valor cobrado,
    para o gerente conferir depois.

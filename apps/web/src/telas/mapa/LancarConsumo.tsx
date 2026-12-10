@@ -18,12 +18,26 @@ import {
   type ItemDoCarrinho,
 } from './consumo.js'
 
-function CampoQuantidade({ rotulo, valor, aoMudar }: { rotulo: string; valor: number; aoMudar: (q: number) => void }) {
+const AVISO_INCERTO =
+  'Pode já ter entrado. Confira a conta antes de lançar de novo; para repetir igual, use Confirmar consumo, ou remova o item.'
+
+function CampoQuantidade({
+  rotulo,
+  valor,
+  aoMudar,
+  travado = false,
+}: {
+  rotulo: string
+  valor: number
+  aoMudar: (q: number) => void
+  travado?: boolean
+}) {
   const [texto, setTexto] = useState(String(valor))
   useEffect(() => setTexto(String(valor)), [valor])
   return (
     <Input
       aria-label={rotulo}
+      disabled={travado}
       inputMode="numeric"
       className="h-11 w-16 text-center"
       value={texto}
@@ -53,8 +67,15 @@ export function LancarConsumo({
   const [parcial, setParcial] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [lancando, setLancando] = useState(false)
+  // Item que caiu em FALHA_DE_REDE: o servidor pode ter gravado. Só reenvia igual (mesmo id) ou sai do carrinho.
+  const [incertoId, setIncertoId] = useState<string | null>(null)
+  const [travados, setTravados] = useState<ReadonlySet<string>>(new Set())
   const trava = useRef(false)
   const { enviar, erro, limpar } = useComando('estadia.lancar_consumo')
+
+  useEffect(() => {
+    if (incertoId && erro?.codigo === 'FALHA_DE_REDE') setTravados((t) => new Set(t).add(incertoId))
+  }, [incertoId, erro])
 
   if (produtos.isError) return <ErroDeLeitura texto="Não foi possível ler os produtos." aoTentar={() => void produtos.refetch()} />
   if (produtos.isPending) return <Carregando />
@@ -62,6 +83,7 @@ export function LancarConsumo({
   const porId = new Map(lista.map((p) => [p.id, p]))
   const grupos = agruparPorGrupo(filtrarProdutos(lista, busca))
 
+  const incerto = carrinho.some((i) => travados.has(i.id))
   const mudou = () => {
     limpar()
     setParcial(null)
@@ -86,6 +108,7 @@ export function LancarConsumo({
       if (!r.falhou) return aoFechar()
       // o que entrou sai do carrinho: reenviar só o que falta (o id de cada linha não muda)
       setCarrinho(r.faltam)
+      setIncertoId(r.falhou.id)
       setParcial(
         `${r.entraram.length > 0 ? `Entraram: ${r.entraram.map(nome).join(', ')}. ` : 'Nada entrou. '}Não entrou: ${nome(r.falhou)}.`,
       )
@@ -142,6 +165,7 @@ export function LancarConsumo({
                   <CampoQuantidade
                     rotulo={`Quantidade de ${nome}`}
                     valor={i.quantidade}
+                    travado={travados.has(i.id)}
                     aoMudar={(q) => {
                       mudou()
                       setCarrinho((c) => definirQuantidade(c, i.id, q))
@@ -165,9 +189,9 @@ export function LancarConsumo({
           })}
         </ul>
       )}
-      {(parcial || aviso || erro) && (
+      {(parcial || aviso || erro || incerto) && (
         <p role="alert" className="text-sm text-vermelho">
-          {[parcial, aviso, erro && mensagemDeErro(erro.codigo)].filter(Boolean).join(' ')}
+          {[parcial, aviso, erro && mensagemDeErro(erro.codigo), incerto && AVISO_INCERTO].filter(Boolean).join(' ')}
         </p>
       )}
       <div className="flex gap-2">
