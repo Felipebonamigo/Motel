@@ -36,6 +36,13 @@ export interface Encerramento {
   pagamentos: ReadonlyArray<{ forma: FormaPagamento; valorCentavos: number; recebidoCentavos: number }>
 }
 
+/** Resposta de `estadia.encerrar` (`apps/api/src/manipuladores/estadia-encerrar.ts`); o contrato não tipa o resultado. */
+interface RespostaEncerrar {
+  totalCentavos: number
+  trocoCentavos: number
+  calculo: { itens: ItemConta[] }
+}
+
 /** Linha em edição: `recebidoDigitado` 0 em dinheiro quer dizer "valor exato" (ver `recebidoEfetivo`). */
 interface LinhaEditavel {
   id: string
@@ -70,7 +77,7 @@ export function Receber({
   const [confirmado, setConfirmado] = useState(false)
   const [aviso, setAviso] = useState<string | null>(null)
   const [erroTratado, setErroTratado] = useState<unknown>(null)
-  const { enviar, enviando, erro, limpar } = useComando<{ totalCentavos: number; trocoCentavos: number; calculo: { itens: ItemConta[] } }>('estadia.encerrar')
+  const { enviar, enviando, erro, limpar } = useComando<RespostaEncerrar>('estadia.encerrar')
 
   // TOTAL_DIVERGENTE: adota o valor do servidor e exige reconferir (ajuste de estado na renderização, sem efeito)
   const novoTotal = erro !== erroTratado ? totalDivergente(erro) : null

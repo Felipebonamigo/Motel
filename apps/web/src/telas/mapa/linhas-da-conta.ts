@@ -45,3 +45,35 @@ export function linhasDaConta({
     })),
   ]
 }
+
+type EntradaDaConta = Parameters<typeof linhasDaConta>[0]
+
+/**
+ * Linhas do recibo: itens de hospedagem do servidor (`calculo.itens` de `estadia.encerrar`) + consumos e ajustes
+ * relidos depois de encerrar. Se a releitura falhou (`null`) ou as linhas não somam o Total do servidor, os consumos
+ * e ajustes viram uma só linha "Consumos e ajustes" = Total − hospedagem, para o papel sempre somar.
+ */
+export function linhasDoRecibo({
+  itens,
+  rotulos,
+  consumos,
+  ajustes,
+  totalCentavos,
+}: {
+  itens: EntradaDaConta['itens']
+  rotulos: EntradaDaConta['rotulos']
+  consumos: EntradaDaConta['consumos'] | null
+  ajustes: EntradaDaConta['ajustes'] | null
+  totalCentavos: number
+}): LinhaDaConta[] {
+  const soma = (l: readonly LinhaDaConta[]) => l.filter((x) => !x.estornado).reduce((s, x) => s + x.valorCentavos, 0)
+  if (consumos && ajustes) {
+    const completas = linhasDaConta({ itens, rotulos, consumos, ajustes })
+    if (soma(completas) === totalCentavos) return completas
+  }
+  const hospedagem = linhasDaConta({ itens, rotulos, consumos: [], ajustes: [] })
+  return [
+    ...hospedagem,
+    { chave: 'consumos-e-ajustes', rotulo: 'Consumos e ajustes', valorCentavos: totalCentavos - soma(hospedagem), estornado: false },
+  ]
+}

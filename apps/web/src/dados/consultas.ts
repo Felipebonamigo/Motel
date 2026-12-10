@@ -189,3 +189,26 @@ export function useMembros() {
     refetchInterval: RELEITURA_MS,
   })
 }
+
+/**
+ * Consumos e ajustes de uma estadia, lidos agora e sem cache (o recibo precisa do que valeu ao encerrar; encerrada,
+ * essas tabelas não mudam mais). `null` se a leitura falhar: quem chama imprime o agregado.
+ */
+export async function lerContaDaEstadia(
+  motelId: string,
+  estadiaId: string,
+): Promise<{ consumos: Consumo[]; ajustes: Ajuste[] } | null> {
+  try {
+    const [c, a] = await Promise.all([
+      lerDoMotel(obterSupabase(), 'consumos', motelId).eq('estadia_id', estadiaId),
+      lerDoMotel(obterSupabase(), 'ajustes', motelId).eq('estadia_id', estadiaId),
+    ])
+    if (c.error || a.error) return null
+    return {
+      consumos: (c.data ?? []).map((l) => deLinha<Consumo>(l)),
+      ajustes: (a.data ?? []).map((l) => deLinha<Ajuste>(l)),
+    }
+  } catch {
+    return null
+  }
+}

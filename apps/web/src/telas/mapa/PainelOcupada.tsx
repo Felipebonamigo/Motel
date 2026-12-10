@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label'
 import { BotaoComando } from '../../comandos/BotaoComando.js'
 import { mensagemDeErro } from '../../comandos/mensagens.js'
 import { useComando } from '../../comandos/useComando.js'
-import { useAjustes, useConsumos, useTabelaDaEstadia } from '../../dados/consultas.js'
+import { lerContaDaEstadia, useAjustes, useConsumos, useTabelaDaEstadia } from '../../dados/consultas.js'
 import { usePrevia } from '../../dados/previa.js'
 import type { Consumo, Estadia, Motel } from '../../dados/tipos.js'
 import { formatarCentavos } from '../../formato/dinheiro.js'
@@ -23,7 +23,7 @@ import { CorrigirHorario } from './CorrigirHorario.js'
 import { EstornarConsumo } from './EstornarConsumo.js'
 import { derivadosDaEstadia } from './derivados.js'
 import { LancarConsumo } from './LancarConsumo.js'
-import { linhasDaConta, type LinhaDaConta } from './linhas-da-conta.js'
+import { linhasDaConta, linhasDoRecibo, type LinhaDaConta } from './linhas-da-conta.js'
 import { Receber, type Encerramento } from './Receber.js'
 import { TrocarSuite } from './TrocarSuite.js'
 
@@ -117,6 +117,7 @@ export function PainelOcupada({
   aoSair: () => void
 }) {
   const papel = useSessao().papel
+  const motelId = useSessao().motel?.id ?? null
   const [modo, setModo] = useState<Modo>(null)
   const [paraEstornar, setParaEstornar] = useState<Consumo | null>(null)
   const previa = usePrevia(estadia, agora)
@@ -135,6 +136,20 @@ export function PainelOcupada({
   const d = derivadosDaEstadia(estadia, previa.calculo, agora, motel.congelamentoMin)
   const contaPedida = d.contaHaMin !== null
   const fechar = () => setModo(null)
+  // Encerrada a estadia, consumos e ajustes não mudam mais: o recibo usa a releitura, não o que a tela tinha.
+  async function concluirEncerramento(r: Encerramento) {
+    const conta = motelId ? await lerContaDaEstadia(motelId, estadia.id) : null
+    aoEncerrar(
+      r,
+      linhasDoRecibo({
+        itens: r.itens,
+        rotulos,
+        consumos: conta?.consumos ?? null,
+        ajustes: conta?.ajustes ?? null,
+        totalCentavos: r.totalCentavos,
+      }),
+    )
+  }
   const linhasAtuais = linhasDaConta({ itens: previa.calculo.itens, rotulos, consumos, ajustes })
 
   return (
@@ -183,9 +198,7 @@ export function PainelOcupada({
           estadiaId={estadia.id}
           totalVistoCentavos={previa.totais.totalCentavos}
           aoVoltar={fechar}
-          aoEncerrar={(r) =>
-            aoEncerrar(r, linhasDaConta({ itens: r.itens, rotulos, consumos, ajustes }))
-          }
+          aoEncerrar={(r) => void concluirEncerramento(r)}
         />
       )}
       {modo === null && (

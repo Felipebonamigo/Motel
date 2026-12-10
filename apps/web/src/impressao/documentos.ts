@@ -96,19 +96,11 @@ export function montarRecibo(e: {
   trocoCentavos: number
 }): DocumentoImpressao {
   const titulo = 'Recibo'
-  // Consumos e ajustes não vêm na resposta de `estadia.encerrar` (só o calculo da hospedagem e o total): se mudaram
-  // entre a tela e o servidor, uma linha de conferência faz os itens impressos somarem o Total do servidor.
-  const somaItens = e.linhas.filter((l) => !l.estornado).reduce((s, l) => s + l.valorCentavos, 0)
-  const conferencia: LinhaImpressao[] =
-    somaItens === e.totalCentavos
-      ? []
-      : [{ tipo: 'par', esquerda: 'Diferença de conferência', direita: formatarCentavos(e.totalCentavos - somaItens) }]
   return {
     titulo,
     linhas: [
       ...cabecalho(e.motel, titulo, e.agora, e.suiteNome),
       ...itensDaConta(e.linhas),
-      ...conferencia,
       { tipo: 'separador' },
       total(e.totalCentavos),
       { tipo: 'separador' },

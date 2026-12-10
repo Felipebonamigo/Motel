@@ -102,22 +102,7 @@ describe('montarFechamento', () => {
   })
 })
 
-describe('recibo segue o servidor', () => {
-  it('quando a prévia do cliente difere do total do servidor, os itens impressos somam o Total', () => {
-    // prévia congelada no clique somava 16000; o servidor encerrou em 17500
-    const doc = montarRecibo({
-      motel,
-      suiteNome: '201',
-      agora,
-      linhas,
-      totalCentavos: 17500,
-      pagamentos: [{ forma: 'pix', valorCentavos: 17500, recebidoCentavos: 17500 }],
-      trocoCentavos: 0,
-    })
-    expect(doc.linhas).toContainEqual({ tipo: 'par', esquerda: 'Total', direita: 'R$ 175,00', negrito: true })
-    expect(doc.linhas).toContainEqual({ tipo: 'par', esquerda: 'Diferença de conferência', direita: 'R$ 15,00' })
-  })
-
+describe('recibo', () => {
   it('só Pix: troco zero', () => {
     const doc = montarRecibo({
       motel,
