@@ -22,6 +22,7 @@
     "start": "node --env-file-if-exists=.env.local --import ./scripts/ts-node-hook.mjs apps/api/src/servidor.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.2",
     "@supabase/supabase-js": "2.120.0",
     "@types/node": "24.19.4",
