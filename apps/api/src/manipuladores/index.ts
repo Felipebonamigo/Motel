@@ -1,5 +1,6 @@
 import type { TipoComando } from '@gestor/contratos'
 import type { Manipulador } from './contexto.js'
+import { salvarCategoria, salvarMotivo, salvarProduto, salvarSuite } from './cadastro.js'
 import { configurarMotel } from './motel.js'
 
 export type { Contexto, Manipulador } from './contexto.js'
@@ -8,4 +9,8 @@ export type { Contexto, Manipulador } from './contexto.js'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- cada manipulador recebe os dados ja validados pelo schema do tipo
 export const manipuladores: Partial<Record<TipoComando, Manipulador<any>>> = {
   'motel.configurar': configurarMotel,
+  'categoria.salvar': salvarCategoria,
+  'suite.salvar': salvarSuite,
+  'produto.salvar': salvarProduto,
+  'motivo.salvar': salvarMotivo,
 }
