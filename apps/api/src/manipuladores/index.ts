@@ -1,6 +1,7 @@
 import type { TipoComando } from '@gestor/contratos'
 import type { Manipulador } from './contexto.js'
 import { salvarCategoria, salvarMotivo, salvarProduto, salvarSuite } from './cadastro.js'
+import { alterarMembro, criarMembro, definirPin } from './membro.js'
 import { configurarMotel } from './motel.js'
 
 export type { Contexto, Manipulador } from './contexto.js'
@@ -13,4 +14,7 @@ export const manipuladores: Partial<Record<TipoComando, Manipulador<any>>> = {
   'suite.salvar': salvarSuite,
   'produto.salvar': salvarProduto,
   'motivo.salvar': salvarMotivo,
+  'membro.criar': criarMembro,
+  'membro.alterar': alterarMembro,
+  'membro.definir_pin': definirPin,
 }

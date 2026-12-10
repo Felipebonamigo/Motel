@@ -30,6 +30,24 @@ export default tseslint.config(
     },
   },
   {
+    // A chave de servico do Supabase so e lida em apps/api/src/auth-admin.ts (04-comandos-e-api.md ง6).
+    files: ['apps/**/*.{ts,tsx,js,mjs}'],
+    ignores: ['apps/api/src/auth-admin.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "MemberExpression[property.name='SUPABASE_SERVICE_ROLE_KEY']",
+          message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
+        },
+        {
+          selector: "MemberExpression[property.value='SUPABASE_SERVICE_ROLE_KEY']",
+          message: 'A chave de servico so e lida em apps/api/src/auth-admin.ts.',
+        },
+      ],
+    },
+  },
+  {
     // O motor de tarifas e puro (03-motor-de-tarifas.md ยง1): "agora" e sempre parametro.
     files: ['packages/motor-tarifas/src/**/*.ts'],
     rules: {
