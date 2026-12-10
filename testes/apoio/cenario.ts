@@ -85,7 +85,7 @@ export async function criarCenario(opcoes: OpcoesCenario = {}): Promise<Cenario>
       await sqlAdmin`insert into produtos (motel_id, nome, preco_centavos)
         values (${motel.id}, ${nome}, ${preco}) returning id`
     )[0]!.id as string
-  const produtos = { agua: await produto('Agua', 500), cerveja: await produto('Cerveja', 1200) }
+  const produtos = { agua: await produto('Água', 500), cerveja: await produto('Cerveja', 1200) }
 
   const motivos = {} as Record<TipoMotivo, string>
   for (const tipo of TIPOS_MOTIVO) {
