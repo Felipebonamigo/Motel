@@ -23,7 +23,7 @@ export function useComando<T = unknown>(tipo: TipoComando): {
 
   const [controle] = useState(() =>
     criarControleComando<T>(tipo, {
-      enviar: (t, dados, a) => enviarComando<T>(t, dados, a),
+      enviar: (t, dados, a, id) => enviarComando<T>(t, dados, a, id),
       aprovacao,
       conexao: () => atual.current.conexao,
       // F5: o efeito aparece na hora na propria tela; o tempo real cobre os outros aparelhos
