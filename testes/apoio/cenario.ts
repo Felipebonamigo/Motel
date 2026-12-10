@@ -101,3 +101,57 @@ export async function criarCenario(opcoes: OpcoesCenario = {}): Promise<Cenario>
 
   return { motel, dono, gerente, recepcao, recepcao2, camareira, categorias, suites, produtos, motivos, tabelaId }
 }
+
+// ---- Apoio dos testes de banco (insercao direta via sqlAdmin; nunca usar em teste de API) ----
+
+export const ENTRADA_PADRAO = '2026-12-01T17:00:00.000Z'
+
+export async function inserirTurno(c: Cenario, operadorId: string, fundoCentavos = 0): Promise<string> {
+  const [t] = await sqlAdmin`insert into turnos (motel_id, operador_id, fundo_troco_centavos, aberto_em)
+    values (${c.motel.id}, ${operadorId}, ${fundoCentavos}, ${ENTRADA_PADRAO}) returning id`
+  return t!.id as string
+}
+
+// `campos` sobrescreve colunas de `estadias` (nomes snake_case). Sem `turno_entrada_id`, usa o turno aberto da recepcao
+// (criando-o se nao existir).
+export async function inserirEstadia(
+  c: Cenario,
+  suiteId: string,
+  campos: Record<string, unknown> = {},
+): Promise<string> {
+  const [suite] = await sqlAdmin`select categoria_id from suites where id = ${suiteId}`
+  let turnoId = campos.turno_entrada_id as string | undefined
+  if (!turnoId) {
+    const [aberto] = await sqlAdmin`select id from turnos
+      where motel_id = ${c.motel.id} and operador_id = ${c.recepcao.id} and status = 'aberto'`
+    turnoId = (aberto?.id as string | undefined) ?? (await inserirTurno(c, c.recepcao.id))
+  }
+  const linha = {
+    motel_id: c.motel.id,
+    suite_id: suiteId,
+    categoria_id: suite!.categoria_id,
+    tabela_preco_id: c.tabelaId,
+    turno_entrada_id: turnoId,
+    entrada_em: ENTRADA_PADRAO,
+    aberta_por: c.recepcao.id,
+    ...campos,
+  }
+  const [e] = await sqlAdmin`insert into estadias ${sqlAdmin(linha as unknown as Record<string, never>)} returning id`
+  return e!.id as string
+}
+
+export async function inserirPagamento(
+  c: Cenario,
+  estadiaId: string,
+  turnoId: string,
+  forma: 'dinheiro' | 'pix' | 'debito' | 'credito',
+  valorCentavos: number,
+  recebidoCentavos: number,
+): Promise<string> {
+  const [p] = await sqlAdmin`insert into pagamentos
+      (motel_id, estadia_id, turno_id, forma, valor_centavos, recebido_centavos, recebido_por, recebido_em)
+    values (${c.motel.id}, ${estadiaId}, ${turnoId}, ${forma}, ${valorCentavos}, ${recebidoCentavos},
+      ${c.recepcao.id}, ${ENTRADA_PADRAO})
+    returning id`
+  return p!.id as string
+}

@@ -9,6 +9,13 @@ const ALTERACAO: Record<string, Record<string, unknown>> = {
   tabelas_preco: { versao: 98 },
   motivos: { descricao: 'alterado' },
   produtos: { preco_centavos: 98 },
+  turnos: { fundo_troco_centavos: 98 },
+  estadias: { pessoas: 3 },
+  consumos: { quantidade: 3 },
+  ajustes: { observacao: 'alterado' },
+  pagamentos: { valor_centavos: 98 },
+  movimentos_caixa: { observacao: 'alterado' },
+  limpezas: { concluida_em: '2026-12-01T19:00:00.000Z' },
 }
 
 // Gera, por tabela, os testes I9 (leitura nao cruza), I10 (API sem motel fixado / com outro motel) e I11 (navegador nao escreve).
@@ -39,10 +46,15 @@ export function descreverIsolamento(tabelas: string[], preparar: () => Promise<{
         const antesA = await foto(tabela, A.motel.id)
         const antesB = await foto(tabela, B.motel.id)
         const c = A.dono.cliente
+        const geradas = (
+          await sqlAdmin`select column_name from information_schema.columns
+            where table_schema = 'public' and table_name = ${tabela} and is_generated = 'ALWAYS'`
+        ).map((r) => r.column_name as string)
         for (const alvo of [A, B]) {
           const [modelo] = await sqlAdmin`select * from ${sqlAdmin(tabela)} where motel_id = ${alvo.motel.id} limit 1`
           const { id, ...resto } = modelo as Record<string, unknown>
           delete resto.criado_em
+          for (const g of geradas) delete resto[g]
           const nova: Record<string, unknown> = { ...resto }
           for (const k of ['nome', 'descricao']) if (typeof nova[k] === 'string') nova[k] = `${nova[k]} novo`
           if ('versao' in nova) nova.versao = 99
