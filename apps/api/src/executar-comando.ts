@@ -9,6 +9,7 @@ import {
   type Papel,
 } from '@gestor/contratos'
 import { ErroTarifa } from '@gestor/motor-tarifas'
+import { verificarAprovacao } from './aprovacao.js'
 import { autenticar } from './autenticar.js'
 import { comTenant, registrarAcesso, type Sql } from './banco.js'
 import { manipuladores as manipuladoresPadrao, type Contexto, type Manipulador } from './manipuladores/index.js'
@@ -81,11 +82,16 @@ export async function executarComando(envelopeBruto: unknown, token: string | un
     if (!usuarioId) return erro(401, 'NAO_AUTENTICADO')
     const ator = usuarioId
 
-    // atalho: verificacao de PIN (verificarAprovacao) entra na Fase 1B, Task 7. Ate la, todo envelope
-    // com `aprovacao` e recusado: falha fechada, nunca aceita aprovacao nao conferida.
-    if (envelope.aprovacao) return erro(403, 'PIN_INVALIDO')
-
     try {
+      // 2.1 Aprovacao por PIN (§4): conferida sempre que presente, em transacao propria que termina antes
+      // da do comando, para a contagem de tentativas ficar gravada mesmo com o comando recusado.
+      let aprovadorId: string | null = null
+      if (envelope.aprovacao) {
+        const v = await verificarAprovacao(envelope.motelId, ator, envelope.aprovacao, meta.agora, envelope.id)
+        if (!v.ok) return erro(403, v.codigo)
+        aprovadorId = v.aprovadorId
+      }
+
       // 3. Uma transacao com o motel fixado
       const resultado = await comTenant(envelope.motelId, ator, async (tx) => {
         // 3.1 Papel: quem nao e membro ativo nao recebe nem resultado antigo
@@ -104,14 +110,14 @@ export async function executarComando(envelopeBruto: unknown, token: string | un
         // 3.3 Permissao
         const decisao = resolverPermissao(envelope.tipo, papel, dados.data)
         if (decisao === 'negado') throw new ErroPermissao('SEM_PERMISSAO')
-        if (decisao === 'aprovacao') throw new ErroPermissao('APROVACAO_NECESSARIA')
+        if (decisao === 'aprovacao' && aprovadorId === null) throw new ErroPermissao('APROVACAO_NECESSARIA')
 
         // 3.4 Manipulador
         const ctx = criarContexto(tx, {
           motelId: envelope.motelId,
           usuarioId: ator,
           papel,
-          aprovadorId: null,
+          aprovadorId,
           dispositivoId: envelope.dispositivoId,
           comandoId: envelope.id,
           agora: meta.agora,

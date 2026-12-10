@@ -41,7 +41,6 @@ export const movimentarCaixa: Manipulador<DadosDe<'caixa.movimentar'>> = async (
     const { dinheiro } = await esperadoPorForma(tx, turno.id)
     if (dados.valorCentavos > dinheiro) throw new ErroNegocio('SALDO_INSUFICIENTE')
   }
-  // atalho: aprovado_por fica nulo ate a Task 7 expor o aprovador verificado; ctx.aprovadorId ja e o campo certo
   await tx`insert into movimentos_caixa
     (id, motel_id, turno_id, tipo, valor_centavos, motivo_id, observacao, criado_por, aprovado_por, criado_em)
     values (${dados.id}, ${ctx.motelId}, ${turno.id}, ${dados.tipo}, ${dados.valorCentavos}, ${dados.motivoId ?? null},
