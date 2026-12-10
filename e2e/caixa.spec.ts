@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { entrarComo, test } from './apoio.js'
+import { capturarImpressao, entrarComo, impressoes, test } from './apoio.js'
 
 /** CampoDinheiro recebe so digitos (centavos): "10000" vira R$ 100,00. */
 async function digitar(page: Page, rotulo: string | RegExp, centavos: string) {
@@ -13,6 +13,7 @@ test('recepcao abre turno, faz suprimento, sangria com aprovacao e fecha o caixa
   page,
   motelNovo,
 }) => {
+  await capturarImpressao(page)
   await entrarComo(page, motelNovo, 'recepcao')
   await page.goto('/caixa')
 
@@ -58,7 +59,13 @@ test('recepcao abre turno, faz suprimento, sangria com aprovacao e fecha o caixa
   await expect(page.getByText('Esperado: R$ 90,00')).toBeVisible()
   await expect(page.getByText('Declarado: R$ 90,00')).toBeVisible()
   await expect(page.getByText('Diferença: R$ 0,00')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Imprimir fechamento' })).toBeDisabled()
+
+  await page.getByRole('button', { name: 'Imprimir fechamento' }).click()
+  const [fechamento] = await impressoes(page)
+  expect(fechamento).toContain('Fechamento de turno')
+  expect(fechamento).toContain('Dinheiro esperadoR$ 90,00')
+  expect(fechamento).toContain('Dinheiro declaradoR$ 90,00')
+  expect(fechamento).toContain('DiferençaR$ 0,00')
 })
 
 test('dono com fechamento nao cego ve o saldo esperado em dinheiro', async ({

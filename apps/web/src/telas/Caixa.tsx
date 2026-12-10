@@ -14,7 +14,10 @@ import {
   useTurnoAberto,
 } from '../dados/consultas.js'
 import type { Motel, Turno } from '../dados/tipos.js'
+import { agoraSincronizado } from '../dados/relogio.js'
 import { formatarCentavos } from '../formato/dinheiro.js'
+import { montarFechamento } from '../impressao/documentos.js'
+import { imprimir } from '../impressao/imprimir.js'
 import { formatarDataHora, formatarHora } from '../formato/tempo.js'
 import {
   Fechamento,
@@ -44,7 +47,7 @@ export function Caixa() {
     )
   }
   // O turno fechado some da consulta de "aberto": o resultado vive aqui ate o operador dispensa-lo.
-  if (resultado) return <Resultado r={resultado} aoConcluir={() => setResultado(null)} />
+  if (resultado) return <Resultado r={resultado} motel={motel.data} aoConcluir={() => setResultado(null)} />
   const turno = turnos.data[0]
   if (!turno) return <AbrirTurno />
   return <TurnoAberto turno={turno} motel={motel.data} aoFechado={setResultado} />
@@ -210,7 +213,7 @@ function TurnoAberto({
   )
 }
 
-function Resultado({ r, aoConcluir }: { r: ResultadoFechamento; aoConcluir: () => void }) {
+function Resultado({ r, motel, aoConcluir }: { r: ResultadoFechamento; motel: Motel; aoConcluir: () => void }) {
   return (
     <section className="mx-auto flex max-w-md flex-col gap-4 p-6">
       <h1 className="text-2xl font-semibold">Turno fechado</h1>
@@ -225,8 +228,22 @@ function Resultado({ r, aoConcluir }: { r: ResultadoFechamento; aoConcluir: () =
       <p className="font-medium">Esperado: {formatarCentavos(somaFormas(r.esperado))}</p>
       <p className="font-medium">Declarado: {formatarCentavos(somaFormas(r.declarado))}</p>
       <p className="font-medium">Diferença: {formatarCentavos(r.diferencaCentavos)}</p>
-      {/* a T18 liga a impressao */}
-      <Button type="button" variant="outline" className="min-h-11" disabled>
+      <Button
+        type="button"
+        variant="outline"
+        className="min-h-11"
+        onClick={() =>
+          imprimir(
+            montarFechamento({
+              motel,
+              agora: agoraSincronizado(),
+              esperado: r.esperado,
+              declarado: r.declarado,
+              diferencaCentavos: r.diferencaCentavos,
+            }),
+          )
+        }
+      >
         Imprimir fechamento
       </Button>
       <Button type="button" className="min-h-11" onClick={aoConcluir}>

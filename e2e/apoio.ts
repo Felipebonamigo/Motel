@@ -22,6 +22,23 @@ export const test = base.extend<{ motelNovo: MotelDemo }>({
   },
 })
 
+/**
+ * Troca `window.print` por um registro do documento renderizado (texto) no momento da chamada.
+ * Chamar antes de navegar. `impressoes(page)` devolve o que foi impresso até agora.
+ */
+export async function capturarImpressao(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __impressoes: string[] }
+    w.__impressoes = []
+    window.print = () => {
+      w.__impressoes.push(document.getElementById('documento-impressao')?.textContent ?? '')
+    }
+  })
+}
+
+export const impressoes = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __impressoes: string[] }).__impressoes)
+
 export async function entrarComo(page: Page, motel: MotelDemo, papel: Papel) {
   await page.goto('/entrar')
   await page.getByLabel('Código do motel').fill(motel.slug)

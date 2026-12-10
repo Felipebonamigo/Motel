@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { entrarComo, test, type MotelDemo } from './apoio.js'
+import { capturarImpressao, entrarComo, impressoes, test, type MotelDemo } from './apoio.js'
 
 /** CampoDinheiro recebe so digitos (centavos): "10000" vira R$ 100,00. */
 async function digitar(escopo: ReturnType<Page['locator']>, rotulo: string, centavos: string) {
@@ -29,6 +29,7 @@ async function comandoDireto(
 
 /** Suite 201 (Luxo 3h, R$ 150,00) ocupada, com a conta pedida; devolve o cartao e o painel abertos. */
 async function prepararContaPedida(page: Page, motel: MotelDemo) {
+  await capturarImpressao(page)
   await entrarComo(page, motel, 'recepcao')
   await page.goto('/mapa')
   // includeHidden: com o painel aberto o mapa fica aria-hidden
@@ -73,6 +74,14 @@ test('recebe em Pix e dinheiro com troco e encerra a estadia', async ({ page, mo
     return rota.continue()
   })
 
+  // prévia impressa antes de receber: itens e total da conta, sem ser recibo
+  await painel.getByRole('button', { name: 'Imprimir prévia' }).click()
+  const [previa] = await impressoes(page)
+  expect(previa).toContain('Prévia da conta')
+  expect(previa).toContain('Luxo 3hR$ 150,00')
+  expect(previa).toContain('TotalR$ 160,00')
+  expect(previa).toContain('Não é documento fiscal')
+
   await painel.getByRole('button', { name: 'Receber e encerrar' }).click()
   const receber = painel.getByRole('region', { name: 'Receber pagamento' })
   await expect(receber.getByTestId('total-a-receber')).toHaveText('R$ 160,00')
@@ -110,6 +119,17 @@ test('recebe em Pix e dinheiro com troco e encerra a estadia', async ({ page, mo
   await expect(recibo.getByTestId('troco-recibo')).toHaveText('R$ 40,00')
   await expect(recibo).toContainText('R$ 160,00')
   expect(encerramentos).toBe(1)
+
+  await recibo.getByRole('button', { name: 'Imprimir recibo' }).click()
+  const impresso = (await impressoes(page)).at(-1)!
+  expect(impresso).toContain('Recibo')
+  expect(impresso).toContain('Suíte 201')
+  expect(impresso).toContain('Água 500 × 2R$ 10,00')
+  expect(impresso).toContain('TotalR$ 160,00')
+  expect(impresso).toContain('PixR$ 100,00')
+  expect(impresso).toContain('DinheiroR$ 60,00')
+  expect(impresso).toContain('TrocoR$ 40,00')
+  expect(impresso).toContain('Não é documento fiscal')
 
   await painel.getByRole('button', { name: 'Fechar painel' }).click()
   await expect(painel).toHaveCount(0)

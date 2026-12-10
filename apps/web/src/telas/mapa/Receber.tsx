@@ -29,6 +29,8 @@ const MAXIMO_DE_LINHAS = 10 // `estadia.encerrar` aceita até 10 pagamentos
 export interface Encerramento {
   totalCentavos: number
   trocoCentavos: number
+  /** O que foi enviado (valor por forma e quanto o cliente entregou): o recibo impresso lista isto. */
+  pagamentos: ReadonlyArray<{ forma: FormaPagamento; valorCentavos: number; recebidoCentavos: number }>
 }
 
 /** Linha em edição: `recebidoDigitado` 0 em dinheiro quer dizer "valor exato" (ver `recebidoEfetivo`). */
@@ -65,7 +67,7 @@ export function Receber({
   const [confirmado, setConfirmado] = useState(false)
   const [aviso, setAviso] = useState<string | null>(null)
   const [erroTratado, setErroTratado] = useState<unknown>(null)
-  const { enviar, enviando, erro, limpar } = useComando<Encerramento>('estadia.encerrar')
+  const { enviar, enviando, erro, limpar } = useComando<Pick<Encerramento, 'totalCentavos' | 'trocoCentavos'>>('estadia.encerrar')
 
   // TOTAL_DIVERGENTE: adota o valor do servidor e exige reconferir (ajuste de estado na renderização, sem efeito)
   const novoTotal = erro !== erroTratado ? totalDivergente(erro) : null
@@ -107,7 +109,11 @@ export function Receber({
       pagamentos: paraComando(efetivas),
     })
     if (r !== undefined)
-      aoEncerrar({ totalCentavos: r.totalCentavos, trocoCentavos: r.trocoCentavos })
+      aoEncerrar({
+        totalCentavos: r.totalCentavos,
+        trocoCentavos: r.trocoCentavos,
+        pagamentos: efetivas.map(({ forma, valorCentavos, recebidoCentavos }) => ({ forma, valorCentavos, recebidoCentavos })),
+      })
   }
 
   return (

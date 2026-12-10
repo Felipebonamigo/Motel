@@ -4,11 +4,15 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { StatusSuite } from '../../componentes/StatusSuite.js'
 import type { Estadia, Motel, Suite } from '../../dados/tipos.js'
+import { agoraSincronizado } from '../../dados/relogio.js'
 import { formatarCentavos } from '../../formato/dinheiro.js'
+import { montarRecibo } from '../../impressao/documentos.js'
+import { imprimir } from '../../impressao/imprimir.js'
 import { useSessao } from '../../sessao/SessaoProvider.js'
 import { PainelFora } from './PainelFora.js'
 import { PainelLivre } from './PainelLivre.js'
 import { PainelOcupada } from './PainelOcupada.js'
+import type { LinhaDaConta } from './linhas-da-conta.js'
 import type { Encerramento } from './Receber.js'
 
 /** Painel da suíte (05 §3). Livre, ocupada, conta solicitada, suja, em limpeza e manutenção; a estadia ocupada traz ajustes, estorno, troca, correção de horário e cancelamento. */
@@ -31,7 +35,8 @@ export function PainelDaSuite({
 }) {
   const papel = useSessao().papel
   // A estadia some da lista ao encerrar: o recibo (troco em destaque) vive aqui, não no painel dela.
-  const [encerramento, setEncerramento] = useState<Encerramento | null>(null)
+  const [recibo, setRecibo] = useState<{ encerramento: Encerramento; linhas: LinhaDaConta[] } | null>(null)
+  const encerramento = recibo?.encerramento ?? null
   const podeBloquear = papel !== null && resolverPermissao('suite.bloquear', papel, {}) === 'direto'
   const podeAbrir = papel !== null && resolverPermissao('estadia.abrir', papel, {}) === 'direto'
   return (
@@ -55,8 +60,24 @@ export function PainelDaSuite({
                 {formatarCentavos(encerramento.trocoCentavos)}
               </dd>
             </dl>
-            {/* Task 18 liga a impressão do recibo. */}
-            <Button type="button" variant="outline" className="min-h-11" disabled>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              onClick={() =>
+                imprimir(
+                  montarRecibo({
+                    motel,
+                    suiteNome: suite.nome,
+                    agora: agoraSincronizado(),
+                    linhas: recibo!.linhas,
+                    totalCentavos: encerramento.totalCentavos,
+                    pagamentos: encerramento.pagamentos,
+                    trocoCentavos: encerramento.trocoCentavos,
+                  }),
+                )
+              }
+            >
               Imprimir recibo
             </Button>
             <Button type="button" className="min-h-11" onClick={aoFechar}>
@@ -71,7 +92,7 @@ export function PainelDaSuite({
             motel={motel}
             agora={agora}
             turnoAberto={turnoAberto}
-            aoEncerrar={setEncerramento}
+            aoEncerrar={(encerramento, linhas) => setRecibo({ encerramento, linhas })}
             aoSair={aoFechar}
           />
         )}

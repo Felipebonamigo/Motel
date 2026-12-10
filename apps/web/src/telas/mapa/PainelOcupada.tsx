@@ -10,7 +10,10 @@ import { useAjustes, useConsumos, useTabelaDaEstadia } from '../../dados/consult
 import { usePrevia } from '../../dados/previa.js'
 import type { Consumo, Estadia, Motel } from '../../dados/tipos.js'
 import { formatarCentavos } from '../../formato/dinheiro.js'
+import { agoraSincronizado } from '../../dados/relogio.js'
 import { formatarDuracao, formatarHora } from '../../formato/tempo.js'
+import { montarPrevia } from '../../impressao/documentos.js'
+import { imprimir } from '../../impressao/imprimir.js'
 import { useSessao } from '../../sessao/SessaoProvider.js'
 import { rotulosDasLinhas } from '../tarifas/rotulo.js'
 import { Ajuste } from './Ajuste.js'
@@ -20,6 +23,7 @@ import { CorrigirHorario } from './CorrigirHorario.js'
 import { EstornarConsumo } from './EstornarConsumo.js'
 import { derivadosDaEstadia } from './derivados.js'
 import { LancarConsumo } from './LancarConsumo.js'
+import { linhasDaConta, type LinhaDaConta } from './linhas-da-conta.js'
 import { Receber, type Encerramento } from './Receber.js'
 import { TrocarSuite } from './TrocarSuite.js'
 
@@ -107,7 +111,8 @@ export function PainelOcupada({
   motel: Motel
   agora: Date
   turnoAberto: boolean
-  aoEncerrar: (r: Encerramento) => void
+  /** `linhas`: a conta como estava ao encerrar (a estadia some da lista depois; o recibo precisa dela). */
+  aoEncerrar: (r: Encerramento, linhas: LinhaDaConta[]) => void
   /** A estadia saiu desta suíte (troca ou cancelamento): o painel dela não tem mais o que mostrar. */
   aoSair: () => void
 }) {
@@ -130,6 +135,7 @@ export function PainelOcupada({
   const d = derivadosDaEstadia(estadia, previa.calculo, agora, motel.congelamentoMin)
   const contaPedida = d.contaHaMin !== null
   const fechar = () => setModo(null)
+  const linhasAtuais = linhasDaConta({ itens: previa.calculo.itens, rotulos, consumos, ajustes })
 
   return (
     <div className="flex flex-col gap-3">
@@ -177,7 +183,7 @@ export function PainelOcupada({
           estadiaId={estadia.id}
           totalVistoCentavos={previa.totais.totalCentavos}
           aoVoltar={fechar}
-          aoEncerrar={aoEncerrar}
+          aoEncerrar={(r) => aoEncerrar(r, linhasAtuais)}
         />
       )}
       {modo === null && (
@@ -199,7 +205,6 @@ export function PainelOcupada({
           )}
           {contaPedida && (
             <>
-              {/* Task 18 liga a impressão da prévia. */}
               {pode('estadia.encerrar') && (
                 <Button type="button" className="min-h-11" disabled={!turnoAberto} onClick={() => setModo('receber')}>
                   Receber e encerrar
@@ -210,7 +215,22 @@ export function PainelOcupada({
                   Prorrogar
                 </AcaoDaEstadia>
               )}
-              <Button type="button" variant="outline" className="min-h-11" disabled>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                onClick={() =>
+                  imprimir(
+                    montarPrevia({
+                      motel,
+                      suiteNome,
+                      agora: agoraSincronizado(),
+                      linhas: linhasAtuais,
+                      totalCentavos: previa.totais.totalCentavos,
+                    }),
+                  )
+                }
+              >
                 Imprimir prévia
               </Button>
             </>
