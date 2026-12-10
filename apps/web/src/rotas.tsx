@@ -7,6 +7,8 @@ import { Vazio } from './componentes/EstadosDeTela.js'
 import { ExigePapel } from './sessao/ExigePapel.js'
 import { Entrar } from './telas/Entrar.js'
 import { Inicio } from './telas/Inicio.js'
+import { Motivos } from './telas/cadastros/Motivos.js'
+import { Produtos } from './telas/cadastros/Produtos.js'
 import { Suites } from './telas/cadastros/Suites.js'
 import { MapaProvisorio } from './telas/MapaProvisorio.js'
 
@@ -14,6 +16,8 @@ import { MapaProvisorio } from './telas/MapaProvisorio.js'
 const TELAS: Record<string, ReactNode> = {
   '/mapa': <MapaProvisorio />,
   '/cadastros/suites': <Suites />,
+  '/cadastros/produtos': <Produtos />,
+  '/cadastros/motivos': <Motivos />,
 }
 
 export function Rotas() {

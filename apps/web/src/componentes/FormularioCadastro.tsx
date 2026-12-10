@@ -1,9 +1,17 @@
 import { ESQUEMAS_DADOS, type TipoComando } from '@gestor/contratos'
 import { useId, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { CampoDinheiro } from './CampoDinheiro.js'
 import { BotaoComando } from '../comandos/BotaoComando.js'
 import { mensagemDeErro } from '../comandos/mensagens.js'
 import { useComando } from '../comandos/useComando.js'
@@ -11,10 +19,16 @@ import { useComando } from '../comandos/useComando.js'
 export type Campo =
   | { nome: string; rotulo: string; tipo: 'texto' }
   | { nome: string; rotulo: string; tipo: 'inteiro' }
-  | { nome: string; rotulo: string; tipo: 'caixa' }
-  | { nome: string; rotulo: string; tipo: 'selecao'; opcoes: ReadonlyArray<{ valor: string; rotulo: string }> }
+  | { nome: string; rotulo: string; tipo: 'dinheiro' }
+  | { nome: string; rotulo: string; tipo: 'caixa'; avisoAoDesmarcar?: string }
+  | {
+      nome: string
+      rotulo: string
+      tipo: 'selecao'
+      opcoes: ReadonlyArray<{ valor: string; rotulo: string }>
+    }
 
-type Valor = string | boolean
+type Valor = string | boolean | number
 type Valores = Record<string, Valor>
 
 interface Props {
@@ -36,17 +50,25 @@ function paraValores(campos: readonly Campo[], inicial: Props['inicial']): Valor
   return Object.fromEntries(
     campos.map((c) => {
       const v = inicial[c.nome]
-      return [c.nome, c.tipo === 'caixa' ? v === true : v === undefined ? '' : String(v)]
+      if (c.tipo === 'caixa') return [c.nome, v === true]
+      if (c.tipo === 'dinheiro') return [c.nome, typeof v === 'number' ? v : 0]
+      return [c.nome, v === undefined ? '' : String(v)]
     }),
   )
 }
+
+const AVISO_DESATIVAR = 'Ao desativar, deixa de aparecer nas escolhas.'
 
 /** Texto digitado -> valor do comando. Inteiro invalido vira NaN, que o schema recusa. */
 function paraDados(campos: readonly Campo[], v: Valores): Record<string, unknown> {
   return Object.fromEntries(
     campos.map((c) => {
       const x = v[c.nome]
-      if (c.tipo === 'inteiro') return [c.nome, typeof x === 'string' && /^\d+$/.test(x.trim()) ? Number(x.trim()) : Number.NaN]
+      if (c.tipo === 'inteiro')
+        return [
+          c.nome,
+          typeof x === 'string' && /^\d+$/.test(x.trim()) ? Number(x.trim()) : Number.NaN,
+        ]
       return [c.nome, typeof x === 'string' ? x.trim() : x]
     }),
   )
@@ -91,18 +113,47 @@ export function FormularioCadastro({ titulo, comando, campos, inicial, fixos, ao
           {campos.map((c) => {
             const id = `${base}-${c.nome}`
             const invalido = invalidos.has(c.nome)
-            const aviso = invalido ? <p className="text-sm text-vermelho">Confira este campo.</p> : null
+            const aviso = invalido ? (
+              <p className="text-sm text-vermelho">Confira este campo.</p>
+            ) : null
             if (c.tipo === 'caixa') {
+              // Aviso (sem bloquear) so para "ativo/ativa" que estava marcado e foi desmarcado.
+              const desativando =
+                (c.nome === 'ativa' || c.nome === 'ativo') &&
+                inicial[c.nome] === true &&
+                valores[c.nome] === false
               return (
-                <div key={c.nome} className="flex items-center gap-2">
-                  <input
-                    id={id}
-                    type="checkbox"
-                    className="size-5"
-                    checked={valores[c.nome] === true}
-                    onChange={(e) => mudar(c.nome, e.target.checked)}
+                <div key={c.nome} className="grid gap-1.5">
+                  <div className="flex items-center gap-2">
+                    <input
+                      id={id}
+                      type="checkbox"
+                      className="size-5"
+                      checked={valores[c.nome] === true}
+                      onChange={(e) => mudar(c.nome, e.target.checked)}
+                    />
+                    <Label htmlFor={id}>{c.rotulo}</Label>
+                  </div>
+                  {desativando && (
+                    <p role="status" className="text-sm text-muted-foreground">
+                      {c.avisoAoDesmarcar ?? AVISO_DESATIVAR}
+                    </p>
+                  )}
+                </div>
+              )
+            }
+            if (c.tipo === 'dinheiro') {
+              return (
+                <div
+                  key={c.nome}
+                  className="grid gap-1.5 [&_input]:h-11 [&_input]:rounded-lg [&_input]:border [&_input]:border-input [&_input]:px-2.5 [&_input]:text-base"
+                >
+                  <CampoDinheiro
+                    rotulo={c.rotulo}
+                    valor={Number(valores[c.nome])}
+                    aoMudar={(n) => mudar(c.nome, n)}
                   />
-                  <Label htmlFor={id}>{c.rotulo}</Label>
+                  {aviso}
                 </div>
               )
             }
