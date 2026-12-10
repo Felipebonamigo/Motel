@@ -4,11 +4,13 @@ export interface LinhaDaConta {
   chave: string
   rotulo: string
   valorCentavos: number
+  /** Consumo estornado: aparece riscado e não entra no total (que vem de `somarConta`). */
+  estornado: boolean
 }
 
 /**
- * Linhas da conta na ordem de leitura: itens do motor (valores que o motor devolveu), consumos não
- * estornados e ajustes (desconto com sinal negativo). Só nomeia e ordena; o total vem de `somarConta`.
+ * Linhas da conta na ordem de leitura: itens do motor (valores que o motor devolveu), consumos
+ * (os estornados continuam à vista, marcados) e ajustes (desconto com sinal negativo). Só nomeia e ordena; o total vem de `somarConta`.
  */
 export function linhasDaConta({
   itens,
@@ -28,14 +30,18 @@ export function linhasDaConta({
         ? `Excedente ${i.quantidade} ×`
         : `Pessoa extra ${i.quantidade} ×`
   return [
-    ...itens.map((i, n) => ({ chave: `item-${n}`, rotulo: rotuloDoItem(i), valorCentavos: i.valorCentavos })),
-    ...consumos
-      .filter((c) => c.estornadoEm === null)
-      .map((c) => ({ chave: `consumo-${c.id}`, rotulo: `${c.descricao} × ${c.quantidade}`, valorCentavos: c.totalCentavos })),
+    ...itens.map((i, n) => ({ chave: `item-${n}`, rotulo: rotuloDoItem(i), valorCentavos: i.valorCentavos, estornado: false })),
+    ...consumos.map((c) => ({
+      chave: `consumo-${c.id}`,
+      rotulo: `${c.descricao} × ${c.quantidade}`,
+      valorCentavos: c.totalCentavos,
+      estornado: c.estornadoEm !== null,
+    })),
     ...ajustes.map((a) => ({
       chave: `ajuste-${a.id}`,
       rotulo: a.tipo === 'desconto' ? 'Desconto' : 'Acréscimo',
       valorCentavos: a.tipo === 'desconto' ? -a.valorCentavos : a.valorCentavos,
+      estornado: false,
     })),
   ]
 }

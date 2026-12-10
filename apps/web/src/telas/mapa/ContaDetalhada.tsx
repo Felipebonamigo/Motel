@@ -31,8 +31,19 @@ export function ContaDetalhada({
     <ul aria-label="Itens da conta" className="flex flex-col gap-1 border-t border-border pt-3">
       {linhas.map((l) => (
         <li key={l.chave} className="flex justify-between gap-4">
-          <span>{l.rotulo}</span>
-          <span className="tabular-nums">{formatarCentavos(l.valorCentavos)}</span>
+          {l.estornado ? (
+            <>
+              <span>
+                <del>{l.rotulo}</del> <span className="text-sm text-muted-foreground">estornado</span>
+              </span>
+              <del className="tabular-nums text-muted-foreground">{formatarCentavos(l.valorCentavos)}</del>
+            </>
+          ) : (
+            <>
+              <span>{l.rotulo}</span>
+              <span className="tabular-nums">{formatarCentavos(l.valorCentavos)}</span>
+            </>
+          )}
         </li>
       ))}
       <li className="flex justify-between gap-4 border-t border-border pt-2 font-semibold">

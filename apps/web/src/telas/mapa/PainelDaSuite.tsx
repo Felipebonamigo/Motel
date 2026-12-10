@@ -11,7 +11,7 @@ import { PainelLivre } from './PainelLivre.js'
 import { PainelOcupada } from './PainelOcupada.js'
 import type { Encerramento } from './Receber.js'
 
-/** Painel da suíte (05 §3). Livre, ocupada, conta solicitada, suja, em limpeza e manutenção; trocar suíte, ajustes e cancelar chegam na tarefa 16. */
+/** Painel da suíte (05 §3). Livre, ocupada, conta solicitada, suja, em limpeza e manutenção; a estadia ocupada traz ajustes, estorno, troca, correção de horário e cancelamento. */
 export function PainelDaSuite({
   suite,
   categoria,
@@ -33,6 +33,7 @@ export function PainelDaSuite({
   // A estadia some da lista ao encerrar: o recibo (troco em destaque) vive aqui, não no painel dela.
   const [encerramento, setEncerramento] = useState<Encerramento | null>(null)
   const podeBloquear = papel !== null && resolverPermissao('suite.bloquear', papel, {}) === 'direto'
+  const podeAbrir = papel !== null && resolverPermissao('estadia.abrir', papel, {}) === 'direto'
   return (
     <Dialog open onOpenChange={(aberto) => !aberto && aoFechar()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
@@ -64,7 +65,15 @@ export function PainelDaSuite({
           </div>
         )}
         {!encerramento && estadia && papel !== 'camareira' && (
-          <PainelOcupada estadia={estadia} motel={motel} agora={agora} turnoAberto={turnoAberto} aoEncerrar={setEncerramento} />
+          <PainelOcupada
+            estadia={estadia}
+            suiteNome={suite.nome}
+            motel={motel}
+            agora={agora}
+            turnoAberto={turnoAberto}
+            aoEncerrar={setEncerramento}
+            aoSair={aoFechar}
+          />
         )}
         {!encerramento && suite.status === 'livre' && (
           <PainelLivre
@@ -72,7 +81,7 @@ export function PainelDaSuite({
             motel={motel}
             agora={agora}
             turnoAberto={turnoAberto}
-            podeAbrir={podeBloquear}
+            podeAbrir={podeAbrir}
             aoRegistrar={aoFechar}
           />
         )}

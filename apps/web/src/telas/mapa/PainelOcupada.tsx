@@ -8,14 +8,20 @@ import { mensagemDeErro } from '../../comandos/mensagens.js'
 import { useComando } from '../../comandos/useComando.js'
 import { useAjustes, useConsumos, useTabelaDaEstadia } from '../../dados/consultas.js'
 import { usePrevia } from '../../dados/previa.js'
-import type { Estadia, Motel } from '../../dados/tipos.js'
+import type { Consumo, Estadia, Motel } from '../../dados/tipos.js'
+import { formatarCentavos } from '../../formato/dinheiro.js'
 import { formatarDuracao, formatarHora } from '../../formato/tempo.js'
 import { useSessao } from '../../sessao/SessaoProvider.js'
 import { rotulosDasLinhas } from '../tarifas/rotulo.js'
+import { Ajuste } from './Ajuste.js'
+import { CancelarEstadia } from './CancelarEstadia.js'
 import { ContaDetalhada } from './ContaDetalhada.js'
+import { CorrigirHorario } from './CorrigirHorario.js'
+import { EstornarConsumo } from './EstornarConsumo.js'
 import { derivadosDaEstadia } from './derivados.js'
 import { LancarConsumo } from './LancarConsumo.js'
 import { Receber, type Encerramento } from './Receber.js'
+import { TrocarSuite } from './TrocarSuite.js'
 
 function ErroDoComando({ codigo }: { codigo: string }) {
   return (
@@ -81,7 +87,7 @@ function AcaoDaEstadia({ tipo, estadiaId, children }: { tipo: Extract<TipoComand
   )
 }
 
-type Modo = 'consumo' | 'pessoas' | 'receber' | null
+type Modo = 'consumo' | 'pessoas' | 'receber' | 'ajuste' | 'horario' | 'troca' | 'cancelar' | 'estornar' | null
 
 /**
  * Painel da estadia aberta (05 §3, `ocupada` e `conta_solicitada`): resumo, conta item a item e ações.
@@ -89,19 +95,25 @@ type Modo = 'consumo' | 'pessoas' | 'receber' | null
  */
 export function PainelOcupada({
   estadia,
+  suiteNome,
   motel,
   agora,
   turnoAberto,
   aoEncerrar,
+  aoSair,
 }: {
   estadia: Estadia
+  suiteNome: string
   motel: Motel
   agora: Date
   turnoAberto: boolean
   aoEncerrar: (r: Encerramento) => void
+  /** A estadia saiu desta suíte (troca ou cancelamento): o painel dela não tem mais o que mostrar. */
+  aoSair: () => void
 }) {
   const papel = useSessao().papel
   const [modo, setModo] = useState<Modo>(null)
+  const [paraEstornar, setParaEstornar] = useState<Consumo | null>(null)
   const previa = usePrevia(estadia, agora)
   const tabela = useTabelaDaEstadia(estadia.tabelaPrecoId).data?.[0]?.conteudo
   const consumos = useConsumos(estadia.id).data
@@ -111,6 +123,9 @@ export function PainelOcupada({
   if ('erro' in previa) return <p role="alert">{previa.erro}</p>
 
   const pode = (tipo: TipoComando) => papel !== null && resolverPermissao(tipo, papel, {}) === 'direto'
+  // ações que a recepção faz com o PIN de um gerente (a aprovação é pedida pelo envio)
+  const podeOuComAprovacao = (tipo: TipoComando) => papel !== null && resolverPermissao(tipo, papel, {}) !== 'negado'
+  const consumosAtivos = consumos.filter((c) => c.estornadoEm === null)
   const rotulos = rotulosDasLinhas(tabela.linhas, tabela.categorias)
   const d = derivadosDaEstadia(estadia, previa.calculo, agora, motel.congelamentoMin)
   const contaPedida = d.contaHaMin !== null
@@ -144,6 +159,19 @@ export function PainelOcupada({
 
       {modo === 'consumo' && <LancarConsumo estadiaId={estadia.id} aoFechar={fechar} />}
       {modo === 'pessoas' && <AlterarPessoas estadia={estadia} aoFechar={fechar} />}
+      {modo === 'ajuste' && <Ajuste estadiaId={estadia.id} aoFechar={fechar} />}
+      {modo === 'horario' && <CorrigirHorario estadia={estadia} motel={motel} agora={agora} aoFechar={fechar} />}
+      {modo === 'troca' && <TrocarSuite estadia={estadia} motel={motel} aoFechar={fechar} aoTrocar={aoSair} />}
+      {modo === 'estornar' && paraEstornar && <EstornarConsumo consumo={paraEstornar} aoFechar={fechar} />}
+      {modo === 'cancelar' && (
+        <CancelarEstadia
+          estadiaId={estadia.id}
+          suiteNome={suiteNome}
+          temConsumo={consumosAtivos.length > 0}
+          aoFechar={fechar}
+          aoCancelar={aoSair}
+        />
+      )}
       {modo === 'receber' && (
         <Receber
           estadiaId={estadia.id}
@@ -186,6 +214,53 @@ export function PainelOcupada({
                 Imprimir prévia
               </Button>
             </>
+          )}
+        </div>
+      )}
+      {modo === null && consumosAtivos.length > 0 && podeOuComAprovacao('estadia.estornar_consumo') && (
+        <ul aria-label="Consumos lançados" className="flex flex-col gap-1 border-t border-border pt-3">
+          {consumosAtivos.map((c) => (
+            <li key={c.id} className="flex items-center justify-between gap-2">
+              <span>
+                {c.descricao} × {c.quantidade} <span className="tabular-nums text-muted-foreground">({formatarCentavos(c.totalCentavos)})</span>
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                aria-label={`Estornar ${c.descricao} × ${c.quantidade}`}
+                onClick={() => {
+                  setParaEstornar(c)
+                  setModo('estornar')
+                }}
+              >
+                Estornar
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {modo === null && (
+        <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+          {podeOuComAprovacao('estadia.ajustar') && (
+            <Button type="button" variant="outline" className="min-h-11" onClick={() => setModo('ajuste')}>
+              Desconto ou acréscimo
+            </Button>
+          )}
+          {podeOuComAprovacao('estadia.trocar_suite') && (
+            <Button type="button" variant="outline" className="min-h-11" onClick={() => setModo('troca')}>
+              Trocar suíte
+            </Button>
+          )}
+          {podeOuComAprovacao('estadia.corrigir_entrada') && (
+            <Button type="button" variant="outline" className="min-h-11" onClick={() => setModo('horario')}>
+              Corrigir horário
+            </Button>
+          )}
+          {podeOuComAprovacao('estadia.cancelar') && (
+            <Button type="button" variant="outline" className="min-h-11" onClick={() => setModo('cancelar')}>
+              Cancelar estadia
+            </Button>
           )}
         </div>
       )}

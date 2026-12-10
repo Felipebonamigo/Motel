@@ -26,8 +26,24 @@ describe('linhasDaConta', () => {
       ['Excedente 2 ×', 7500],
       ['Pessoa extra 1 ×', 3000],
       ['Água 500 × 2', 1000],
+      ['Cerveja × 1', 1200],
       ['Desconto', -500],
       ['Acréscimo', 200],
+    ])
+  })
+  it('consumo estornado continua na lista, marcado, e não conta como valor da conta', () => {
+    const linhas = linhasDaConta({
+      itens: [],
+      rotulos,
+      consumos: [
+        { id: 'c1', descricao: 'Água 500', quantidade: 2, totalCentavos: 1000, estornadoEm: null },
+        { id: 'c2', descricao: 'Cerveja', quantidade: 1, totalCentavos: 1200, estornadoEm: '2026-12-10T15:00:00Z' },
+      ],
+      ajustes: [],
+    })
+    expect(linhas.map((l) => [l.rotulo, l.estornado])).toEqual([
+      ['Água 500 × 2', false],
+      ['Cerveja × 1', true],
     ])
   })
   it('linha base sem rótulo conhecido vira "Hospedagem"', () => {
