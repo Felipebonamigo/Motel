@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import "tw-animate-css";
 @import "./estilos/shadcn.css";
+@import "./estilos/tokens.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -44,8 +45,6 @@
 
 body {
   margin: 0;
-  background: #0b0f14;
-  color: #e2e8f0;
 }
 
 @theme inline {

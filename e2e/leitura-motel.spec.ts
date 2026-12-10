@@ -19,7 +19,7 @@ test('/mapa lista so as suites do motel atual para quem e membro de dois moteis'
 
   await entrarComo(page, motelNovo, 'recepcao')
   await page.goto('/mapa')
-  await expect(page.getByRole('listitem').filter({ hasText: '101' })).toBeVisible()
-  await expect(page.getByRole('listitem')).toHaveCount(6)
+  await expect(page.getByRole('main').getByRole('listitem').filter({ hasText: '101' })).toBeVisible()
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(6)
   await expect(page.getByText('Suite do outro motel')).toHaveCount(0)
 })

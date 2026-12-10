@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -61,7 +62,7 @@ function DialogoAprovacao({ pedido, aoResponder }: { pedido: PedidoAprovacao; ao
           {membros.isError && <p role="alert">Não foi possível carregar os gerentes.</p>}
           {semPin && (
             <p role="alert">
-              Nenhum gerente definiu PIN. Peça a um gerente para definir em <a href="/meu-pin" className="underline">/meu-pin</a>.
+              Nenhum gerente definiu PIN. Peça a um gerente para definir em <Link to="/meu-pin" className="underline">/meu-pin</Link>.
             </p>
           )}
           {aprovadores.length > 0 && (

@@ -12,10 +12,11 @@ async function entrar(page: import('@playwright/test').Page, login: string, senh
 
 test('login da recepcao mostra o motel e o papel', async ({ page }) => {
   await entrar(page, 'recepcao.demo@exemplo.test', SENHA)
-  await expect(page).toHaveURL('/')
-  await expect(page.getByText('Motel Demonstração')).toBeVisible()
-  await expect(page.getByText('recepcao', { exact: true })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Olá, Recepção Demo' })).toBeVisible()
+  await expect(page).toHaveURL('/mapa')
+  const cabecalho = page.getByRole('banner')
+  await expect(cabecalho.getByText('Motel Demonstração')).toBeVisible()
+  await expect(cabecalho.getByText('Recepção Demo')).toBeVisible()
+  await expect(cabecalho.getByText('recepcao', { exact: true })).toBeVisible()
 })
 
 test('senha errada mostra erro', async ({ page }) => {

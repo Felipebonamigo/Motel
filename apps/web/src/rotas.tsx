@@ -1,33 +1,49 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import type { ReactNode } from 'react'
+import { Navigate, Route, Routes } from 'react-router'
 import { PAPEIS } from '@gestor/contratos'
+import { Casca } from './casca/Casca.js'
+import { ROTAS } from './casca/navegacao.js'
+import { Vazio } from './componentes/EstadosDeTela.js'
 import { ExigePapel } from './sessao/ExigePapel.js'
 import { Entrar } from './telas/Entrar.js'
 import { Inicio } from './telas/Inicio.js'
 import { MapaProvisorio } from './telas/MapaProvisorio.js'
 
+// Telas ja construidas, por rota. As demais mostram "Em construcao" ate a sua tarefa.
+const TELAS: Record<string, ReactNode> = {
+  '/mapa': <MapaProvisorio />,
+}
+
 export function Rotas() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/entrar" element={<Entrar />} />
-        <Route
-          path="/"
-          element={
-            <ExigePapel papeis={[...PAPEIS]}>
-              <Inicio />
-            </ExigePapel>
-          }
-        />
-        <Route
-          path="/mapa"
-          element={
-            <ExigePapel papeis={[...PAPEIS]}>
-              <MapaProvisorio />
-            </ExigePapel>
-          }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
+    <Routes>
+      <Route path="/entrar" element={<Entrar />} />
+      <Route
+        element={
+          <ExigePapel papeis={[...PAPEIS]}>
+            <Casca />
+          </ExigePapel>
+        }
+      >
+        <Route path="/" element={<Inicio />} />
+        {ROTAS.map((r) => (
+          <Route
+            key={r.rota}
+            path={r.rota}
+            element={
+              <ExigePapel papeis={[...r.papeis]}>
+                {TELAS[r.rota] ?? (
+                  <section className="flex flex-col gap-2 p-6">
+                    <h1 className="text-2xl font-semibold">{r.rotulo}</h1>
+                    <Vazio texto="Em construção" />
+                  </section>
+                )}
+              </ExigePapel>
+            }
+          />
+        ))}
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }
