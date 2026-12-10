@@ -1,5 +1,6 @@
 import type { Papel } from '@gestor/contratos'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { gravarCacheSessao, lerCacheSessao, limparCacheSessao } from './cache-sessao.js'
 import { gravarMotelAtual, lerMotelAtual } from './motel-atual.js'
 import { obterSupabase } from './supabase.js'
 
@@ -31,6 +32,13 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   const [motelId, setMotelId] = useState<string | null>(lerMotelAtual())
   // usuario cujos dados (perfil, moteis) ja chegaram; diferente de usuarioId = carregando
   const [carregadoPara, setCarregadoPara] = useState<string | null>(null)
+  // a rede voltou: refaz a leitura que o cache cobriu
+  const [rede, setRede] = useState(0)
+  useEffect(() => {
+    const voltou = () => setRede((n) => n + 1)
+    addEventListener('online', voltou)
+    return () => removeEventListener('online', voltou)
+  }, [])
 
   // So guarda o id aqui: chamar o Supabase dentro de onAuthStateChange pode travar o cliente.
   useEffect(() => {
@@ -45,25 +53,44 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       setNome('')
       setMoteis([])
       setCarregadoPara(null)
+      // usuario null = sem sessao (sair ou troca de usuario): o cache nao sobrevive
+      if (usuarioId === null) limparCacheSessao()
       return
     }
     let ativo = true
     const supabase = obterSupabase()
+    // Leitura falhou (sem rede): so a interface usa a ultima lista deste usuario; a API/RLS continua mandando.
+    const usarUltimaLeitura = (id: string) => setMoteis(lerCacheSessao(id) ?? [])
+    // Sem rede o supabase-js ainda tenta e espera varios segundos: com cache, a tela abre na hora.
+    if (!navigator.onLine) {
+      const guardado = lerCacheSessao(usuarioId)
+      if (guardado) {
+        setMoteis(guardado)
+        setCarregadoPara(usuarioId)
+        return
+      }
+    }
     Promise.all([
       supabase.from('perfis').select('nome').eq('usuario_id', usuarioId).maybeSingle(),
       supabase.from('membros').select('papel, moteis(id, nome, slug)').eq('usuario_id', usuarioId).eq('ativo', true),
     ])
-      .then(([perfil, membros]) => {
-        if (!ativo) return
-        setNome((perfil.data as { nome: string } | null)?.nome ?? '')
-        const linhas = (membros.data ?? []) as unknown as LinhaMembro[]
-        setMoteis(linhas.flatMap((l) => (l.moteis ? [{ ...l.moteis, papel: l.papel }] : [])))
-      })
+      .then(
+        ([perfil, membros]) => {
+          if (!ativo) return
+          setNome((perfil.data as { nome: string } | null)?.nome ?? '')
+          if (membros.error) return usarUltimaLeitura(usuarioId)
+          const linhas = (membros.data ?? []) as unknown as LinhaMembro[]
+          const lidos = linhas.flatMap((l) => (l.moteis ? [{ ...l.moteis, papel: l.papel }] : []))
+          gravarCacheSessao(usuarioId, lidos)
+          setMoteis(lidos)
+        },
+        () => ativo && usarUltimaLeitura(usuarioId),
+      )
       .finally(() => ativo && setCarregadoPara(usuarioId))
     return () => {
       ativo = false
     }
-  }, [usuarioId])
+  }, [usuarioId, rede])
 
   const escolherMotel = useCallback((id: string) => {
     gravarMotelAtual(id)
@@ -73,6 +100,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   const sair = useCallback(async () => {
     await obterSupabase().auth.signOut()
     gravarMotelAtual(null)
+    limparCacheSessao()
     setMotelId(null)
   }, [])
 

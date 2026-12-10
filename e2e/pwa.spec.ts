@@ -1,0 +1,65 @@
+import { expect } from '@playwright/test'
+import { entrarComo, test } from './apoio.js'
+
+// Roda contra `vite build` + `vite preview` (porta 5174): o service worker nao existe no servidor de desenvolvimento.
+test.use({ baseURL: 'http://127.0.0.1:5174' })
+
+test('manifest instalavel com os tres icones', async ({ request }) => {
+  const resposta = await request.get('/manifest.webmanifest')
+  expect(resposta.ok()).toBe(true)
+  const manifest = await resposta.json()
+  expect(manifest.display).toBe('standalone')
+  expect(manifest.lang).toBe('pt-BR')
+  const icones = manifest.icons as { src: string; sizes: string; purpose?: string }[]
+  expect(icones.map((i) => `${i.sizes}${i.purpose ? ` ${i.purpose}` : ''}`).sort()).toEqual(['192x192', '512x512', '512x512 maskable'])
+  const maskable = icones.find((i) => i.purpose === 'maskable')!
+  const comum = icones.find((i) => i.sizes === '512x512' && !i.purpose)!
+  expect(maskable.src).not.toBe(comum.src)
+  for (const icone of icones) expect((await request.get(`/${icone.src}`)).ok()).toBe(true)
+})
+
+test('sem rede o app abre com a faixa, comandos desabilitados, e a rede volta sem recarregar', async ({ page, context, motelNovo }) => {
+  await entrarComo(page, motelNovo, 'recepcao')
+  await page.goto('/caixa')
+  const abrirTurno = page.getByRole('button', { name: 'Abrir turno' })
+  await expect(abrirTurno).toBeEnabled()
+  // o service worker precisa controlar a pagina para servir o shell offline
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+  await page.reload()
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+  await expect(abrirTurno).toBeEnabled()
+
+  const doCache: string[] = []
+  page.on('response', (r) => {
+    if (r.fromServiceWorker() && (new URL(r.url()).pathname.startsWith('/api/') || r.url().includes('127.0.0.1:54321'))) doCache.push(r.url())
+  })
+
+  // comando desabilitado assim que a conexao cai, sem recarregar
+  await context.setOffline(true)
+  await expect(abrirTurno).toBeDisabled()
+  await page.reload()
+  await expect(page.getByText('Sem conexão: os dados podem estar desatualizados')).toBeVisible()
+  await expect(page).toHaveURL(/\/caixa$/)
+  await expect(page.getByRole('banner').getByText(motelNovo.nome)).toBeVisible()
+  await context.setOffline(false)
+  await expect(page.getByText('Sem conexão: os dados podem estar desatualizados')).toHaveCount(0)
+  await expect(page.getByRole('status', { name: 'Conexão' })).toHaveText(/Conectado/)
+  // os dados voltam sem recarregar
+  await expect(abrirTurno).toBeEnabled({ timeout: 20_000 })
+  expect(doCache).toEqual([])
+})
+
+test('/api e Supabase nunca vem do service worker', async ({ page, motelNovo }) => {
+  const doCache: string[] = []
+  page.on('response', (r) => {
+    if (r.fromServiceWorker() && (r.url().includes('/api/') || r.url().includes(':54321'))) doCache.push(r.url())
+  })
+  await entrarComo(page, motelNovo, 'recepcao')
+  await page.reload()
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+  await page.reload()
+  await expect(page.getByRole('banner').getByText(motelNovo.nome)).toBeVisible()
+  expect(doCache).toEqual([])
+})

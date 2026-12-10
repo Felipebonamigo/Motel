@@ -11,5 +11,12 @@ export default defineConfig({
   webServer: [
     { command: 'npm run dev -w apps/api', url: 'http://127.0.0.1:8787/api/saude', reuseExistingServer: !process.env.CI },
     { command: 'npm run dev -w apps/web -- --host 127.0.0.1', url: 'http://127.0.0.1:5173', reuseExistingServer: !process.env.CI },
+    // build + preview: o service worker so existe no build (e2e/pwa.spec.ts)
+    {
+      command: 'npm run build -w apps/web && npm run preview -w apps/web -- --host 127.0.0.1 --port 5174 --strictPort',
+      url: 'http://127.0.0.1:5174',
+      timeout: 180_000,
+      reuseExistingServer: !process.env.CI,
+    },
   ],
 })
