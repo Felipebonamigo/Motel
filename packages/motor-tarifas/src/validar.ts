@@ -13,6 +13,7 @@ export type CodigoProblemaTabela =
   | 'CONVERSAO_MAIS_BARATA'
   | 'DATA_ESPECIAL_SOBREPOSTA'
   | 'CATEGORIA_SEM_LINHA'
+  | 'ID_DUPLICADO'
 
 export interface ProblemaTabela {
   codigo: CodigoProblemaTabela
@@ -31,6 +32,7 @@ const SEVERIDADE: Record<CodigoProblemaTabela, 'erro' | 'aviso'> = {
   CONVERSAO_MAIS_BARATA: 'aviso',
   DATA_ESPECIAL_SOBREPOSTA: 'erro',
   CATEGORIA_SEM_LINHA: 'aviso',
+  ID_DUPLICADO: 'erro',
 }
 
 const MAX_SALTOS = 3
@@ -56,9 +58,28 @@ export function validarTabela(t: TabelaPrecos): ProblemaTabela[] {
   const add = (codigo: CodigoProblemaTabela, caminho: string, mensagem: string) =>
     problemas.push({ codigo, severidade: SEVERIDADE[codigo], caminho, mensagem })
 
-  const categorias = lista<Categoria>(t?.categorias)
-  const linhas = lista<LinhaTarifa>(t?.linhas)
-  const datas = lista<DataEspecial>(t?.datasEspeciais)
+  // elemento que nao e objeto vira problema e sai das regras seguintes (os indices dos caminhos se mantem)
+  const objetos = <T>(nome: string, v: T[] | undefined | null): Array<T | null> =>
+    lista(v).map((x, i) => {
+      if (x !== null && typeof x === 'object') return x
+      add('VALOR_INVALIDO', `${nome}[${i}]`, 'Há um item vazio ou inválido na tabela.')
+      return null
+    })
+  const categorias = objetos<Categoria>('categorias', t?.categorias)
+  const linhas = objetos<LinhaTarifa>('linhas', t?.linhas)
+  const datas = objetos<DataEspecial>('datasEspeciais', t?.datasEspeciais)
+
+  // ids unicos: o motor procura linha e categoria pelo id e usa a primeira; repetido muda o preco cobrado
+  const repetidos = (nome: string, itens: Array<{ id?: unknown } | null>, oQue: string) => {
+    const vistos = new Set<unknown>()
+    itens.forEach((x, i) => {
+      if (!x) return
+      if (vistos.has(x.id)) add('ID_DUPLICADO', `${nome}[${i}].id`, `Duas ${oQue} têm o mesmo identificador.`)
+      vistos.add(x.id)
+    })
+  }
+  repetidos('categorias', categorias, 'categorias')
+  repetidos('linhas', linhas, 'linhas de preço')
 
   if (!entre(t?.congelamentoMin, 0, Number.MAX_SAFE_INTEGER)) {
     add('MINUTOS_INVALIDOS', 'congelamentoMin', 'O congelamento da conta precisa ser um número inteiro de minutos, zero ou mais.')
@@ -66,7 +87,10 @@ export function validarTabela(t: TabelaPrecos): ProblemaTabela[] {
 
   // Valores das categorias
   categorias.forEach((c, i) => {
-    const pe = c?.pessoaExtra
+    if (!c) return
+    if (!entre(c.pessoasIncluidas, 0, Number.MAX_SAFE_INTEGER))
+      add('VALOR_INVALIDO', `categorias[${i}].pessoasIncluidas`, 'As pessoas incluídas precisam ser um número inteiro, zero ou mais.')
+    const pe = c.pessoaExtra
     if (pe?.tipo === 'fixo') {
       if (!entre(pe.valorCentavos, 0, Number.MAX_SAFE_INTEGER))
         add('VALOR_INVALIDO', `categorias[${i}].pessoaExtra.valorCentavos`, 'O valor da pessoa extra precisa ser em centavos inteiros, zero ou mais.')
@@ -80,6 +104,7 @@ export function validarTabela(t: TabelaPrecos): ProblemaTabela[] {
 
   // Valores e minutos das linhas
   linhas.forEach((l, i) => {
+    if (!l) return
     const c = `linhas[${i}]`
     if (!entre(l?.precoCentavos, 0, Number.MAX_SAFE_INTEGER))
       add('VALOR_INVALIDO', `${c}.precoCentavos`, 'O preço precisa ser em centavos inteiros, zero ou mais.')
@@ -124,9 +149,10 @@ export function validarTabela(t: TabelaPrecos): ProblemaTabela[] {
 
   // Bases automaticas: sobreposicao (erro) e buraco (aviso), por categoria
   categorias.forEach((cat, ci) => {
+    if (!cat) return
     const bases = linhas
       .map((l, i) => ({ l, i }))
-      .filter(({ l }) => l?.categoriaId === cat?.id && l.baseAutomatica === true)
+      .filter((x): x is { l: LinhaTarifa; i: number } => !!x.l && x.l.categoriaId === cat.id && x.l.baseAutomatica === true)
     if (bases.length === 0) return
     const porLinha = bases.map(({ l, i }) => ({
       i,
@@ -158,7 +184,9 @@ export function validarTabela(t: TabelaPrecos): ProblemaTabela[] {
   })
 
   // Conversoes
-  const porId = new Map(linhas.map((l) => [l?.id, l]))
+  // primeira ocorrencia vence, como no `find` do motor
+  const porId = new Map<string, LinhaTarifa>()
+  for (const l of linhas) if (l && !porId.has(l.id)) porId.set(l.id, l)
   linhas.forEach((l, i) => {
     if (!l?.conversao) return
     const c = `linhas[${i}].conversao.paraLinhaId`
@@ -184,7 +212,7 @@ export function validarTabela(t: TabelaPrecos): ProblemaTabela[] {
   })
 
   // Datas especiais
-  const intervalosDatas = datas.map((d, i) => ({ i, a: Date.parse(d?.inicio), b: Date.parse(d?.fim) }))
+  const intervalosDatas = datas.flatMap((d, i) => (d ? [{ i, a: Date.parse(d.inicio), b: Date.parse(d.fim) }] : []))
   for (const d of intervalosDatas) {
     if (!(d.a < d.b))
       add('DATA_ESPECIAL_SOBREPOSTA', `datasEspeciais[${d.i}]`, 'A data especial precisa terminar depois de começar.')
@@ -200,8 +228,8 @@ export function validarTabela(t: TabelaPrecos): ProblemaTabela[] {
 
   // Categorias sem linha
   categorias.forEach((cat, i) => {
-    if (!linhas.some((l) => l?.categoriaId === cat?.id))
-      add('CATEGORIA_SEM_LINHA', `categorias[${i}]`, `A categoria "${cat?.nome}" não tem nenhuma linha de preço.`)
+    if (cat && !linhas.some((l) => l?.categoriaId === cat.id))
+      add('CATEGORIA_SEM_LINHA', `categorias[${i}]`, `A categoria "${cat.nome}" não tem nenhuma linha de preço.`)
   })
 
   return problemas

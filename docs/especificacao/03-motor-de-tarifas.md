@@ -145,7 +145,7 @@ Devolve lista de problemas `{ codigo, caminho, mensagem }`. Tabela com qualquer 
 
 | Código | Severidade | Regra |
 |---|---|---|
-| `VALOR_INVALIDO` | erro | preço, valor de excedente e valor de pessoa extra são inteiros `>= 0`; percentuais inteiros de 0 a 1000 |
+| `VALOR_INVALIDO` | erro | preço, valor de excedente, valor de pessoa extra e `pessoasIncluidas` são inteiros `>= 0`; percentuais inteiros de 0 a 1000; item vazio ou que não é objeto |
 | `MINUTOS_INVALIDOS` | erro | `fracaoMin >= 1`; `toleranciaMin >= 0`; duração `>= 1`; `minutoDoDia` 0..1439; janelas 0..10079; `congelamentoMin >= 0` |
 | `SEM_JANELA` | erro | toda linha tem pelo menos uma janela |
 | `BASE_SOBREPOSTA` | erro | para cada categoria, janelas de linhas `baseAutomatica` não se sobrepõem (evita `TARIFA_AMBIGUA`) |
@@ -154,6 +154,7 @@ Devolve lista de problemas `{ codigo, caminho, mensagem }`. Tabela com qualquer 
 | `CONVERSAO_MAIS_BARATA` | aviso | preço da linha destino é menor que o da origem (preço deixa de ser monotônico) |
 | `DATA_ESPECIAL_SOBREPOSTA` | erro | intervalos de datas especiais não se sobrepõem; `inicio < fim` |
 | `CATEGORIA_SEM_LINHA` | aviso | categoria sem nenhuma linha |
+| `ID_DUPLICADO` | erro | `id` de linha ou de categoria repetido na tabela (o motor usa a primeira ocorrência; o validador e o motor precisam olhar a mesma linha) |
 
 Algoritmo de sobreposição: expandir cada janela em intervalos lineares sobre 0..10080 (janela que cruza a virada vira dois intervalos; `inicio == fim` vira 0..10080), ordenar por início e comparar vizinhos.
 

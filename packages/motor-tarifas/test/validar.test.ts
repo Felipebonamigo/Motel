@@ -68,6 +68,40 @@ describe('validarTabela', () => {
     if (caminho) expect(p!.caminho).toBe(caminho)
   })
 
+  test.each<[string, (t: Mutavel) => void, string, string]>([
+    ['linha com id repetido', (t) => t.linhas.push({ ...structuredClone(t.linhas[2]) }), 'ID_DUPLICADO', 'linhas[7].id'],
+    ['categoria com id repetido', (t) => t.categorias.push({ ...structuredClone(t.categorias[2]) }), 'ID_DUPLICADO', 'categorias[3].id'],
+    ['pessoas incluidas negativa', (t) => (t.categorias[0].pessoasIncluidas = -1), 'VALOR_INVALIDO', 'categorias[0].pessoasIncluidas'],
+    ['pessoas incluidas fracionaria', (t) => (t.categorias[0].pessoasIncluidas = 1.5), 'VALOR_INVALIDO', 'categorias[0].pessoasIncluidas'],
+  ])('%s', (_nome, mutar, codigo, caminho) => {
+    const t = base()
+    mutar(t)
+    const p = validarTabela(t).find((x) => x.codigo === codigo && x.caminho === caminho)
+    expect(p, JSON.stringify(validarTabela(t))).toBeDefined()
+    expect(p!.severidade).toBe('erro')
+  })
+
+  test('ids repetidos com conversao em ciclo: o validador barra o que o motor rejeitaria', () => {
+    const t: Mutavel = base()
+    const modelo = t.linhas[4] // lux-3h, janela a semana inteira
+    t.linhas.push({ ...structuredClone(modelo), id: 'X', baseAutomatica: false, conversao: { aposMin: 0, paraLinhaId: 'Y', teto: false } })
+    t.linhas.push({ ...structuredClone(modelo), id: 'Y', baseAutomatica: false, conversao: { aposMin: 0, paraLinhaId: 'X', teto: false } })
+    t.linhas.push({ ...structuredClone(modelo), id: 'Y', baseAutomatica: false })
+    expect(validarTabela(t).filter((p) => p.severidade === 'erro').length).toBeGreaterThan(0)
+  })
+
+  test('elementos nulos nas listas viram problema, nunca excecao', () => {
+    const t: Mutavel = base()
+    t.categorias.push(null)
+    t.linhas.push(null)
+    t.datasEspeciais.push(null)
+    expect(() => validarTabela(t)).not.toThrow()
+    const t2: Mutavel = base()
+    t2.categorias = [null]
+    t2.linhas = [{ baseAutomatica: true, janelasEntrada: [{ inicio: 0, fim: 60 }] }]
+    expect(() => validarTabela(t2)).not.toThrow()
+  })
+
   test('entrada malformada vira problema, nunca excecao', () => {
     const t: Mutavel = base()
     t.linhas[0].janelasEntrada = null
