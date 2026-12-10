@@ -1,11 +1,15 @@
 import { resolverPermissao } from '@gestor/contratos'
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { StatusSuite } from '../../componentes/StatusSuite.js'
 import type { Estadia, Motel, Suite } from '../../dados/tipos.js'
+import { formatarCentavos } from '../../formato/dinheiro.js'
 import { useSessao } from '../../sessao/SessaoProvider.js'
 import { PainelFora } from './PainelFora.js'
 import { PainelLivre } from './PainelLivre.js'
 import { PainelOcupada } from './PainelOcupada.js'
+import type { Encerramento } from './Receber.js'
 
 /** Painel da suíte (05 §3). Livre, ocupada, conta solicitada, suja, em limpeza e manutenção; trocar suíte, ajustes e cancelar chegam na tarefa 16. */
 export function PainelDaSuite({
@@ -26,6 +30,8 @@ export function PainelDaSuite({
   aoFechar: () => void
 }) {
   const papel = useSessao().papel
+  // A estadia some da lista ao encerrar: o recibo (troco em destaque) vive aqui, não no painel dela.
+  const [encerramento, setEncerramento] = useState<Encerramento | null>(null)
   const podeBloquear = papel !== null && resolverPermissao('suite.bloquear', papel, {}) === 'direto'
   return (
     <Dialog open onOpenChange={(aberto) => !aberto && aoFechar()}>
@@ -37,8 +43,30 @@ export function PainelDaSuite({
             <StatusSuite status={suite.status} />
           </DialogDescription>
         </DialogHeader>
-        {estadia && papel !== 'camareira' && <PainelOcupada estadia={estadia} motel={motel} agora={agora} />}
-        {suite.status === 'livre' && (
+        {encerramento && (
+          <div role="status" className="flex flex-col gap-3">
+            <p className="text-lg font-semibold">Estadia encerrada</p>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+              <dt>Total recebido</dt>
+              <dd className="text-right tabular-nums">{formatarCentavos(encerramento.totalCentavos)}</dd>
+              <dt>Troco</dt>
+              <dd data-testid="troco-recibo" className="text-right text-2xl font-bold tabular-nums">
+                {formatarCentavos(encerramento.trocoCentavos)}
+              </dd>
+            </dl>
+            {/* Task 18 liga a impressão do recibo. */}
+            <Button type="button" variant="outline" className="min-h-11" disabled>
+              Imprimir recibo
+            </Button>
+            <Button type="button" className="min-h-11" onClick={aoFechar}>
+              Fechar painel
+            </Button>
+          </div>
+        )}
+        {!encerramento && estadia && papel !== 'camareira' && (
+          <PainelOcupada estadia={estadia} motel={motel} agora={agora} turnoAberto={turnoAberto} aoEncerrar={setEncerramento} />
+        )}
+        {!encerramento && suite.status === 'livre' && (
           <PainelLivre
             suite={suite}
             motel={motel}
@@ -48,7 +76,7 @@ export function PainelDaSuite({
             aoRegistrar={aoFechar}
           />
         )}
-        {(suite.status === 'suja' || suite.status === 'em_limpeza' || suite.status === 'manutencao') && (
+        {!encerramento && (suite.status === 'suja' || suite.status === 'em_limpeza' || suite.status === 'manutencao') && (
           <PainelFora status={suite.status} suiteId={suite.id} podeBloquear={podeBloquear} />
         )}
       </DialogContent>

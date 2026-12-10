@@ -15,6 +15,7 @@ import { rotulosDasLinhas } from '../tarifas/rotulo.js'
 import { ContaDetalhada } from './ContaDetalhada.js'
 import { derivadosDaEstadia } from './derivados.js'
 import { LancarConsumo } from './LancarConsumo.js'
+import { Receber, type Encerramento } from './Receber.js'
 
 function ErroDoComando({ codigo }: { codigo: string }) {
   return (
@@ -80,13 +81,25 @@ function AcaoDaEstadia({ tipo, estadiaId, children }: { tipo: Extract<TipoComand
   )
 }
 
-type Modo = 'consumo' | 'pessoas' | null
+type Modo = 'consumo' | 'pessoas' | 'receber' | null
 
 /**
  * Painel da estadia aberta (05 §3, `ocupada` e `conta_solicitada`): resumo, conta item a item e ações.
  * A conta pedida é a mesma prévia, congelada pelo motor; ainda aceita consumo.
  */
-export function PainelOcupada({ estadia, motel, agora }: { estadia: Estadia; motel: Motel; agora: Date }) {
+export function PainelOcupada({
+  estadia,
+  motel,
+  agora,
+  turnoAberto,
+  aoEncerrar,
+}: {
+  estadia: Estadia
+  motel: Motel
+  agora: Date
+  turnoAberto: boolean
+  aoEncerrar: (r: Encerramento) => void
+}) {
   const papel = useSessao().papel
   const [modo, setModo] = useState<Modo>(null)
   const previa = usePrevia(estadia, agora)
@@ -131,6 +144,14 @@ export function PainelOcupada({ estadia, motel, agora }: { estadia: Estadia; mot
 
       {modo === 'consumo' && <LancarConsumo estadiaId={estadia.id} aoFechar={fechar} />}
       {modo === 'pessoas' && <AlterarPessoas estadia={estadia} aoFechar={fechar} />}
+      {modo === 'receber' && (
+        <Receber
+          estadiaId={estadia.id}
+          totalVistoCentavos={previa.totais.totalCentavos}
+          aoVoltar={fechar}
+          aoEncerrar={aoEncerrar}
+        />
+      )}
       {modo === null && (
         <div className="flex flex-wrap gap-2">
           {pode('estadia.lancar_consumo') && (
@@ -150,10 +171,12 @@ export function PainelOcupada({ estadia, motel, agora }: { estadia: Estadia; mot
           )}
           {contaPedida && (
             <>
-              {/* Task 15 liga o recebimento; Task 18 liga a impressão da prévia. */}
-              <Button type="button" className="min-h-11" disabled>
-                Receber e encerrar
-              </Button>
+              {/* Task 18 liga a impressão da prévia. */}
+              {pode('estadia.encerrar') && (
+                <Button type="button" className="min-h-11" disabled={!turnoAberto} onClick={() => setModo('receber')}>
+                  Receber e encerrar
+                </Button>
+              )}
               {pode('estadia.prorrogar') && (
                 <AcaoDaEstadia tipo="estadia.prorrogar" estadiaId={estadia.id}>
                   Prorrogar
@@ -165,6 +188,11 @@ export function PainelOcupada({ estadia, motel, agora }: { estadia: Estadia; mot
             </>
           )}
         </div>
+      )}
+      {modo === null && contaPedida && !turnoAberto && pode('estadia.encerrar') && (
+        <p role="status" className="text-sm text-muted-foreground">
+          Abra o caixa para receber e encerrar.
+        </p>
       )}
     </div>
   )
