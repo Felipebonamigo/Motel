@@ -11,6 +11,8 @@ test('mudanca de status numa pagina aparece na outra em ate 5 s', async ({ brows
   await a.goto('/mapa')
   await b.goto('/mapa')
 
+  // marcador: se a pagina B recarregasse, ele sumiria
+  await b.evaluate(() => ((window as unknown as { __semRecarga: boolean }).__semRecarga = true))
   const linhaB = b.getByRole('listitem').filter({ hasText: '101' })
   await expect(linhaB).toContainText('Livre')
   await expect(b.getByText('Conectado')).toBeVisible()
@@ -35,4 +37,5 @@ test('mudanca de status numa pagina aparece na outra em ate 5 s', async ({ brows
   expect(resposta.status(), await resposta.text()).toBe(200)
 
   await expect(linhaB).toContainText('Manutenção', { timeout: 5000 })
+  expect(await b.evaluate(() => (window as unknown as { __semRecarga?: boolean }).__semRecarga)).toBe(true)
 })

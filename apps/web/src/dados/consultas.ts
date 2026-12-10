@@ -1,4 +1,6 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { useQuery } from '@tanstack/react-query'
+import { ErroLeitura } from './conexao.js'
 import { obterSupabase } from '../sessao/supabase.js'
 import { useSessao } from '../sessao/SessaoProvider.js'
 import {
@@ -28,25 +30,42 @@ export function chave(motelId: string, tabela: string, ...resto: unknown[]): unk
 const RELEITURA_MS = 30_000
 
 type Linha = Record<string, unknown>
-type Resposta = { data: Linha[] | null; error: Error | null }
+type Resposta = { data: Linha[] | null; error: { message: string } | null; status: number }
 
-/** Lista sob RLS: o filtro por motel e do banco; a chave so isola o cache. */
+/**
+ * Base de toda lista: a RLS devolve as linhas de TODOS os moteis do usuario, entao o motel atual
+ * e filtrado aqui, no cliente da consulta. As consultas por estadia/turno partem desta mesma base.
+ */
+export function lerDoMotel(cliente: Pick<SupabaseClient, 'from'>, tabela: string, motelId: string) {
+  return cliente.from(tabela).select('*').eq('motel_id', motelId)
+}
+type Base = ReturnType<typeof lerDoMotel>
+
+/** Turno aberto do operador logado (caixa.* exige "turno aberto do ator"; ha um por operador). */
+export function turnoAbertoDoOperador(base: Base, usuarioId: string) {
+  return base.eq('operador_id', usuarioId).eq('status', 'aberto').limit(1)
+}
+
+function lancar(erro: { message: string } | null, status: number): void {
+  if (erro) throw new ErroLeitura(erro.message, status)
+}
+
 function useLista<T>(
   tabela: string,
   resto: unknown[],
-  ler: (motelId: string) => PromiseLike<Resposta>,
-  opcoes: { habilitada?: boolean; staleTime?: number } = {},
+  ler: (base: Base) => PromiseLike<Resposta>,
+  opcoes: { habilitada?: boolean; staleTime?: number; releitura?: number | false } = {},
 ) {
   const motelId = useSessao().motel?.id ?? null
   return useQuery({
     queryKey: motelId ? chave(motelId, tabela, ...resto) : ['motel', null, tabela, ...resto],
     queryFn: async (): Promise<T[]> => {
-      const { data, error } = await ler(motelId!)
-      if (error) throw error
+      const { data, error, status } = await ler(lerDoMotel(obterSupabase(), tabela, motelId!))
+      lancar(error, status)
       return (data ?? []).map((l) => deLinha<T>(l))
     },
     enabled: !!motelId && (opcoes.habilitada ?? true),
-    refetchInterval: RELEITURA_MS,
+    refetchInterval: opcoes.releitura ?? RELEITURA_MS,
     ...(opcoes.staleTime !== undefined ? { staleTime: opcoes.staleTime } : {}),
   })
 }
@@ -58,12 +77,13 @@ export function useMotel() {
   return useQuery({
     queryKey: motelId ? chave(motelId, 'moteis') : ['motel', null, 'moteis'],
     queryFn: async (): Promise<Motel> => {
-      const { data, error } = await db()
+      const { data, error, status } = await db()
         .from('moteis')
         .select('id, nome, slug, fuso, modo_cobranca, congelamento_min, exigir_maioridade, fechamento_cego')
         .eq('id', motelId!)
         .single()
-      if (error) throw error
+      lancar(error, status)
+      if (!data) throw new ErroLeitura('moteis sem linha', status)
       return deLinha<Motel>(data)
     },
     enabled: !!motelId,
@@ -71,79 +91,62 @@ export function useMotel() {
   })
 }
 
-export const useSuites = () =>
-  useLista<Suite>('suites', [], () => db().from('suites').select('*').order('ordem').order('nome'))
+export const useSuites = () => useLista<Suite>('suites', [], (q) => q.order('ordem').order('nome'))
 
-export const useCategorias = () =>
-  useLista<Categoria>('categorias', [], () => db().from('categorias').select('*').order('ordem'))
+export const useCategorias = () => useLista<Categoria>('categorias', [], (q) => q.order('ordem'))
 
 export const useEstadiasAbertas = () =>
-  useLista<Estadia>('estadias', ['abertas'], () =>
-    db().from('estadias').select('*').eq('status', 'aberta').order('entrada_em'),
-  )
+  useLista<Estadia>('estadias', ['abertas'], (q) => q.eq('status', 'aberta').order('entrada_em'))
 
 export const useConsumos = (estadiaId: string | null) =>
-  useLista<Consumo>(
-    'consumos',
-    [estadiaId],
-    () => db().from('consumos').select('*').eq('estadia_id', estadiaId!).order('lancado_em'),
-    { habilitada: !!estadiaId },
-  )
-
-export const useAjustes = (estadiaId: string | null) =>
-  useLista<Ajuste>(
-    'ajustes',
-    [estadiaId],
-    () => db().from('ajustes').select('*').eq('estadia_id', estadiaId!).order('criado_em'),
-    { habilitada: !!estadiaId },
-  )
-
-export const useTabelaPublicada = () =>
-  useLista<TabelaPreco>('tabelas_preco', ['publicada'], () =>
-    db().from('tabelas_preco').select('*').eq('status', 'publicada').limit(1),
-  )
-
-/** A tabela de uma estadia nao muda depois de publicada: lida uma vez (o tempo real ainda a invalida). */
-export const useTabelaDaEstadia = (tabelaPrecoId: string | null) =>
-  useLista<TabelaPreco>(
-    'tabelas_preco',
-    [tabelaPrecoId],
-    () => db().from('tabelas_preco').select('*').eq('id', tabelaPrecoId!),
-    { habilitada: !!tabelaPrecoId, staleTime: Infinity },
-  )
-
-export const useProdutos = () =>
-  useLista<Produto>('produtos', [], () => db().from('produtos').select('*').order('nome'))
-
-export const useMotivos = (tipo?: TipoMotivo) =>
-  useLista<Motivo>('motivos', [tipo ?? 'todos'], () => {
-    const consulta = db().from('motivos').select('*').order('descricao')
-    return tipo ? consulta.eq('tipo', tipo) : consulta
+  useLista<Consumo>('consumos', [estadiaId], (q) => q.eq('estadia_id', estadiaId!).order('lancado_em'), {
+    habilitada: !!estadiaId,
   })
 
-export const useTurnoAberto = () =>
-  useLista<Turno>('turnos', ['aberto'], () => db().from('turnos').select('*').eq('status', 'aberto').limit(1))
+export const useAjustes = (estadiaId: string | null) =>
+  useLista<Ajuste>('ajustes', [estadiaId], (q) => q.eq('estadia_id', estadiaId!).order('criado_em'), {
+    habilitada: !!estadiaId,
+  })
+
+export const useTabelaPublicada = () =>
+  useLista<TabelaPreco>('tabelas_preco', ['publicada'], (q) => q.eq('status', 'publicada').limit(1))
+
+/**
+ * Tabela publicada nao muda: sem releitura periodica e sempre fresca. So o tempo real
+ * (invalidacao de `tabelas_preco`) a relê.
+ */
+export const useTabelaDaEstadia = (tabelaPrecoId: string | null) =>
+  useLista<TabelaPreco>('tabelas_preco', [tabelaPrecoId], (q) => q.eq('id', tabelaPrecoId!), {
+    habilitada: !!tabelaPrecoId,
+    staleTime: Infinity,
+    releitura: false,
+  })
+
+export const useProdutos = () => useLista<Produto>('produtos', [], (q) => q.order('nome'))
+
+export const useMotivos = (tipo?: TipoMotivo) =>
+  useLista<Motivo>('motivos', [tipo ?? 'todos'], (q) => (tipo ? q.eq('tipo', tipo) : q).order('descricao'))
+
+/** Turno aberto de quem esta logado (o de outro operador nao serve para caixa.*). */
+export function useTurnoAberto() {
+  const usuarioId = useSessao().usuario?.id ?? null
+  return useLista<Turno>('turnos', ['aberto', usuarioId], (q) => turnoAbertoDoOperador(q, usuarioId!), {
+    habilitada: !!usuarioId,
+  })
+}
 
 export const useMovimentos = (turnoId: string | null) =>
-  useLista<MovimentoCaixa>(
-    'movimentos_caixa',
-    [turnoId],
-    () => db().from('movimentos_caixa').select('*').eq('turno_id', turnoId!).order('criado_em'),
-    { habilitada: !!turnoId },
-  )
+  useLista<MovimentoCaixa>('movimentos_caixa', [turnoId], (q) => q.eq('turno_id', turnoId!).order('criado_em'), {
+    habilitada: !!turnoId,
+  })
 
 export const usePagamentosDoTurno = (turnoId: string | null) =>
-  useLista<Pagamento>(
-    'pagamentos',
-    [turnoId],
-    () => db().from('pagamentos').select('*').eq('turno_id', turnoId!).order('recebido_em'),
-    { habilitada: !!turnoId },
-  )
+  useLista<Pagamento>('pagamentos', [turnoId], (q) => q.eq('turno_id', turnoId!).order('recebido_em'), {
+    habilitada: !!turnoId,
+  })
 
 export const useLimpezasAbertas = () =>
-  useLista<Limpeza>('limpezas', ['abertas'], () =>
-    db().from('limpezas').select('*').is('concluida_em', null).order('iniciada_em'),
-  )
+  useLista<Limpeza>('limpezas', ['abertas'], (q) => q.is('concluida_em', null).order('iniciada_em'))
 
 /**
  * Duas leituras unidas aqui por `usuarioId`. `membros` com colunas nomeadas: o grant e por coluna
@@ -154,18 +157,18 @@ export function useMembros() {
   return useQuery({
     queryKey: motelId ? chave(motelId, 'membros') : ['motel', null, 'membros'],
     queryFn: async (): Promise<Membro[]> => {
-      const { data: linhas, error } = await db()
+      const { data: linhas, error, status } = await db()
         .from('membros')
         .select('id, motel_id, usuario_id, papel, ativo, tem_pin')
         .eq('motel_id', motelId!)
         .order('criado_em')
-      if (error) throw error
+      lancar(error, status)
       const membros = linhas ?? []
       const ids = membros.map((m) => m.usuario_id as string)
-      const { data: perfis, error: erroPerfis } = ids.length
+      const { data: perfis, error: erroPerfis, status: statusPerfis } = ids.length
         ? await db().from('perfis').select('usuario_id, nome').in('usuario_id', ids)
-        : { data: [], error: null }
-      if (erroPerfis) throw erroPerfis
+        : { data: [], error: null, status: 200 }
+      lancar(erroPerfis, statusPerfis)
       const nomes = new Map((perfis ?? []).map((p) => [p.usuario_id as string, p.nome as string]))
       return membros.map((m) => ({
         id: m.id as string,

@@ -1,5 +1,21 @@
 import { useSyncExternalStore } from 'react'
 
+/** Erro de leitura com o status HTTP da resposta (0 = a requisicao nem chegou). */
+export class ErroLeitura extends Error {
+  readonly status: number
+  constructor(mensagem: string, status: number) {
+    super(mensagem)
+    this.name = 'ErroLeitura'
+    this.status = status
+  }
+}
+
+/** So rede ou servidor derrubam a conexao; 4xx de uma consulta especifica (RLS, filtro) nao. */
+export function falhaDeRede(erro: unknown): boolean {
+  if (erro instanceof TypeError) return true
+  return erro instanceof ErroLeitura && (erro.status === 0 || erro.status >= 500)
+}
+
 export type EstadoConexao = 'conectado' | 'reconectando' | 'sem_conexao'
 
 export interface EntradaConexao {

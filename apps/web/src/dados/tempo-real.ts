@@ -2,7 +2,7 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { useEffect } from 'react'
 import { obterSupabase } from '../sessao/supabase.js'
-import { definirCanalConectado, definirUltimaLeituraFalhou } from './conexao.js'
+import { definirCanalConectado, definirUltimaLeituraFalhou, falhaDeRede } from './conexao.js'
 
 /**
  * Tabelas cujas consultas devem ser relidas para uma mensagem `mudou` ({ payload: { tabela } }).
@@ -31,12 +31,14 @@ export function useTempoReal(motelId: string | null): void {
   useEffect(() => {
     return consultas.getQueryCache().subscribe((evento) => {
       if (evento.type !== 'updated' || evento.query.queryKey[0] !== 'motel') return
-      if (evento.action.type === 'error') definirUltimaLeituraFalhou(true)
-      else if (evento.action.type === 'success') definirUltimaLeituraFalhou(false)
+      if (evento.action.type === 'error') {
+        if (falhaDeRede(evento.action.error)) definirUltimaLeituraFalhou(true)
+      } else if (evento.action.type === 'success') definirUltimaLeituraFalhou(false)
     })
   }, [consultas])
 
   useEffect(() => {
+    definirUltimaLeituraFalhou(false) // outro motel: a falha do anterior nao vale
     if (!motelId) return
     const supabase = obterSupabase()
     let ativo = true
