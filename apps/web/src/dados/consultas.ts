@@ -111,6 +111,12 @@ export const useAjustes = (estadiaId: string | null) =>
 export const useTabelaPublicada = () =>
   useLista<TabelaPreco>('tabelas_preco', ['publicada'], (q) => q.eq('status', 'publicada').limit(1))
 
+/** Rascunho mais recente (versao maior); a tela de tarifas edita este. */
+export const useTabelaRascunho = () =>
+  useLista<TabelaPreco>('tabelas_preco', ['rascunho'], (q) =>
+    q.eq('status', 'rascunho').order('versao', { ascending: false }).limit(1),
+  )
+
 /**
  * Tabela publicada nao muda: sem releitura periodica e sempre fresca. So o tempo real
  * (invalidacao de `tabelas_preco`) a relê.

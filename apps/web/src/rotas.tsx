@@ -10,6 +10,7 @@ import { Inicio } from './telas/Inicio.js'
 import { Equipe } from './telas/cadastros/Equipe.js'
 import { Motivos } from './telas/cadastros/Motivos.js'
 import { Produtos } from './telas/cadastros/Produtos.js'
+import { Editor as EditorDeTarifas } from './telas/tarifas/Editor.js'
 import { Suites } from './telas/cadastros/Suites.js'
 import { Configuracoes } from './telas/Configuracoes.js'
 import { MapaProvisorio } from './telas/MapaProvisorio.js'
@@ -20,6 +21,7 @@ const TELAS: Record<string, ReactNode> = {
   '/mapa': <MapaProvisorio />,
   '/cadastros/suites': <Suites />,
   '/cadastros/produtos': <Produtos />,
+  '/cadastros/tarifas': <EditorDeTarifas />,
   '/cadastros/motivos': <Motivos />,
   '/cadastros/equipe': <Equipe />,
   '/meu-pin': <MeuPin />,
