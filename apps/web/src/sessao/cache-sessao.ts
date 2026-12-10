@@ -39,8 +39,25 @@ export function interpretarCacheSessao(bruto: string | null, usuarioId: string):
   }
 }
 
+/** Usuario a quem o cache pertence (a sessao do supabase-js vem nula quando o refresh falha por rede). */
+export function donoDoCacheSessao(bruto: string | null): string | null {
+  if (!bruto) return null
+  try {
+    const dono = (JSON.parse(bruto) as { usuarioId?: unknown } | null)?.usuarioId
+    return typeof dono === 'string' ? dono : null
+  } catch {
+    return null
+  }
+}
+
+export function lerUsuarioDoCache(): string | null {
+  return donoDoCacheSessao(localStorage.getItem(CHAVE))
+}
+
 export function lerCacheSessao(usuarioId: string): MotelDaSessao[] | null {
-  return interpretarCacheSessao(localStorage.getItem(CHAVE), usuarioId)
+  const lido = interpretarCacheSessao(localStorage.getItem(CHAVE), usuarioId)
+  if (!lido) limparCacheSessao() // de outro usuario ou corrompido
+  return lido
 }
 
 export function gravarCacheSessao(usuarioId: string, moteis: MotelDaSessao[]): void {

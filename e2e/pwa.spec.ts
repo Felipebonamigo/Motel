@@ -63,3 +63,32 @@ test('/api e Supabase nunca vem do service worker', async ({ page, motelNovo }) 
   await expect(page.getByRole('banner').getByText(motelNovo.nome)).toBeVisible()
   expect(doCache).toEqual([])
 })
+
+test('token vencido e sem rede: reabre a casca com a faixa; com a rede, renova e continua logado', async ({ page, context, motelNovo }) => {
+  await entrarComo(page, motelNovo, 'recepcao')
+  await page.goto('/caixa')
+  await expect(page.getByRole('button', { name: 'Abrir turno' })).toBeEnabled()
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+  await page.reload()
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+
+  // aparelho dormiu: o access token venceu (expires_at no passado), o refresh token segue valido
+  await page.evaluate(() => {
+    const chave = Object.keys(localStorage).find((k) => k.startsWith('sb-') && k.endsWith('-auth-token'))!
+    const sessao = JSON.parse(localStorage.getItem(chave)!)
+    sessao.expires_at = Math.floor(Date.now() / 1000) - 3600
+    localStorage.setItem(chave, JSON.stringify(sessao))
+  })
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByText('Sem conexão: os dados podem estar desatualizados')).toBeVisible()
+  await expect(page).toHaveURL(/\/caixa$/)
+  await expect(page.getByRole('banner').getByText(motelNovo.nome)).toBeVisible()
+
+  await context.setOffline(false)
+  await expect(page.getByText('Sem conexão: os dados podem estar desatualizados')).toHaveCount(0)
+  await expect(page).toHaveURL(/\/caixa$/)
+  await expect(page.getByRole('button', { name: 'Abrir turno' })).toBeEnabled({ timeout: 20_000 })
+})

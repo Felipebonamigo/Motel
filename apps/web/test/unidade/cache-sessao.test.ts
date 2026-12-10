@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { interpretarCacheSessao, serializarCacheSessao } from '../../src/sessao/cache-sessao.js'
+import { donoDoCacheSessao, interpretarCacheSessao, serializarCacheSessao } from '../../src/sessao/cache-sessao.js'
 
 const moteis = [{ id: 'm1', nome: 'Motel Demo', slug: 'demo', papel: 'recepcao' as const }]
 
@@ -22,4 +22,11 @@ test('formato errado ou papel desconhecido e ignorado', () => {
 test('so guarda id, nome, slug e papel de cada motel', () => {
   const bruto = serializarCacheSessao('u1', [{ ...moteis[0]!, extra: 'segredo' } as never])
   expect(bruto).not.toContain('segredo')
+})
+
+test('dono do cache: id gravado, ou null se ausente/corrompido', () => {
+  expect(donoDoCacheSessao(serializarCacheSessao('u1', moteis))).toBe('u1')
+  expect(donoDoCacheSessao(null)).toBeNull()
+  expect(donoDoCacheSessao('{nao e json')).toBeNull()
+  expect(donoDoCacheSessao(JSON.stringify({ usuarioId: 7, moteis: [] }))).toBeNull()
 })

@@ -1,6 +1,6 @@
 import type { Papel } from '@gestor/contratos'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { gravarCacheSessao, lerCacheSessao, limparCacheSessao } from './cache-sessao.js'
+import { gravarCacheSessao, lerCacheSessao, lerUsuarioDoCache, limparCacheSessao } from './cache-sessao.js'
 import { gravarMotelAtual, lerMotelAtual } from './motel-atual.js'
 import { obterSupabase } from './supabase.js'
 
@@ -43,8 +43,20 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   // So guarda o id aqui: chamar o Supabase dentro de onAuthStateChange pode travar o cliente.
   useEffect(() => {
     const supabase = obterSupabase()
-    supabase.auth.getSession().then(({ data }) => setUsuarioId(data.session?.user.id ?? null))
-    const { data } = supabase.auth.onAuthStateChange((_evento, sessao) => setUsuarioId(sessao?.user.id ?? null))
+    // Sessao nula por falha de rede (token vencido e refresh impossivel) nao e logout: a casca abre com o
+    // ultimo usuario, so para a interface; sem sessao valida nenhum comando e aceito (API/RLS) e a conexao esta caida.
+    const ultimo = lerUsuarioDoCache()
+    if (!navigator.onLine && ultimo) setUsuarioId(ultimo)
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (data.session) setUsuarioId(data.session.user.id)
+      else setUsuarioId(error && ultimo ? ultimo : null)
+    })
+    const { data } = supabase.auth.onAuthStateChange((evento, sessao) => {
+      if (evento === 'SIGNED_OUT') {
+        limparCacheSessao()
+        setUsuarioId(null)
+      } else if (sessao) setUsuarioId(sessao.user.id)
+    })
     return () => data.subscription.unsubscribe()
   }, [])
 
@@ -53,8 +65,6 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       setNome('')
       setMoteis([])
       setCarregadoPara(null)
-      // usuario null = sem sessao (sair ou troca de usuario): o cache nao sobrevive
-      if (usuarioId === null) limparCacheSessao()
       return
     }
     let ativo = true
