@@ -154,6 +154,16 @@ describe('estadia.encerrar', () => {
     expect(await statusSuite(suiteId)).toBe('suja') // de conta_solicitada tambem
   })
 
+  test('g2: conta solicitada aos +125, encerrar aos +135: congelado em 6000 (sem congelamento seria 8000)', async () => {
+    const { id } = await novaEstadia()
+    api.relogio.avancar(125)
+    expect((await api.enviar(c.recepcao, 'estadia.solicitar_conta', { estadiaId: id })).status).toBe(200)
+    api.relogio.avancar(10)
+    const r = await encerrar(c.recepcao, id, 6000, [{ forma: 'pix', valorCentavos: 6000 }])
+    expect(r.status).toBe(200)
+    expect(r.corpo.resultado.totalCentavos).toBe(6000)
+  })
+
   test('h: 3 pessoas aos +60: item pessoa_extra 3000', async () => {
     const { id } = await novaEstadia({ pessoas: 3 })
     api.relogio.avancar(60)
@@ -216,7 +226,7 @@ describe('estadia.encerrar', () => {
     expect((await estadia(id)).encerrada_por).toBe(c.recepcao2.id)
   })
 
-  test('q: dois encerramentos simultaneos: uma 200, uma 409, 1 pagamento', async () => {
+  test('q: dois encerramentos simultaneos (Promise.all): uma 200, uma 409, 1 pagamento', async () => {
     const { id } = await novaEstadia()
     api.relogio.avancar(60)
     const [r1, r2] = await Promise.all([
@@ -225,6 +235,27 @@ describe('estadia.encerrar', () => {
     ])
     expect([r1.status, r2.status].sort()).toEqual([200, 409])
     expect(await pagamentos(id)).toHaveLength(1)
+  })
+
+  test('q2: concorrente vencedor (conexao admin) segura a estadia; o encerramento espera na trava e volta 409 ESTADIA_NAO_ABERTA', async () => {
+    const { id } = await novaEstadia()
+    api.relogio.avancar(60)
+    let resposta: ReturnType<typeof encerrar> | undefined
+    let respondeu = false
+    await sqlAdmin.begin(async (t) => {
+      await t`select id from estadias where id = ${id} for update`
+      resposta = encerrar(c.recepcao, id, 6000, [{ forma: 'pix', valorCentavos: 6000 }])
+      void resposta.then(() => (respondeu = true))
+      await new Promise((ok) => setTimeout(ok, 400))
+      expect(respondeu).toBe(false) // bloqueada na trava: sem for update ela ja teria respondido
+      await t`update estadias set status = 'encerrada', saida_em = entrada_em + interval '1 hour', encerrada_por = ${c.recepcao.id},
+        calculo = '{}'::jsonb, total_hospedagem_centavos = 0, total_consumo_centavos = 0, total_ajustes_centavos = 0, total_centavos = 0
+        where id = ${id}`
+    })
+    const r = await resposta!
+    expect(r.status).toBe(409)
+    expect(r.corpo.erro.codigo).toBe('ESTADIA_NAO_ABERTA')
+    expect(await pagamentos(id)).toHaveLength(0)
   })
 
   test('r: cartao com recebido maior que o valor: 400 ENTRADA_INVALIDA', async () => {

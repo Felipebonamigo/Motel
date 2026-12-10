@@ -120,17 +120,22 @@ describe('estadia.abrir (modo ambos)', () => {
     expect(r.corpo.erro.codigo).toBe('NAO_ENCONTRADO')
   })
 
-  test('duas aberturas simultaneas na mesma suite livre: uma 200, uma 409; 1 estadia aberta', async () => {
-    const [a, b] = await Promise.all([
-      abrir(c, { suiteId: c.suites.L1, linhaId: 'lux-3h' }),
-      abrir(c, { suiteId: c.suites.L1, linhaId: 'lux-3h' }),
-    ])
-    expect([a.status, b.status].sort()).toEqual([200, 409])
-    const perdedor = a.status === 409 ? a : b
-    expect(['SUITE_INDISPONIVEL', 'SUITE_OCUPADA']).toContain(perdedor.corpo.erro.codigo)
-    console.log('codigo do perdedor concorrente:', perdedor.corpo.erro.codigo)
+  test('concorrente vencedor (conexao admin) segura a suite; a abertura espera na trava e volta 409 SUITE_INDISPONIVEL', async () => {
+    let resposta: ReturnType<typeof abrir> | undefined
+    let respondeu = false
+    await sqlAdmin.begin(async (t) => {
+      await t`select id from suites where id = ${c.suites.L1} for update`
+      resposta = abrir(c, { suiteId: c.suites.L1, linhaId: 'lux-3h' })
+      void resposta.then(() => (respondeu = true))
+      await new Promise((ok) => setTimeout(ok, 400))
+      expect(respondeu).toBe(false) // bloqueada na trava
+      await t`update suites set status = 'ocupada' where id = ${c.suites.L1}`
+    })
+    const r = await resposta!
+    expect(r.status).toBe(409)
+    expect(r.corpo.erro.codigo).toBe('SUITE_INDISPONIVEL')
     const [n] = await sqlAdmin`select count(*)::int as n from estadias where suite_id = ${c.suites.L1} and status = 'aberta'`
-    expect(n!.n).toBe(1)
+    expect(n!.n).toBe(0)
   })
 })
 
