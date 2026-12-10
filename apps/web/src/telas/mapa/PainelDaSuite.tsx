@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { resolverPermissao } from '@gestor/contratos'
 import { rotulosDasLinhas } from '../tarifas/rotulo.js'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { StatusSuite } from '../../componentes/StatusSuite.js'
@@ -7,7 +7,10 @@ import { usePrevia } from '../../dados/previa.js'
 import type { Estadia, Motel, Suite } from '../../dados/tipos.js'
 import { formatarCentavos } from '../../formato/dinheiro.js'
 import { formatarDuracao, formatarHora } from '../../formato/tempo.js'
+import { useSessao } from '../../sessao/SessaoProvider.js'
 import { derivadosDaEstadia } from './derivados.js'
+import { PainelFora } from './PainelFora.js'
+import { PainelLivre } from './PainelLivre.js'
 
 function ContaDaEstadia({ estadia, motel, agora }: { estadia: Estadia; motel: Motel; agora: Date }) {
   const previa = usePrevia(estadia, agora)
@@ -68,7 +71,7 @@ function ContaDaEstadia({ estadia, motel, agora }: { estadia: Estadia; motel: Mo
   )
 }
 
-/** Painel da suíte (05 §3). As ações por status chegam nas tarefas seguintes; aqui só o resumo e a prévia. */
+/** Painel da suíte (05 §3). Livre, suja, em limpeza e manutenção têm ações; as de estadia chegam nas tarefas 14 a 16. */
 export function PainelDaSuite({
   suite,
   categoria,
@@ -86,6 +89,8 @@ export function PainelDaSuite({
   turnoAberto: boolean
   aoFechar: () => void
 }) {
+  const papel = useSessao().papel
+  const podeBloquear = papel !== null && resolverPermissao('suite.bloquear', papel, {}) === 'direto'
   return (
     <Dialog open onOpenChange={(aberto) => !aberto && aoFechar()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
@@ -97,15 +102,20 @@ export function PainelDaSuite({
           </DialogDescription>
         </DialogHeader>
         {estadia && <ContaDaEstadia estadia={estadia} motel={motel} agora={agora} />}
-        {suite.status === 'livre' && !turnoAberto && (
-          <p>
-            Abra o caixa para registrar entradas.{' '}
-            <Link to="/caixa" className="underline">
-              Abrir caixa
-            </Link>
-          </p>
+        {suite.status === 'livre' && (
+          <PainelLivre
+            suite={suite}
+            motel={motel}
+            agora={agora}
+            turnoAberto={turnoAberto}
+            podeAbrir={podeBloquear}
+            aoRegistrar={aoFechar}
+          />
         )}
-        <p className="text-muted-foreground">Ações da suíte: em construção.</p>
+        {(suite.status === 'suja' || suite.status === 'em_limpeza' || suite.status === 'manutencao') && (
+          <PainelFora status={suite.status} suiteId={suite.id} podeBloquear={podeBloquear} />
+        )}
+        {estadia && <p className="text-muted-foreground">Ações da estadia: em construção.</p>}
       </DialogContent>
     </Dialog>
   )
