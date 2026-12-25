@@ -8,14 +8,8 @@ import { Carregando, ErroDeLeitura, Vazio } from '../../componentes/EstadosDeTel
 import { FormularioCadastro, type Campo } from '../../componentes/FormularioCadastro.js'
 import { useMembros } from '../../dados/consultas.js'
 import type { Membro } from '../../dados/tipos.js'
+import { ROTULO_PAPEL } from '../../formato/papel.js'
 import { useSessao } from '../../sessao/SessaoProvider.js'
-
-const ROTULO_PAPEL: Record<Papel, string> = {
-  dono: 'Dono',
-  gerente: 'Gerente',
-  recepcao: 'Recepção',
-  camareira: 'Camareira',
-}
 
 /** Gerente não cria nem mexe em dono/gerente (04-comandos-e-api.md §3.1). */
 const gerenteMexe = (alvo: Papel) => alvo !== 'dono' && alvo !== 'gerente'

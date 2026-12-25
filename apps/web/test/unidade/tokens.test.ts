@@ -24,6 +24,12 @@ function contraste(a: string, b: string): number {
   return (x + 0.05) / (y + 0.05)
 }
 
+/** `cor` com opacidade `alfa` pintada sobre `fundo`. */
+function misturar(cor: string, fundo: string, alfa: number): string {
+  const canal = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16)
+  return `#${[1, 3, 5].map((i) => Math.round(canal(cor, i) * alfa + canal(fundo, i) * (1 - alfa)).toString(16).padStart(2, '0')).join('')}`
+}
+
 describe('tokens de status (01-glossario §5): contraste AA (4,5:1) sobre o fundo do tema', () => {
   const temas = { claro: { bloco: bloco(':root'), fundo: '#ffffff' }, escuro: { bloco: bloco('.dark'), fundo: '#0a0a0a' } }
 
@@ -32,6 +38,12 @@ describe('tokens de status (01-glossario §5): contraste AA (4,5:1) sobre o fund
     test.each(NOMES)(`${tema}: --%s`, (nome) => {
       expect(c[nome], `--${nome} ausente no tema ${tema}`).toBeDefined()
       expect(contraste(c[nome]!, fundo)).toBeGreaterThanOrEqual(4.5)
+    })
+    // o cartao do mapa tinge o fundo com 10% da cor do status; as marcas somam mais 15%
+    test.each(NOMES)(`${tema}: --%s sobre o cartao tingido`, (nome) => {
+      const cartao = misturar(c[nome]!, fundo, 0.1)
+      expect(contraste(c[nome]!, cartao)).toBeGreaterThanOrEqual(4.5)
+      expect(contraste(c[nome]!, misturar(c[nome]!, cartao, 0.15))).toBeGreaterThanOrEqual(4.5)
     })
   }
 })

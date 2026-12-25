@@ -257,44 +257,50 @@ export function Receber({
         )}
       </dl>
 
-      <label className="flex items-start gap-2">
-        <input
-          type="checkbox"
-          className="mt-1 size-5"
-          checked={confirmado}
-          disabled={!fecha}
-          onChange={(e) => {
-            setConfirmado(e.target.checked)
-            if (e.target.checked) setAviso(null)
-          }}
-        />
-        <span>Conferi: o cliente pagou {formatarCentavos(total)} no total.</span>
-      </label>
-
-      {erroVisivel && (
-        <p role="alert" className="text-sm text-vermelho">
-          {mensagemDeErro(erroVisivel.codigo)}
-        </p>
-      )}
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          className="min-h-11"
-          disabled={enviando}
-          onClick={aoVoltar}
-        >
-          Voltar
-        </Button>
-        <BotaoComando
-          type="button"
-          className="min-h-11"
-          enviando={enviando}
-          disabled={!confirmado || !fecha}
-          onClick={() => void encerrar()}
-        >
-          Encerrar estadia
-        </BotaoComando>
+      {/* Sempre à vista, mesmo com o painel rolado: confirmar e encerrar terminam o atendimento.
+          -bottom-4 desconta o padding do painel. */}
+      <div
+        data-testid="barra-encerrar"
+        className="sticky -bottom-4 -mx-3 -mb-3 flex flex-col gap-3 rounded-b-lg border-t border-border bg-popover p-3"
+      >
+        <label className="flex items-start gap-2">
+          <input
+            type="checkbox"
+            className="mt-1 size-5"
+            checked={confirmado}
+            disabled={!fecha}
+            onChange={(e) => {
+              setConfirmado(e.target.checked)
+              if (e.target.checked) setAviso(null)
+            }}
+          />
+          <span>Conferi: o cliente pagou {formatarCentavos(total)} no total.</span>
+        </label>
+        {erroVisivel && (
+          <p role="alert" className="text-sm text-vermelho">
+            {mensagemDeErro(erroVisivel.codigo)}
+          </p>
+        )}
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            disabled={enviando}
+            onClick={aoVoltar}
+          >
+            Voltar
+          </Button>
+          <BotaoComando
+            type="button"
+            className="min-h-11 flex-1"
+            enviando={enviando}
+            disabled={!confirmado || !fecha}
+            onClick={() => void encerrar()}
+          >
+            Encerrar estadia
+          </BotaoComando>
+        </div>
       </div>
     </section>
   )

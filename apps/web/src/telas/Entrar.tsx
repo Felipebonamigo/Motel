@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { normalizarLogin } from '../sessao/login.js'
 import { useSessao } from '../sessao/SessaoProvider.js'
 import { obterSupabase } from '../sessao/supabase.js'
@@ -53,17 +55,13 @@ export function Entrar() {
         <Campo rotulo="Usuário ou e-mail" valor={login} mudar={setLogin} autoComplete="username" />
         <Campo rotulo="Senha" valor={senha} mudar={setSenha} tipo="password" autoComplete="current-password" />
         {erro && (
-          <p role="alert" className="text-red-400">
+          <p role="alert" className="text-vermelho">
             {erro}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={enviando}
-          className="min-h-11 rounded-lg bg-amber-400 px-4 font-semibold text-slate-950 disabled:opacity-60"
-        >
+        <Button type="submit" disabled={enviando} className="min-h-11 text-base font-semibold">
           {enviando ? 'Entrando…' : 'Entrar'}
-        </button>
+        </Button>
       </form>
     </main>
   )
@@ -72,15 +70,15 @@ export function Entrar() {
 function Campo(p: { rotulo: string; valor: string; mudar(v: string): void; tipo?: string; autoComplete: string }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-sm text-slate-300">{p.rotulo}</span>
-      <input
+      <span className="text-sm font-medium">{p.rotulo}</span>
+      <Input
         required
         type={p.tipo ?? 'text'}
         value={p.valor}
         autoComplete={p.autoComplete}
         autoCapitalize="none"
         onChange={(e) => p.mudar(e.target.value)}
-        className="min-h-11 rounded-lg border border-slate-700 bg-slate-900 px-3 outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        className="h-11"
       />
     </label>
   )

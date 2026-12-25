@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { aplicarEntrada, formatarCentavos } from '../formato/dinheiro'
 
 type Props = {
@@ -34,9 +36,10 @@ export function CampoDinheiro({ valor, aoMudar, rotulo }: Props) {
   }, [])
 
   return (
-    <div>
-      <label htmlFor={id}>{rotulo}</label>
-      <input
+    <div className="grid gap-1.5">
+      <Label htmlFor={id}>{rotulo}</Label>
+      <Input
+        className="h-11 text-base font-medium tabular-nums md:text-base"
         id={id}
         ref={campo}
         inputMode="numeric"

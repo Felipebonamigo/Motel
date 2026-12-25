@@ -44,7 +44,8 @@ export function PainelDaSuite({
   const podeAbrir = papel !== null && resolverPermissao('estadia.abrir', papel, {}) === 'direto'
   return (
     <Dialog open onOpenChange={(aberto) => !aberto && !enviando && aoFechar()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
+      {/* 05 §3: lateral no computador, tela cheia no celular */}
+      <DialogContent className="inset-y-0 right-0 left-auto h-dvh max-w-full translate-x-0 translate-y-0 content-start overflow-y-auto rounded-none data-open:slide-in-from-right-8 data-open:zoom-in-100 data-closed:zoom-out-100 sm:max-w-full md:max-w-md">
         <DialogHeader>
           <DialogTitle>Suíte {suite.nome}</DialogTitle>
           <DialogDescription className="flex items-center gap-3">
