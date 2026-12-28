@@ -47,8 +47,6 @@ import { avisosDoConteudo, lerInteiro } from './validacao.js'
 type Categoria = ConteudoTabela['categorias'][number]
 const AVISO_SAIR = 'Há alterações não salvas. Sair mesmo assim?'
 const SELECT = 'h-11 rounded-lg border border-input bg-transparent px-2.5 text-base'
-const DINHEIRO =
-  'grid gap-1.5 [&_input]:h-11 [&_input]:rounded-lg [&_input]:border [&_input]:border-input [&_input]:px-2.5 [&_input]:text-base'
 
 /** Editor da tabela de tarifas (05-telas-e-fluxos.md §6, `/cadastros/tarifas`). Problemas, simulador e publicar: T10. */
 export function Editor() {
@@ -565,13 +563,11 @@ function CategoriaBloco({
           </select>
         </div>
         {extra.tipo === 'fixo' ? (
-          <div className={DINHEIRO}>
-            <CampoDinheiro
-              rotulo="Pessoa extra"
-              valor={extra.valorCentavos}
-              aoMudar={(n) => aoMudar({ pessoaExtra: { tipo: 'fixo', valorCentavos: n } })}
-            />
-          </div>
+          <CampoDinheiro
+            rotulo="Pessoa extra"
+            valor={extra.valorCentavos}
+            aoMudar={(n) => aoMudar({ pessoaExtra: { tipo: 'fixo', valorCentavos: n } })}
+          />
         ) : (
           <div className="grid gap-1.5">
             <Label htmlFor={`${base}-pct`}>Pessoa extra (%)</Label>

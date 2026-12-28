@@ -16,7 +16,7 @@ test('login da recepcao mostra o motel e o papel', async ({ page }) => {
   const cabecalho = page.getByRole('banner')
   await expect(cabecalho.getByText('Motel Demonstração')).toBeVisible()
   await expect(cabecalho.getByText('Recepção Demo')).toBeVisible()
-  await expect(cabecalho.getByText('recepcao', { exact: true })).toBeVisible()
+  await expect(cabecalho.getByText('Recepção', { exact: true })).toBeVisible()
 })
 
 test('senha errada mostra erro', async ({ page }) => {

@@ -2,6 +2,7 @@ import { LogOut } from 'lucide-react'
 import { Outlet, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { DadosAoVivo } from '../dados/DadosAoVivo.js'
+import { ROTULO_PAPEL } from '../formato/papel.js'
 import { useSessao } from '../sessao/SessaoProvider.js'
 import { FaixaConexao, IndicadorConexao } from './FaixaConexao.js'
 import { Menu } from './Menu.js'
@@ -32,7 +33,7 @@ export function Casca() {
           <span className="font-semibold">{motel?.nome}</span>
         )}
         <span className="text-sm">{usuario?.nome}</span>
-        <span className="text-sm text-muted-foreground">{papel}</span>
+        <span className="text-sm text-muted-foreground">{ROTULO_PAPEL[papel]}</span>
         <span className="ml-auto flex items-center gap-4">
           <IndicadorConexao />
           <Button

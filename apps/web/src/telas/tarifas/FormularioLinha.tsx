@@ -24,8 +24,6 @@ interface Props {
 }
 
 const SELECT = 'h-11 rounded-lg border border-input bg-transparent px-2.5 text-base'
-const DINHEIRO =
-  'grid gap-1.5 [&_input]:h-11 [&_input]:rounded-lg [&_input]:border [&_input]:border-input [&_input]:px-2.5 [&_input]:text-base'
 const FAIXA_NOVA: Faixa = { deDia: 1, deHora: '22:00', ateDia: 2, ateHora: '04:00' }
 
 function Dias({ valor, aoMudar, rotulo }: { valor: number; aoMudar: (n: number) => void; rotulo: string }) {
@@ -197,9 +195,7 @@ export function FormularioLinha({ titulo, linha, destinosDeConversao, aoAplicar,
             )}
           </fieldset>
 
-          <div className={DINHEIRO}>
-            <CampoDinheiro rotulo="Preço" valor={e.precoCentavos} aoMudar={(n) => mudar({ precoCentavos: n })} />
-          </div>
+          <CampoDinheiro rotulo="Preço" valor={e.precoCentavos} aoMudar={(n) => mudar({ precoCentavos: n })} />
 
           <fieldset className="grid gap-2">
             <legend className="font-medium">Término</legend>
@@ -244,13 +240,11 @@ export function FormularioLinha({ titulo, linha, destinosDeConversao, aoAplicar,
               <option value="percentual">Percentual do preço por fração</option>
             </select>
             {e.excedenteTipo === 'fixo' ? (
-              <div className={DINHEIRO}>
-                <CampoDinheiro
-                  rotulo="Valor do excedente"
-                  valor={e.excedenteCentavos}
-                  aoMudar={(n) => mudar({ excedenteCentavos: n })}
-                />
-              </div>
+              <CampoDinheiro
+                rotulo="Valor do excedente"
+                valor={e.excedenteCentavos}
+                aoMudar={(n) => mudar({ excedenteCentavos: n })}
+              />
             ) : (
               num('excedentePercentual', 'Percentual do excedente (%)')
             )}

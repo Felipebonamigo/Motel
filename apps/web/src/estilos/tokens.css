@@ -1,8 +1,8 @@
 /* Cores de status da suite (01-glossario-e-estados.md §5). Contraste AA (>= 4,5:1) sobre --background
    nos dois temas, conferido por test/unidade/tokens.test.ts. Convivem com as variaveis do shadcn. */
 :root {
-  --verde: #15803d;
-  --vermelho: #b91c1c;
+  --verde: #166534;
+  --vermelho: #991b1b;
   --ambar: #92400e;
   --marrom: #7c4a21;
   --azul: #1d4ed8;

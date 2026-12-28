@@ -1,4 +1,4 @@
-import { StatusSuite } from '../../componentes/StatusSuite.js'
+import { corDoCartao, StatusSuite } from '../../componentes/StatusSuite.js'
 import { usePrevia } from '../../dados/previa.js'
 import type { Estadia, Motel, Suite } from '../../dados/tipos.js'
 import { formatarCentavos } from '../../formato/dinheiro.js'
@@ -57,18 +57,18 @@ export function CartaoSuite({
         type="button"
         data-cartao
         onClick={aoAbrir}
-        className="flex min-h-28 w-full flex-col items-start gap-1 rounded-lg border border-border p-3 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2"
+        className={`flex h-full min-h-28 w-full flex-col items-start gap-1 rounded-lg border p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 ${corDoCartao(suite.status)}`}
       >
         <span className="flex w-full items-baseline justify-between gap-2">
           <span className="text-lg font-semibold">{suite.nome}</span>
-          <span className="text-xs text-muted-foreground">{categoria}</span>
+          <span className="text-xs text-foreground/80">{categoria}</span>
         </span>
         <StatusSuite status={suite.status} />
         {estadia && (suite.status === 'ocupada' || suite.status === 'conta_solicitada') && (
           <DadosDaEstadia estadia={estadia} motel={motel} agora={agora} />
         )}
         {EMITE_TEMPO.has(suite.status) && (
-          <span className="text-sm text-muted-foreground">{textoHaTempo(minutosDesde(suite.statusDesde, agora))}</span>
+          <span className="text-sm text-foreground/80">{textoHaTempo(minutosDesde(suite.statusDesde, agora))}</span>
         )}
       </button>
     </li>

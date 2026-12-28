@@ -147,10 +147,7 @@ export function FormularioCadastro({ titulo, comando, campos, inicial, fixos, ao
             }
             if (c.tipo === 'dinheiro') {
               return (
-                <div
-                  key={c.nome}
-                  className="grid gap-1.5 [&_input]:h-11 [&_input]:rounded-lg [&_input]:border [&_input]:border-input [&_input]:px-2.5 [&_input]:text-base"
-                >
+                <div key={c.nome} className="grid gap-1.5">
                   <CampoDinheiro
                     rotulo={c.rotulo}
                     valor={Number(valores[c.nome])}
